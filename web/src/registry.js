@@ -30,5 +30,8 @@ export function compileVisual(spec) {
   if (!fn) {
     throw new Error(`Unknown layout type '${spec.type}'. Registered layouts: ${listLayouts().join(', ')}`)
   }
-  return fn(spec)
+  const scene = fn(spec)
+  if (spec.frame !== undefined && scene.frame === undefined) scene.frame = spec.frame
+  if (spec.attribution !== undefined && scene.attribution === undefined) scene.attribution = spec.attribution
+  return scene
 }

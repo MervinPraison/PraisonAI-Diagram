@@ -19,7 +19,7 @@
  *   diagram:fallback (detail: { reason, source, message })
  */
 import './layouts/index.js'
-import { parseVisualSpec } from './parser.js'
+import { normalizeAttribution, normalizeFrame, parseVisualSpec } from './parser.js'
 import { compileVisual } from './registry.js'
 import { ELEMENT_CSS } from './styles.js'
 import { sceneToSvg } from './svgExport.js'
@@ -27,6 +27,8 @@ import { ACCENT_PRESETS, resolveTheme } from './themes.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const PLAY_INTERVAL_MS = 2200
+const ATTRIBUTION_URL = 'https://diagram.praison.ai'
+const ATTRIBUTION_TEXT = 'PraisonAI Diagram'
 
 const ICONS = {
   play: 'M6 4l14 8-14 8V4z',
@@ -179,7 +181,7 @@ function buildShapeDom(sh, glowCount, spinCenter) {
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : class {}
 
 export class PraisonaiDiagramElement extends BaseElement {
-  static observedAttributes = ['theme', 'accent']
+  static observedAttributes = ['theme', 'accent', 'frame', 'attribution']
 
   constructor() {
     super()
@@ -235,6 +237,22 @@ export class PraisonaiDiagramElement extends BaseElement {
 
   attributeChangedCallback() {
     if (this.isConnected) this._render()
+  }
+
+  _effectiveFrame() {
+    const attr = this.getAttribute('frame')
+    if (attr !== null) return normalizeFrame(attr) ?? 'card'
+    return normalizeFrame(this._scene?.frame) ?? 'card'
+  }
+
+  _showAttribution(frameMode) {
+    const attr = this.getAttribute('attribution')
+    if (attr !== null) {
+      const parsed = normalizeAttribution(attr)
+      if (parsed !== undefined) return parsed
+    }
+    if (typeof this._scene?.attribution === 'boolean') return this._scene.attribution
+    return frameMode !== 'none'
   }
 
   _effectiveMode() {
@@ -430,6 +448,8 @@ export class PraisonaiDiagramElement extends BaseElement {
 
     const scene = this._scene
     const total = this._totalSteps()
+    const frameMode = this._fullscreen ? 'card' : this._effectiveFrame()
+    const showAttribution = this._showAttribution(frameMode)
 
     if (this._fullscreen) {
       const scrim = el('div', { class: 'pv-scrim' })
@@ -440,6 +460,7 @@ export class PraisonaiDiagramElement extends BaseElement {
     const root = el('div', {
       class: 'pv-root',
       style: tokenStyle,
+      'data-frame': frameMode,
       'data-fullscreen': this._fullscreen ? 'true' : undefined,
       'data-playing': this._playing ? 'true' : undefined,
       'data-visual-type': scene.type,
@@ -454,57 +475,65 @@ export class PraisonaiDiagramElement extends BaseElement {
       else if (e.key === 'Escape' && !this._fullscreen && this._selectedIdx !== null) { this._stopPlay(); this._selectedIdx = null; this._render() }
     })
 
-    // Toolbar
-    const bar = el('div', { class: 'pv-bar' })
-    const titleWrap = el('div', { class: 'pv-title' })
-    titleWrap.appendChild(el('span', { class: 'pv-kind' }, scene.type))
-    if (scene.eyebrow) {
-      titleWrap.appendChild(el('span', { class: 'pv-label', title: scene.label }, scene.eyebrow))
-    }
-    bar.appendChild(titleWrap)
-
-    const actions = el('div', { class: 'pv-actions' })
-    const addBtn = (label, iconKey, onClick, extra = {}, textLabel = undefined) => {
-      const b = el('button', { type: 'button', class: 'pv-btn', 'aria-label': label, title: label, ...extra })
-      if (iconKey) b.appendChild(iconSvg(ICONS[iconKey]))
-      if (textLabel) b.appendChild(el('span', {}, textLabel))
-      b.addEventListener('click', onClick)
-      actions.appendChild(b)
-      return b
-    }
-
-    if (total > 1) {
-      addBtn(this._playing ? 'Pause walkthrough' : 'Play walkthrough', this._playing ? 'pause' : 'play', () => this._togglePlay(), { 'aria-pressed': String(this._playing) }, this._playing ? 'Pause' : 'Play')
-      addBtn('Previous step', 'prev', () => this._stepBy(-1))
-      actions.appendChild(el('span', { class: 'pv-counter' }, `${this._selectedIdx !== null ? this._selectedIdx + 1 : 0}/${total}`))
-      addBtn('Next step', 'next', () => this._stepBy(1))
-      if (this._selectedIdx !== null) {
-        addBtn('Reset selection', 'reset', () => { this._stopPlay(); this._selectedIdx = null; this._render() })
+    // Toolbar (full bar in `card`, compact floating hover bar in `minimal`, omitted in `none`)
+    if (frameMode !== 'none') {
+      const bar = el('div', { class: frameMode === 'minimal' ? 'pv-bar pv-bar-floating' : 'pv-bar' })
+      if (frameMode === 'card') {
+        const titleWrap = el('div', { class: 'pv-title' })
+        titleWrap.appendChild(el('span', { class: 'pv-kind' }, scene.type))
+        if (scene.eyebrow) {
+          titleWrap.appendChild(el('span', { class: 'pv-label', title: scene.label }, scene.eyebrow))
+        }
+        bar.appendChild(titleWrap)
       }
-      actions.appendChild(el('span', { class: 'pv-sep', 'aria-hidden': 'true' }))
+
+      const actions = el('div', { class: 'pv-actions' })
+      const addBtn = (label, iconKey, onClick, extra = {}, textLabel = undefined) => {
+        const b = el('button', { type: 'button', class: 'pv-btn', 'aria-label': label, title: label, ...extra })
+        if (iconKey) b.appendChild(iconSvg(ICONS[iconKey]))
+        if (textLabel) b.appendChild(el('span', {}, textLabel))
+        b.addEventListener('click', onClick)
+        actions.appendChild(b)
+        return b
+      }
+
+      if (total > 1) {
+        addBtn(this._playing ? 'Pause walkthrough' : 'Play walkthrough', this._playing ? 'pause' : 'play', () => this._togglePlay(), { 'aria-pressed': String(this._playing) }, frameMode === 'card' ? (this._playing ? 'Pause' : 'Play') : undefined)
+        addBtn('Previous step', 'prev', () => this._stepBy(-1))
+        actions.appendChild(el('span', { class: 'pv-counter' }, `${this._selectedIdx !== null ? this._selectedIdx + 1 : 0}/${total}`))
+        addBtn('Next step', 'next', () => this._stepBy(1))
+        if (this._selectedIdx !== null) {
+          addBtn('Reset selection', 'reset', () => { this._stopPlay(); this._selectedIdx = null; this._render() })
+        }
+        actions.appendChild(el('span', { class: 'pv-sep', 'aria-hidden': 'true' }))
+      }
+
+      if (frameMode === 'card') {
+        addBtn('Zoom out', null, () => { this._zoom = Math.max(0.6, Math.round((this._zoom - 0.15) * 100) / 100); this._render() }, {}, '−')
+        addBtn('Reset zoom', null, () => { this._zoom = 1; this._render() }, {}, `${Math.round(this._zoom * 100)}%`)
+        addBtn('Zoom in', null, () => { this._zoom = Math.min(2, Math.round((this._zoom + 0.15) * 100) / 100); this._render() }, {}, '+')
+        actions.appendChild(el('span', { class: 'pv-sep', 'aria-hidden': 'true' }))
+      }
+
+      addBtn('Copy source', this._copiedKey === 'spec' ? 'check' : 'copy', () => this._copy('spec', this._rawSpec))
+      addBtn('Download animated SVG', 'download', () => {
+        const slug = (scene.eyebrow || scene.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diagram'
+        downloadFile(`${slug}-${mode}.svg`, sceneToSvg(scene, mode, tokens), 'image/svg+xml')
+      }, {}, frameMode === 'card' ? 'SVG' : undefined)
+      if (frameMode === 'card') {
+        addBtn('Download 2x PNG', null, () => {
+          const slug = (scene.eyebrow || scene.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diagram'
+          downloadPngFromSvg(`${slug}-${mode}.png`, sceneToSvg(scene, mode, tokens), scene.width, scene.height)
+        }, {}, 'PNG')
+      }
+      addBtn(this._fullscreen ? 'Exit fullscreen' : 'Fullscreen', this._fullscreen ? 'close' : 'expand', () => {
+        this._fullscreen = !this._fullscreen
+        this._render()
+      })
+
+      bar.appendChild(actions)
+      root.appendChild(bar)
     }
-
-    addBtn('Zoom out', null, () => { this._zoom = Math.max(0.6, Math.round((this._zoom - 0.15) * 100) / 100); this._render() }, {}, '−')
-    addBtn('Reset zoom', null, () => { this._zoom = 1; this._render() }, {}, `${Math.round(this._zoom * 100)}%`)
-    addBtn('Zoom in', null, () => { this._zoom = Math.min(2, Math.round((this._zoom + 0.15) * 100) / 100); this._render() }, {}, '+')
-    actions.appendChild(el('span', { class: 'pv-sep', 'aria-hidden': 'true' }))
-
-    addBtn('Copy source', this._copiedKey === 'spec' ? 'check' : 'copy', () => this._copy('spec', this._rawSpec))
-    addBtn('Download animated SVG', 'download', () => {
-      const slug = (scene.eyebrow || scene.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diagram'
-      downloadFile(`${slug}-${mode}.svg`, sceneToSvg(scene, mode, tokens), 'image/svg+xml')
-    }, {}, 'SVG')
-    addBtn('Download 2x PNG', null, () => {
-      const slug = (scene.eyebrow || scene.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diagram'
-      downloadPngFromSvg(`${slug}-${mode}.png`, sceneToSvg(scene, mode, tokens), scene.width, scene.height)
-    }, {}, 'PNG')
-    addBtn(this._fullscreen ? 'Exit fullscreen' : 'Fullscreen', this._fullscreen ? 'close' : 'expand', () => {
-      this._fullscreen = !this._fullscreen
-      this._render()
-    })
-
-    bar.appendChild(actions)
-    root.appendChild(bar)
 
     // Stage + SVG (with smooth click-drag panning)
     const stage = el('div', { class: 'pv-stage' })
@@ -680,11 +709,21 @@ export class PraisonaiDiagramElement extends BaseElement {
         insp.appendChild(link)
       }
       root.appendChild(insp)
-    } else if (total > 0) {
+    } else if (total > 0 && frameMode === 'card') {
       const hint = el('div', { class: 'pv-hint' })
       hint.appendChild(el('span', {}, 'Click any element to inspect · Use Play or ← / → to step through'))
-      hint.appendChild(el('span', {}, `${scene.nodes.length} nodes${scene.edges.length ? ` · ${scene.edges.length} flows` : ''}`))
+      const meta = el('span', { class: 'pv-meta' })
+      meta.appendChild(el('span', {}, `${scene.nodes.length} nodes${scene.edges.length ? ` · ${scene.edges.length} flows` : ''}`))
+      if (showAttribution) {
+        meta.appendChild(el('span', { 'aria-hidden': 'true' }, '·'))
+        meta.appendChild(el('a', { class: 'pv-attr', href: ATTRIBUTION_URL, target: '_blank', rel: 'noopener noreferrer' }, ATTRIBUTION_TEXT))
+      }
+      hint.appendChild(meta)
       root.appendChild(hint)
+    }
+
+    if (showAttribution && frameMode !== 'card') {
+      root.appendChild(el('a', { class: 'pv-attr pv-attr-corner', href: ATTRIBUTION_URL, target: '_blank', rel: 'noopener noreferrer' }, ATTRIBUTION_TEXT))
     }
 
     sr.appendChild(root)

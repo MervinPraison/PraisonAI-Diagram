@@ -26,7 +26,35 @@ const FLOW_ANY_DIR_RE = /^(?:flowchart|graph)\s+([A-Za-z]+)\b/i
 const FLOW_SUPPORTED_DIRS = new Set(['LR', 'TB', 'TD'])
 const SEQ_HEADER_RE = /^sequenceDiagram\b/i
 const OPT_OUT_RE = /^%%\s*(?:visual|diagram)\s*:\s*off\b/i
+const DIRECTIVE_RE = /^%%\s*(?:visual|diagram)\s*:\s*(.+)$/i
 const MERMAID_KNOWN_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta)\b/i
+
+/** Parse optional `%% diagram: frame=minimal, attribution=false` comment directives. */
+export function parseMermaidDirectives(source) {
+  const out = {}
+  if (typeof source !== 'string') return out
+  for (const raw of source.replace(/\r\n?/g, '\n').split('\n')) {
+    const m = DIRECTIVE_RE.exec(raw.trim())
+    if (!m) continue
+    const body = m[1].trim()
+    if (/^off\b/i.test(body)) continue
+    for (const part of body.split(/[\s,;]+/)) {
+      const kv = /^([a-z_-]+)\s*=\s*([a-z0-9_-]+)$/i.exec(part.trim())
+      if (!kv) continue
+      const k = kv[1].toLowerCase()
+      const v = kv[2].toLowerCase()
+      if (k === 'frame' || k === 'chrome') {
+        if (v === 'card' || v === 'true') out.frame = 'card'
+        else if (v === 'minimal' || v === 'hover' || v === 'floating') out.frame = 'minimal'
+        else if (v === 'none' || v === 'frameless' || v === 'false') out.frame = 'none'
+      } else if (k === 'attribution' || k === 'logo' || k === 'branding') {
+        if (v === 'true' || v === 'on' || v === 'yes') out.attribution = true
+        else if (v === 'false' || v === 'off' || v === 'no') out.attribution = false
+      }
+    }
+  }
+  return out
+}
 
 export function hasOptOutComment(source) {
   if (typeof source !== 'string') return false
@@ -508,9 +536,16 @@ export function mermaidToDiagram(source) {
   if (startIdx < 0) return null
   const body = allLines.slice(startIdx + 1)
 
+  const directives = parseMermaidDirectives(source)
   const flowM = FLOW_ANY_DIR_RE.exec(header)
-  if (flowM) return parseFlowchart(body, flowM[1])
-  if (SEQ_HEADER_RE.test(header)) return parseSequence(body)
+  if (flowM) {
+    const res = parseFlowchart(body, flowM[1])
+    return res ? { ...res, ...directives } : null
+  }
+  if (SEQ_HEADER_RE.test(header)) {
+    const res = parseSequence(body)
+    return res ? { ...res, ...directives } : null
+  }
   return null
 }
 

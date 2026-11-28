@@ -231,6 +231,27 @@ function parseMap(lines, pos, mapIndent) {
 
 import { hasOptOutComment, isMermaidSource, looksLikeMermaid, mermaidToDiagram } from './importers/mermaid.js'
 
+export function normalizeFrame(raw) {
+  if (raw === true) return 'card'
+  if (raw === false) return 'none'
+  if (typeof raw !== 'string') return undefined
+  const v = raw.trim().toLowerCase()
+  if (v === 'card' || v === 'full' || v === 'true') return 'card'
+  if (v === 'minimal' || v === 'hover' || v === 'floating') return 'minimal'
+  if (v === 'none' || v === 'frameless' || v === 'false') return 'none'
+  return undefined
+}
+
+export function normalizeAttribution(raw) {
+  if (raw === true) return true
+  if (raw === false) return false
+  if (typeof raw !== 'string') return undefined
+  const v = raw.trim().toLowerCase()
+  if (v === 'true' || v === 'on' || v === 'yes') return true
+  if (v === 'false' || v === 'off' || v === 'no') return false
+  return undefined
+}
+
 /** Parse a YAML, JSON, or supported Mermaid string (or object) into a normalized diagram spec. */
 export function parseVisualSpec(input) {
   let raw = input
@@ -286,6 +307,8 @@ export function parseVisualSpec(input) {
   const themeRaw = raw.theme && typeof raw.theme === 'object' && !Array.isArray(raw.theme) ? raw.theme : null
   const light = sanitizeThemeMode(themeRaw?.light)
   const dark = sanitizeThemeMode(themeRaw?.dark)
+  const frame = normalizeFrame(raw.frame !== undefined ? raw.frame : raw.chrome)
+  const attribution = normalizeAttribution(raw.attribution)
 
   return {
     ok: true,
@@ -293,6 +316,8 @@ export function parseVisualSpec(input) {
       ...raw,
       type,
       label,
+      ...(frame !== undefined ? { frame } : {}),
+      ...(attribution !== undefined ? { attribution } : {}),
       theme: light || dark ? { light, dark } : undefined,
     },
   }

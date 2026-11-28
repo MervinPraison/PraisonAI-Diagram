@@ -29,6 +29,8 @@ def main(argv=None):
     h.add_argument("--out", help="Output HTML path (default: <spec>.html)")
     h.add_argument("--theme", default="dark", choices=["light", "dark", "auto"])
     h.add_argument("--accent", default="amber", choices=["amber", "indigo", "teal", "rose"])
+    h.add_argument("--frame", default="card", choices=["card", "minimal", "none"], help="Outer frame chrome: card (default), minimal (hover toolbar), or none (frameless)")
+    h.add_argument("--no-attribution", action="store_true", help="Hide the subtle PraisonAI Diagram link")
 
     cv = sub.add_parser("convert", help="Convert a supported Mermaid file into a structured diagram spec")
     cv.add_argument("source", help="Path to a Mermaid (.mmd/.mermaid) file")
@@ -40,7 +42,14 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         if args.cmd == "html":
-            out = write_interactive_html(args.spec, args.out, theme=args.theme, accent=args.accent)
+            out = write_interactive_html(
+                args.spec,
+                args.out,
+                theme=args.theme,
+                accent=args.accent,
+                frame=args.frame,
+                attribution=False if args.no_attribution else None,
+            )
             print(out)
         elif args.cmd == "convert":
             raw = pathlib.Path(args.source).expanduser().read_text(encoding="utf-8")

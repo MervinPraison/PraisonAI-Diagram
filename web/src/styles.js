@@ -21,6 +21,48 @@ export const ELEMENT_CSS = `
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
 }
 
+.pv-root[data-frame='minimal'],
+.pv-root[data-frame='none'] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.pv-root[data-frame='minimal'] .pv-stage,
+.pv-root[data-frame='none'] .pv-stage {
+  background: transparent;
+  padding: 4px 0;
+}
+
+.pv-root[data-frame='minimal'] .pv-inspector,
+.pv-root[data-frame='none'] .pv-inspector {
+  margin-top: 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 10px;
+}
+
+.pv-bar-floating {
+  width: fit-content;
+  margin-left: auto;
+  margin-bottom: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--v-card) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  transition: opacity 140ms ease;
+}
+
+@media (hover: hover) {
+  .pv-bar-floating { opacity: 0; }
+  .pv-root:hover .pv-bar-floating,
+  .pv-root:focus-within .pv-bar-floating,
+  .pv-root[data-playing='true'] .pv-bar-floating { opacity: 1; }
+}
+
 .pv-root[data-fullscreen='true'] {
   position: fixed;
   inset: 1rem;
@@ -346,6 +388,38 @@ export const ELEMENT_CSS = `
   border-top: 1px solid color-mix(in srgb, var(--v-line) 50%, transparent);
   font-size: 12px;
   color: var(--v-muted);
+}
+
+.pv-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pv-attr {
+  color: var(--v-muted);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.78;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.pv-attr:hover,
+.pv-attr:focus-visible {
+  opacity: 1;
+  color: var(--v-acc);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pv-attr-corner {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  margin-top: 2px;
+  padding: 1px 4px;
+  opacity: 0.55;
 }
 
 .pv-error {

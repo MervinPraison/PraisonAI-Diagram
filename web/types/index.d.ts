@@ -1,4 +1,5 @@
 export type ThemeMode = 'light' | 'dark'
+export type FrameMode = 'card' | 'minimal' | 'none'
 
 export type ThemeTokens = {
   ink: string
@@ -77,6 +78,8 @@ export interface SceneModel {
   glowCount?: number
   spinCenter?: { cx: number; cy: number }
   theme?: ThemeOverride
+  frame?: FrameMode
+  attribution?: boolean
 }
 
 export interface DiagramSpec {
@@ -85,6 +88,8 @@ export interface DiagramSpec {
   eyebrow?: string
   width?: number
   theme?: ThemeOverride
+  frame?: FrameMode | boolean
+  attribution?: boolean
   [key: string]: unknown
 }
 

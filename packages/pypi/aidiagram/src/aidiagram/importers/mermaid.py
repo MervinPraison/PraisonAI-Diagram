@@ -8,6 +8,38 @@ _FLOW_ANY_DIR_RE = re.compile(r"^(?:flowchart|graph)\s+([A-Za-z]+)\b", re.I)
 _FLOW_SUPPORTED_DIRS = {"LR", "TB", "TD"}
 _SEQ_RE = re.compile(r"^sequenceDiagram\b", re.I)
 _OPT_OUT_RE = re.compile(r"^%%\s*(?:visual|diagram)\s*:\s*off\b", re.I)
+_DIRECTIVE_RE = re.compile(r"^%%\s*(?:visual|diagram)\s*:\s*(.+)$", re.I)
+
+
+def parse_mermaid_directives(source):
+    out = {}
+    if not isinstance(source, str):
+        return out
+    for raw in source.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        m = _DIRECTIVE_RE.match(raw.strip())
+        if not m:
+            continue
+        body = m.group(1).strip()
+        if re.match(r"^off\b", body, re.I):
+            continue
+        for part in re.split(r"[\s,;]+", body):
+            kv = re.match(r"^([a-z_-]+)\s*=\s*([a-z0-9_-]+)$", part.strip(), re.I)
+            if not kv:
+                continue
+            k, v = kv.group(1).lower(), kv.group(2).lower()
+            if k in ("frame", "chrome"):
+                if v in ("card", "full", "true"):
+                    out["frame"] = "card"
+                elif v in ("minimal", "hover", "floating"):
+                    out["frame"] = "minimal"
+                elif v in ("none", "frameless", "false"):
+                    out["frame"] = "none"
+            elif k in ("attribution", "logo", "branding"):
+                if v in ("true", "on", "yes"):
+                    out["attribution"] = True
+                elif v in ("false", "off", "no"):
+                    out["attribution"] = False
+    return out
 _KNOWN_HEADER_RE = re.compile(
     r"^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|"
     r"gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|"
@@ -462,11 +494,14 @@ def mermaid_to_diagram(source):
     if start < 0:
         return None
     body = all_lines[start + 1:]
+    directives = parse_mermaid_directives(source)
     fm = _FLOW_ANY_DIR_RE.match(header)
     if fm:
-        return _parse_flowchart(body, fm.group(1))
+        res = _parse_flowchart(body, fm.group(1))
+        return {**res, **directives} if res else None
     if _SEQ_RE.match(header):
-        return _parse_sequence(body)
+        res = _parse_sequence(body)
+        return {**res, **directives} if res else None
     return None
 
 

@@ -237,3 +237,25 @@ test('mermaidToDiagram handles subgraphs, style highlights, and custom-element a
     globalThis.customElements = prevCE
   }
 })
+
+test('frame modes (card/minimal/none) and attribution options parse from YAML and Mermaid directives', () => {
+  const yMin = parseDiagramSpec('type: flow\nframe: minimal\nattribution: false\nsteps: [Plan, Build]')
+  assert.equal(yMin.ok, true)
+  const sMin = compileDiagram(yMin.spec)
+  assert.equal(sMin.frame, 'minimal')
+  assert.equal(sMin.attribution, false)
+
+  const yNone = parseDiagramSpec('type: flow\nframe: false\nsteps: [Plan, Build]')
+  assert.equal(yNone.ok, true)
+  assert.equal(compileDiagram(yNone.spec).frame, 'none')
+
+  const mmdDir = parseDiagramSpec('%% diagram: frame=minimal, attribution=false\nflowchart LR\n  A[One] --> B[Two]')
+  assert.equal(mmdDir.ok, true)
+  const sMmd = compileDiagram(mmdDir.spec)
+  assert.equal(sMmd.frame, 'minimal')
+  assert.equal(sMmd.attribution, false)
+
+  const mmdFrameless = parseDiagramSpec('%% visual: chrome=none\nflowchart LR\n  A[One] --> B[Two]')
+  assert.equal(mmdFrameless.ok, true)
+  assert.equal(compileDiagram(mmdFrameless.spec).frame, 'none')
+})

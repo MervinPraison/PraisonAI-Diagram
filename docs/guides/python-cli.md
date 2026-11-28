@@ -27,6 +27,8 @@ aidiagram html workflow.mmd --out workflow.html --theme light --accent indigo
 | `--out` | `<spec>.html` | Output HTML path |
 | `--theme` | `dark` | `light`, `dark`, `auto` |
 | `--accent` | `amber` | `amber`, `indigo`, `teal`, `rose` |
+| `--frame` | `card` | `card` (full frame), `minimal` (hover toolbar), `none` (frameless) |
+| `--no-attribution` | off | Hide the subtle `PraisonAI Diagram` link |
 
 Every exported HTML file embeds:
 - The versioned `<praisonai-diagram>` runtime (zero external CDN requests, works via `file://`).

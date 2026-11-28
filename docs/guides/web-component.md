@@ -33,6 +33,8 @@ Importing `aidiagram-js` registers `<praisonai-diagram>` (primary), `<ai-diagram
 |---|---|---|
 | `theme` attribute | `auto` (default), `light`, `dark` | Switches light/dark tokens (follows `.dark`, `data-theme="dark"`, or OS) |
 | `accent` attribute | `amber` (default), `indigo`, `teal`, `rose` | Picks the accent colour preset |
+| `frame` attribute | `card` (default), `minimal`, `none` | Controls outer frame & toolbar: full card, floating hover toolbar, or pure frameless SVG |
+| `attribution` attribute | `true` (default on `card`/`minimal`), `false` | Shows or hides the subtle `PraisonAI Diagram` link (`https://diagram.praison.ai`) |
 | `el.spec` property | Mermaid string, YAML string, JSON string, or JS object | Dynamically updates the rendered diagram |
 
 ## Step 3: Listen to Events

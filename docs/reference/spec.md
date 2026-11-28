@@ -5,6 +5,35 @@ description: Complete YAML/JSON item fields, theme tokens, keyboard shortcuts, a
 
 # Spec, Tokens & Security Reference
 
+## Frame Chrome & Attribution Options
+
+Every diagram supports three frame modes (`frame` or alias `chrome`) plus an opt-out attribution link (`attribution`):
+
+| Option | Values | Default | Behaviour |
+|---|---|---|---|
+| `frame` | `card`, `minimal`, `none` (or `false`) | `card` | `card`: full rounded frame + top toolbar + hint bar; `minimal`: frameless stage with floating hover/focus toolbar (Plotly/Streamdown style); `none`: pure frameless SVG with zero toolbar |
+| `attribution` | `true`, `false` | `true` (`false` when `frame: none`) | Shows a subtle `PraisonAI Diagram` link (`https://diagram.praison.ai`) in the card footer or bottom-right corner; set `false` to hide cleanly |
+
+Set them in **YAML** (`frame: minimal`, `attribution: false`), **Mermaid comments** (`%% diagram: frame=minimal, attribution=false`), **HTML attributes** (`<praisonai-diagram frame="minimal" attribution="false">`), or **CLI flags** (`--frame minimal --no-attribution`).
+
+### Live Preview — `frame: minimal` (hover to reveal floating controls)
+
+```mermaid
+%% diagram: frame=minimal
+flowchart LR
+  A[Write Markdown] --> B[Hover for controls]
+  B --> C[Zero heavy box]
+```
+
+### Live Preview — `frame: none` (pure frameless interactive SVG)
+
+```mermaid
+%% diagram: frame=none
+flowchart LR
+  A[Clean embed] --> B[Click to inspect]
+  B --> C[Zero chrome]
+```
+
 ## Common Item Fields
 
 Every node, step, layer, actor, or event accepts either a plain string or a mapping with:
@@ -47,7 +76,7 @@ Override any semantic token per mode using `theme: { light: {...}, dark: {...} }
 | `Escape` | Exit fullscreen or clear active selection |
 
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` stops all CSS animations and hides travelling `<animateMotion>` dots while keeping all arrowheads and cards crisp.
-- **Screen readers:** Every SVG sets `role="img"` and `aria-label` from `label`; step counters use `aria-live="polite"`; icon-only buttons carry explicit `aria-label`s.
+- **Screen readers:** Every SVG sets `role="img"` and `aria-label` from `label`; icon-only buttons carry explicit `aria-label`s.
 
 ## Security Guarantees
 

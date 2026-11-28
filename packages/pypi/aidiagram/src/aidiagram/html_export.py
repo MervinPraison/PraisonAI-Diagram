@@ -64,7 +64,7 @@ def _read_runtime_text(web_root, *parts):
 
 def _inline_runtime():
     web_root = _runtime_web_root()
-    pkg_version = "0.1.1"
+    pkg_version = "0.1.2"
     try:
         pkg_meta = json.loads(_read_runtime_text(web_root, "package.json"))
         if isinstance(pkg_meta.get("version"), str):
@@ -99,7 +99,7 @@ def runtime_info():
     return {"version": version, "sha256": digest, "license": "Apache-2.0"}
 
 
-def render_interactive_html(spec_text, title="PraisonAI Diagram", theme="dark", accent="amber"):
+def render_interactive_html(spec_text, title="PraisonAI Diagram", theme="dark", accent="amber", frame="card", attribution=None):
     """Return a self-contained offline HTML string rendering ``spec_text`` inside <praisonai-diagram>.
 
     Includes an accessible collapsible copy of the Apache-2.0 LICENSE and NOTICE
@@ -110,6 +110,13 @@ def render_interactive_html(spec_text, title="PraisonAI Diagram", theme="dark", 
     safe_title = _html.escape(title, quote=True)
     safe_notice = _html.escape(notice_text.strip(), quote=False)
     safe_license = _html.escape(license_text.strip(), quote=False)
+    frame_val = frame if frame in ("card", "minimal", "none") else "card"
+    attr_parts = [f'id="d"', f'theme="{_html.escape(theme, quote=True)}"', f'accent="{_html.escape(accent, quote=True)}"']
+    if frame_val != "card":
+        attr_parts.append(f'frame="{frame_val}"')
+    if attribution is not None:
+        attr_parts.append(f'attribution="{"true" if attribution else "false"}"')
+    tag_attrs = " ".join(attr_parts)
     bg = "#0b0f14" if theme == "dark" else "#f8fafc"
     fg = "#e6edf3" if theme == "dark" else "#18181b"
     muted = "#9198a1" if theme == "dark" else "#52525b"
@@ -134,7 +141,7 @@ def render_interactive_html(spec_text, title="PraisonAI Diagram", theme="dark", 
 <body>
 <!-- aidiagram runtime version={rt_version} sha256={rt_sha256} license=Apache-2.0 -->
 <main>
-  <praisonai-diagram id="d" theme="{theme}" accent="{accent}"></praisonai-diagram>
+  <praisonai-diagram {tag_attrs}></praisonai-diagram>
 </main>
 <footer class="aidiagram-legal" aria-label="Embedded engine license and notices">
   <details>
@@ -150,10 +157,13 @@ def render_interactive_html(spec_text, title="PraisonAI Diagram", theme="dark", 
 """
 
 
-def write_interactive_html(spec_path, out_path=None, theme="dark", accent="amber"):
+def write_interactive_html(spec_path, out_path=None, theme="dark", accent="amber", frame="card", attribution=None):
     p = pathlib.Path(spec_path).expanduser()
     text = p.read_text(encoding="utf-8")
     target = pathlib.Path(out_path).expanduser() if out_path else p.with_suffix(".html")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(render_interactive_html(text, title=p.stem, theme=theme, accent=accent), encoding="utf-8")
+    target.write_text(
+        render_interactive_html(text, title=p.stem, theme=theme, accent=accent, frame=frame, attribution=attribution),
+        encoding="utf-8",
+    )
     return target
