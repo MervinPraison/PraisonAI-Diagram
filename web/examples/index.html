@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PraisonAI Diagram (aidiagram) · Interactive Animated Diagrams</title>
+<style>
+  :root {
+    --page-bg: #f8f9fa;
+    --page-card: #ffffff;
+    --page-ink: #18181b;
+    --page-muted: #52525b;
+    --page-border: #e4e4e7;
+    --page-code: #f4f4f5;
+    --page-acc: #9a6a12;
+  }
+  html[data-theme='dark'] {
+    --page-bg: #090d12;
+    --page-card: #11161d;
+    --page-ink: #e6edf3;
+    --page-muted: #9198a1;
+    --page-border: #262c36;
+    --page-code: #0d1117;
+    --page-acc: #e0b25a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--page-ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--page-border);
+    background: color-mix(in srgb, var(--page-bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand span { font-size: 12px; color: var(--page-muted); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button.pill-btn {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--page-border);
+    border-radius: 9999px;
+    background: var(--page-card);
+    color: var(--page-ink);
+    font: 500 12px/1 inherit;
+    cursor: pointer;
+  }
+  button.pill-btn[aria-pressed='true'] {
+    border-color: var(--page-acc);
+    color: var(--page-acc);
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  .section-head { margin: 36px 0 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .section-head h2 { margin: 0; font-size: 19px; font-weight: 600; }
+  .section-head p { margin: 0; font-size: 13px; color: var(--page-muted); }
+  .playground {
+    display: grid;
+    grid-template-columns: minmax(280px, 370px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .playground { grid-template-columns: 1fr; }
+  }
+  .editor-card {
+    border: 1px solid var(--page-border);
+    border-radius: 12px;
+    background: var(--page-card);
+    overflow: hidden;
+  }
+  .editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--page-border);
+    background: var(--page-code);
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 320px;
+    padding: 12px;
+    border: 0;
+    resize: vertical;
+    background: var(--page-card);
+    color: var(--page-ink);
+    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+  }
+  .gallery { display: flex; flex-direction: column; gap: 28px; }
+  .gallery-item h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .gallery-item p { margin: 0 0 10px; font-size: 13px; color: var(--page-muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>PraisonAI Diagram (<code>aidiagram</code>)</h1>
+    <span>Interactive Mermaid &amp; YAML walkthroughs · 0 dependencies · &lt;praisonai-diagram&gt;</span>
+  </div>
+  <div class="controls">
+    <button type="button" class="pill-btn" id="theme-toggle">Switch to Light</button>
+    <button type="button" class="pill-btn accent-btn" data-accent="amber" aria-pressed="true">Amber</button>
+    <button type="button" class="pill-btn accent-btn" data-accent="indigo" aria-pressed="false">Indigo</button>
+    <button type="button" class="pill-btn accent-btn" data-accent="teal" aria-pressed="false">Teal</button>
+    <button type="button" class="pill-btn accent-btn" data-accent="rose" aria-pressed="false">Rose</button>
+  </div>
+</header>
+
+<main>
+  <div class="section-head" style="margin-top:0">
+    <h2>Live YAML &amp; Mermaid Playground</h2>
+    <p>Edit YAML or paste standard Mermaid (`flowchart`, `graph`, `sequenceDiagram`) — click nodes, press Play, drag to pan, or export SVG / PNG.</p>
+  </div>
+
+  <section class="playground">
+    <div class="editor-card">
+      <div class="editor-bar" id="preset-bar"></div>
+      <textarea id="yaml-editor" spellcheck="false" aria-label="YAML visual specification"></textarea>
+    </div>
+    <div>
+      <praisonai-diagram id="live-preview" theme="dark" accent="amber"></praisonai-diagram>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>All 8 Built-in Layouts</h2>
+    <p>Every diagram below is live and interactive: hover to trace paths, click to inspect, or step through with Play.</p>
+  </div>
+
+  <section class="gallery" id="gallery"></section>
+</main>
+
+<script type="module">
+  import '../src/index.js'
+
+  const EXAMPLES = [
+    {
+      key: 'mermaid-pr',
+      title: 'Mermaid Drop-in — PR Review Walkthrough (Unchanged Markdown)',
+      subtitle: 'Standard Mermaid flowchart with Play/Pause, keyboard stepping (←/→), source copy, and animated SVG/PNG export.',
+      yaml: `flowchart LR
+  A[Open pull request] --> B[Review changes]
+  B --> C[Maintainer decides whether to merge]`,
+    },
+    {
+      key: 'mermaid-bidir',
+      title: 'Mermaid Drop-in — Bidirectional Sync (A <--> B)',
+      subtitle: 'Both arrowheads and dual data pulses are preserved faithfully in light, dark, and reduced-motion modes.',
+      yaml: `flowchart LR
+  A[Client State] <-->|"Sync"| B[Server State]`,
+    },
+    {
+      key: 'mermaid-note',
+      title: 'Mermaid Drop-in — Sequence with Note over Participant',
+      subtitle: 'Sequence notes stay anchored over their participant and participate in step-by-step playback.',
+      yaml: `sequenceDiagram
+  A->>B: File
+  Note over B: Manual approval required`,
+    },
+    {
+      key: 'mermaid-fallback',
+      title: 'Standalone Fallback — Unsupported Mermaid (Gantt)',
+      subtitle: 'Unsupported diagram types never convert partially: original source is preserved verbatim for Mermaid.js or copying.',
+      yaml: `gantt
+  title Release schedule
+  dateFormat YYYY-MM-DD
+  section Build
+  Prepare candidate :a1, 2026-11-28, 3d`,
+    },
+    {
+      key: 'mermaid-arch',
+      title: 'Mermaid Drop-in — Real Flowchart with Subgraphs (Zero Edits!)',
+      subtitle: 'Standard Mermaid syntax pasted directly — automatically upgraded with animated data pulses, subgraph frames, Play walkthrough, and click-to-inspect.',
+      yaml: `flowchart LR
+  subgraph Client["Browser Client"]
+    UI["React Shell<br/>Docs + Chat"]
+  end
+  subgraph Server["PraisonAIUI Host"]
+    GUARD["Auth Guard<br/>WS tickets"]
+    AGENT["Agent Engine<br/>Tools & MCP"]
+    DOCS["Docs Engine<br/>Static & live"]
+  end
+  UI -->|"HTTPS / WS"| GUARD
+  GUARD -->|"/api/chat"| AGENT
+  GUARD -.->|"/docs"| DOCS
+  AGENT -.->|"stream tokens"| UI
+  style GUARD fill:#e0b25a`,
+    },
+    {
+      key: 'mermaid-seq',
+      title: 'Mermaid Drop-in — Real sequenceDiagram (Zero Edits!)',
+      subtitle: 'Standard Mermaid sequenceDiagram syntax rendered with animated directional flows, step-through playback, and theme tokens.',
+      yaml: `sequenceDiagram
+  autonumber
+  participant S as AIUIGateway.start()
+  participant R as _gateway_ref
+  participant C as channels.py
+  participant G as WebSocketGateway
+  S->>R: set_gateway(self)
+  C->>R: get_gateway()
+  R-->>C: gateway instance
+  C->>G: broadcast(event)
+  G-->>S: ack`,
+    },
+    {
+      key: 'flow',
+      title: '1. Flow — OpenShip PR Pipeline (upgraded with interactivity)',
+      subtitle: 'The exact OpenShip architecture diagram, upgraded with click-to-inspect details, CLI commands, and step-through playback.',
+      yaml: `type: flow
+label: "OpenShip turns a feature branch into a reviewed, CI-green draft PR — on any LLM or local Ollama — and never merges."
+eyebrow: OpenShip · Powered by PraisonAI
+numbered: true
+steps:
+  - title: praisonai ship
+    note: "Secret guard, AI PR text, draft PR"
+    description: "Scans staged changes for secrets, drafts a structured PR description, and opens a draft PR on GitHub."
+    code: "praisonai ship --draft"
+  - title: Self-Review
+    note: "Lockfile-filtered diff, typed findings"
+    description: "Filters out lockfiles and generated assets, then runs structured reviewer agents emitting typed findings."
+    code: "praisonai ship review"
+  - title: PR Steward
+    note: "Fix CI, conflicts & threads (3-try cap)"
+    description: "Watches failing CI checks, merge conflicts, and review comments, applying bounded automated fixes up to 3 tries."
+    code: "praisonai ship steward --max-tries 3"
+    highlight: true
+  - title: Approvals & You Merge
+    note: ".praisonai/approvals.yml; human merges"
+    description: "Enforces repo approval rules from .praisonai/approvals.yml. Automation stops before merge — a human always merges."
+    fallback: true
+back: {from: 4, to: 3, label: "changes requested"}`,
+    },
+    {
+      key: 'graph',
+      title: '2. Graph — Multi-Agent Routing DAG (replaces Mermaid flowchart)',
+      subtitle: 'Arbitrary layered directed graph with branching, labeled animated Bezier flows, and cycle/fallback arcs.',
+      yaml: `type: graph
+label: "Incoming requests pass through the guard and router to specialized agents, tools, or docs."
+eyebrow: Agent Router · Layered DAG
+direction: LR
+nodes:
+  - id: client
+    title: Client
+    note: "Web · CLI · Bot"
+    description: "Any user surface sending a prompt over HTTPS or WebSocket."
+  - id: router
+    title: Router Agent
+    note: "Intent + policy"
+    description: "Classifies intent, enforces guardrails, and dispatches to the right worker."
+    highlight: true
+  - id: coder
+    title: Code Agent
+    note: "Repo + tests"
+    code: "Agent(role='coder', tools=[shell, edit])"
+  - id: research
+    title: Research Agent
+    note: "Docs + RAG"
+    code: "Agent(role='researcher', knowledge=['docs/'])"
+  - id: verify
+    title: Verifier
+    note: "Tests & quality gate"
+    description: "Validates output against acceptance checks before returning to the user."
+edges:
+  - {from: client, to: router, label: "prompt"}
+  - {from: router, to: coder, label: "code task"}
+  - {from: router, to: research, label: "lookup"}
+  - {from: coder, to: verify, label: "patch"}
+  - {from: research, to: verify, label: "citations"}
+  - {from: verify, to: router, label: "retry", fallback: true}`,
+    },
+    {
+      key: 'sequence',
+      title: '3. Sequence — Authenticated Streaming Handshake (replaces Mermaid sequenceDiagram)',
+      subtitle: 'Click Play to watch each step of the protocol animate across lifelines, including self-calls.',
+      yaml: `type: sequence
+label: "Browser fetches a single-use WS ticket, verifies it, and streams tokens from the agent."
+eyebrow: Streaming Protocol
+numbered: true
+actors:
+  - {id: ui, title: Browser, note: "Web UI"}
+  - {id: api, title: Server, note: "Auth & WS", highlight: true}
+  - {id: agent, title: Agent, note: "LLM + tools"}
+messages:
+  - {from: ui, to: api, label: "POST /api/auth/ws-ticket", description: "Requests a short-lived single-use ticket so long-lived keys never appear in WebSocket URLs."}
+  - {from: api, to: api, label: "mint 60s token", description: "Generates a cryptographically random ticket scoped to this user session."}
+  - {from: api, to: ui, label: "200 {ticket}", fallback: true, description: "Returns the single-use ticket over HTTPS."}
+  - {from: ui, to: api, label: "WS /api/chat/ws?ticket=...", description: "Upgrades to WebSocket and consumes the ticket immediately."}
+  - {from: api, to: agent, label: "run(prompt)", highlight: true, code: "agent.start(prompt, stream=True)"}
+  - {from: agent, to: ui, label: "stream tokens & events", description: "Streams text deltas, tool calls, and completion events live."}`,
+    },
+    {
+      key: 'loop',
+      title: '4. Loop — Autonomous Agent Cycle',
+      subtitle: 'Orbiting dot and numbered stages around a core invariant.',
+      yaml: `type: loop
+label: "Every turn runs Plan, Act, Observe, and Reflect in a continuous cycle."
+center_eyebrow: Every turn
+center: [Plan, then, verify]
+nodes:
+  - {title: Plan, note: "Decompose goal", description: "Selects the next minimal action from current memory and constraints."}
+  - {title: Act, note: "Invoke tools", highlight: true, description: "Executes shell, file, or MCP tool calls inside the sandbox."}
+  - {title: Observe, note: "Inspect output", description: "Reads stdout, exit codes, and test results."}
+  - {title: Reflect, note: "Update memory", description: "Records facts learned or triggers rollback on regression.", fallback: true}`,
+    },
+    {
+      key: 'stack',
+      title: '5. Stack — Concentric Control Layers',
+      subtitle: 'Inside-out sequential highlight sweep across nested architecture rings.',
+      yaml: `type: stack
+label: "Prompt inside Context inside Harness, each layer with its own controls."
+outer_dashed: true
+layers:
+  - {title: Harness, note: "Can it act safely and be audited?", detail: "tools= · guardrails= · approvals=", description: "Outer execution boundary controlling sandboxing, human approvals, and guardrails."}
+  - {title: Context, note: "Is the right knowledge in the window?", detail: "memory= · knowledge= · compaction=", description: "Manages RAG retrieval, session memory, and context compaction."}
+  - {title: Prompt, note: "Did we state the goal clearly?", detail: "instructions= · schema=", description: "Core system instructions and structured output contract."}`,
+    },
+    {
+      key: 'fan',
+      title: '6. Fan — One Agent to Eight Sandbox Backends',
+      subtitle: 'Auto-switches to a clean two-column card above 6 targets.',
+      yaml: `type: fan
+label: "One agent runs its tools across any of eight isolated sandbox backends."
+eyebrow: Execution backends
+source: {title: Agent, note: "tools_run_on= picks backend", description: "Switch execution environments with a single parameter without changing tool code."}
+targets_eyebrow: Backends
+targets:
+  - {title: docker, highlight: true, description: "Local container isolation with zero cloud cost."}
+  - {title: subprocess, description: "Direct local execution for trusted dev runs."}
+  - {title: sandlock, description: "Lightweight OS-level filesystem & network sandbox."}
+  - {title: ssh, description: "Remote Linux / GPU workstation execution."}
+  - {title: e2b, description: "Managed cloud microVM sandboxes."}
+  - {title: modal, description: "Serverless cloud containers with GPU bursts."}
+  - {title: daytona, description: "Persistent cloud dev workspaces."}
+  - {title: novita, description: "Cloud GPU sandbox provider."}`,
+    },
+    {
+      key: 'timeline',
+      title: '7. Timeline — Lifecycle Hook Events',
+      subtitle: 'Sequential pulsing rail with alternating above/below callouts.',
+      yaml: `type: timeline
+label: "Six hook events firing in order across one agent turn."
+eyebrow: Lifecycle hooks
+events:
+  - {title: before_agent, note: "load memory", description: "Injects user preferences and session state."}
+  - {title: before_llm, note: "prompt final", description: "Last chance to redact secrets or trim context."}
+  - {title: before_tool, note: "approve / block", highlight: true, description: "Enforces human approval or policy guardrails before running a tool."}
+  - {title: after_tool, note: "audit log", description: "Logs structured tool output and latency."}
+  - {title: after_llm, note: "verify schema", description: "Checks structured output and citations."}
+  - {title: after_agent, note: "reply ready", description: "Persists turn transcript and emits completion."}`,
+    },
+    {
+      key: 'map',
+      title: '8. Map — Full Ecosystem Architecture',
+      subtitle: 'Three-column inputs -> core -> outputs diagram with live flow brackets.',
+      yaml: `type: map
+label: "Chat apps and developer tools feed PraisonAI, which runs on cloud or local models."
+left_eyebrow: Where you use it
+center_eyebrow: Core platform
+right_eyebrow: Models
+left:
+  - {eyebrow: Chat apps, items: [Telegram, Discord, Slack, WhatsApp]}
+  - {eyebrow: Dev tools, items: [Terminal, Cursor, Dashboard, Python SDK]}
+center:
+  title: PraisonAI
+  badge: MIT · Open source
+  panels:
+    - {title: Agents, note: "core framework", bullets: [Multi-agent teams & workflows, Memory knowledge & RAG, Tools MCP & guardrails]}
+  chips:
+    - {title: Bot, note: "chat apps"}
+    - {title: Code, note: "terminal"}
+    - {title: MCP, note: "editors"}
+right:
+  - {eyebrow: Cloud APIs, items: [OpenAI, Anthropic, Gemini]}
+  - {eyebrow: Local & Open, accent: true, items: [Ollama, vLLM, LM Studio]}`,
+    },
+  ]
+
+  let currentTheme = 'dark'
+  let currentAccent = 'amber'
+
+  const editor = document.getElementById('yaml-editor')
+  const live = document.getElementById('live-preview')
+  const presetBar = document.getElementById('preset-bar')
+  const gallery = document.getElementById('gallery')
+
+  // Populate preset buttons
+  EXAMPLES.forEach((ex, i) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'pill-btn'
+    btn.textContent = ex.key
+    btn.setAttribute('aria-pressed', String(i === 0))
+    btn.addEventListener('click', () => {
+      presetBar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'))
+      btn.setAttribute('aria-pressed', 'true')
+      editor.value = ex.yaml
+      live.spec = ex.yaml
+    })
+    presetBar.appendChild(btn)
+  })
+
+  editor.value = EXAMPLES[0].yaml
+  live.spec = EXAMPLES[0].yaml
+  editor.addEventListener('input', () => { live.spec = editor.value })
+
+  // Populate full showcase gallery (uses <praisonai-diagram>, plus one <praisonai-visual> alias to prove coexistence)
+  EXAMPLES.forEach((ex, i) => {
+    const wrap = document.createElement('article')
+    wrap.className = 'gallery-item'
+    const h3 = document.createElement('h3')
+    h3.textContent = ex.title
+    const p = document.createElement('p')
+    p.textContent = ex.subtitle
+    const vis = document.createElement(i === EXAMPLES.length - 1 ? 'praisonai-visual' : 'praisonai-diagram')
+    vis.setAttribute('theme', currentTheme)
+    vis.setAttribute('accent', currentAccent)
+    vis.spec = ex.yaml
+    wrap.append(h3, p, vis)
+    gallery.appendChild(wrap)
+  })
+
+  function syncAll() {
+    document.documentElement.dataset.theme = currentTheme
+    document.getElementById('theme-toggle').textContent = currentTheme === 'dark' ? 'Switch to Light' : 'Switch to Dark'
+    document.querySelectorAll('praisonai-diagram, ai-diagram, praisonai-visual').forEach((el) => {
+      el.setAttribute('theme', currentTheme)
+      el.setAttribute('accent', currentAccent)
+    })
+  }
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark'
+    syncAll()
+  })
+
+  document.querySelectorAll('.accent-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentAccent = btn.dataset.accent
+      document.querySelectorAll('.accent-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+      syncAll()
+    })
+  })
+</script>
+</body>
+</html>

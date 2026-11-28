@@ -1,0 +1,130 @@
+{
+  "supported": [
+    {
+      "name": "three-step-pr-flowchart",
+      "source": "flowchart LR\n  A[Open pull request] --> B[Review changes]\n  B --> C[Maintainer decides whether to merge]\n",
+      "expectedType": "graph",
+      "expectedDirection": "LR",
+      "expectedNodeTitles": [
+        "Open pull request",
+        "Review changes",
+        "Maintainer decides whether to merge"
+      ],
+      "expectedEdgeCount": 2
+    },
+    {
+      "name": "bidirectional-flowchart",
+      "source": "flowchart LR\n  A<-->B\n",
+      "expectedType": "graph",
+      "expectedDirection": "LR",
+      "expectedNodeTitles": ["A", "B"],
+      "expectedEdgeCount": 1,
+      "expectBidirectional": true
+    },
+    {
+      "name": "bidirectional-labeled-flowchart",
+      "source": "flowchart LR\n  Client <-->|\"Sync\"| Server\n",
+      "expectedType": "graph",
+      "expectedDirection": "LR",
+      "expectedNodeTitles": ["Client", "Server"],
+      "expectedEdgeCount": 1,
+      "expectBidirectional": true
+    },
+    {
+      "name": "undirected-flowchart",
+      "source": "flowchart LR\n  A --- B\n",
+      "expectedType": "graph",
+      "expectedDirection": "LR",
+      "expectedNodeTitles": ["A", "B"],
+      "expectedEdgeCount": 1,
+      "expectUndirected": true
+    },
+    {
+      "name": "simple-two-actor-sequence",
+      "source": "sequenceDiagram\n  participant A as Author\n  participant B as Reviewer\n  A->>B: Open PR\n  B-->>A: Approved\n",
+      "expectedType": "sequence",
+      "expectedActorTitles": ["Author", "Reviewer"],
+      "expectedMessageCount": 2
+    },
+    {
+      "name": "sequence-with-note-over-participant",
+      "source": "sequenceDiagram\n  A->>B: File\n  Note over B: Manual approval required\n",
+      "expectedType": "sequence",
+      "expectedActorTitles": ["A", "B"],
+      "expectedMessageCount": 2,
+      "expectNoteText": "Manual approval required",
+      "expectNoteActors": ["B"]
+    },
+    {
+      "name": "sequence-with-note-spanning-two-actors",
+      "source": "sequenceDiagram\n  A->>B: Request\n  Note over A,B: Shared audit log\n  B-->>A: Response\n",
+      "expectedType": "sequence",
+      "expectedActorTitles": ["A", "B"],
+      "expectedMessageCount": 3,
+      "expectNoteText": "Shared audit log",
+      "expectNoteActors": ["A", "B"]
+    }
+  ],
+  "fallback": [
+    {
+      "name": "gantt-chart",
+      "source": "gantt\n  title Release\n  dateFormat YYYY-MM-DD\n  section Build\n  Ship :a1, 2026-11-28, 3d\n"
+    },
+    {
+      "name": "nested-subgraph",
+      "source": "flowchart LR\n  subgraph Outer\n    subgraph Inner\n      A --> B\n    end\n  end\n"
+    },
+    {
+      "name": "oversized-graph-15-nodes",
+      "source": "flowchart LR\n  N1 --> N2 --> N3 --> N4 --> N5 --> N6 --> N7 --> N8 --> N9 --> N10 --> N11 --> N12 --> N13 --> N14 --> N15\n"
+    },
+    {
+      "name": "oversized-sequence-7-actors",
+      "source": "sequenceDiagram\n  A->>B: 1\n  B->>C: 2\n  C->>D: 3\n  D->>E: 4\n  E->>F: 5\n  F->>G: 6\n"
+    },
+    {
+      "name": "sequence-control-frame-alt",
+      "source": "sequenceDiagram\n  A->>B: Request\n  alt ok\n    B-->>A: 200\n  else err\n    B-->>A: 500\n  end\n"
+    },
+    {
+      "name": "sequence-control-frame-rect",
+      "source": "sequenceDiagram\n  rect rgb(200, 220, 255)\n    A->>B: Step\n  end\n"
+    },
+    {
+      "name": "opt-out-visual-off",
+      "source": "%% visual: off\nflowchart LR\n  A --> B\n"
+    },
+    {
+      "name": "opt-out-diagram-off",
+      "source": "%% diagram: off\nflowchart LR\n  A --> B\n"
+    },
+    {
+      "name": "flowchart-rl-direction",
+      "source": "flowchart RL\n  A --> B\n"
+    },
+    {
+      "name": "flowchart-click-directive",
+      "source": "flowchart LR\n  A --> B\n  click A \"https://example.com\"\n"
+    },
+    {
+      "name": "flowchart-subgraph-direction",
+      "source": "flowchart TD\n  subgraph S\n    direction LR\n    A --> B\n  end\n"
+    },
+    {
+      "name": "flowchart-cross-arrow",
+      "source": "flowchart LR\n  A --x B\n"
+    },
+    {
+      "name": "truncated-streaming-edge",
+      "source": "flowchart LR\n  A[Open] --> B[Review]\n  B -->\n"
+    },
+    {
+      "name": "truncated-streaming-subgraph",
+      "source": "flowchart LR\n  subgraph Open\n    A --> B\n"
+    },
+    {
+      "name": "truncated-streaming-sequence",
+      "source": "sequenceDiagram\n  A->>B: File\n  B->>A\n"
+    }
+  ]
+}

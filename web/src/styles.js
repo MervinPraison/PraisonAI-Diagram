@@ -1,0 +1,380 @@
+/**
+ * Scoped Shadow DOM styles for <praisonai-visual>.
+ * Uses semantic --v-* CSS tokens driven by light/dark + accent preset, with
+ * reduced-motion support and responsive layout down to 390px phone width.
+ */
+
+export const ELEMENT_CSS = `
+:host {
+  display: block;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+
+.pv-root {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.pv-root[data-fullscreen='true'] {
+  position: fixed;
+  inset: 1rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+.pv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.pv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--v-line) 60%, transparent);
+  background: var(--v-soft);
+  font-size: 12px;
+}
+
+.pv-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pv-kind {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--v-hi);
+  color: var(--v-acc);
+  flex-shrink: 0;
+}
+
+.pv-label {
+  color: var(--v-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+
+.pv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pv-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: color-mix(in srgb, var(--v-line) 60%, transparent);
+}
+
+.pv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v-body);
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.pv-btn:hover {
+  background: color-mix(in srgb, var(--v-ink) 8%, transparent);
+  color: var(--v-ink);
+}
+
+.pv-btn[aria-pressed='true'] {
+  background: var(--v-hi);
+  border-color: color-mix(in srgb, var(--v-acc) 45%, transparent);
+  color: var(--v-acc);
+}
+
+.pv-btn:focus-visible {
+  outline: 2px solid var(--v-acc);
+  outline-offset: 1px;
+}
+
+.pv-counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--v-muted);
+  padding: 0 5px;
+}
+
+.pv-stage {
+  position: relative;
+  overflow: auto;
+  padding: 12px;
+  background: var(--v-bg);
+  cursor: grab;
+}
+.pv-stage[data-panning='true'] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.pv-svg .pv-packet {
+  fill: var(--v-acc);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.pv-svg .pv-packet.back {
+  fill: var(--v-back);
+}
+.pv-svg [data-state='active'] .pv-packet,
+.pv-root[data-playing='true'] .pv-svg [data-state='active'] .pv-packet,
+.pv-svg:not([data-has-focus='true']) .pv-packet {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-svg .pv-packet { display: none; }
+}
+
+.pv-root[data-fullscreen='true'] .pv-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pv-canvas {
+  margin: 0 auto;
+  transform-origin: top center;
+}
+
+.pv-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* SVG token styling */
+.pv-svg .eb { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-muted); letter-spacing: 0.12em; }
+.pv-svg .ebA { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); letter-spacing: 0.12em; }
+.pv-svg .h1 { font: 650 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .h2 { font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .tx { font: 400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-body); }
+.pv-svg .sm { font: 400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
+.pv-svg .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); }
+.pv-svg .lab { font: 650 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); letter-spacing: 0.06em; }
+.pv-svg .q { font: italic 400 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
+.pv-svg .p { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
+.pv-svg .bt { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-back); letter-spacing: 0.08em; }
+.pv-svg .num { font: 650 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
+
+.pv-svg .pill { fill: var(--v-card); stroke: var(--v-line); stroke-width: 1; }
+.pv-svg .pillHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.2; }
+.pv-svg .card { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
+.pv-svg .soft { fill: var(--v-soft); stroke: var(--v-line); stroke-width: 1; }
+.pv-svg .dash { fill: none; stroke: var(--v-acc); stroke-width: 1.4; stroke-dasharray: 6 6; }
+.pv-svg .box { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
+.pv-svg .boxHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.6; }
+.pv-svg .boxBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.pv-svg .node { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
+.pv-svg .nodeHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.6; }
+.pv-svg .nodeBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.pv-svg .ring { fill: transparent; stroke: var(--v-ink); stroke-width: 1.3; }
+.pv-svg .ring.m { stroke-dasharray: 7 6; stroke: var(--v-acc); animation: pv-flow 2.4s linear infinite; }
+.pv-svg .inner { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.4; }
+.pv-svg .edgeTag { fill: var(--v-card); stroke: var(--v-line); stroke-width: 1; }
+.pv-svg .noteBox { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.pv-svg .noteTx { font: 500 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .okb { fill: var(--v-okbg); }
+.pv-svg .okt { font: 600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ok); }
+.pv-svg .dot { fill: var(--v-acc); }
+.pv-svg .arr { fill: var(--v-acc); }
+.pv-svg .arrBack { fill: var(--v-back); }
+
+.pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
+.pv-svg .life { fill: none; stroke: var(--v-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.pv-svg .orbit { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
+.pv-svg .orbitF { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 3 12; animation: pv-flow 1.8s linear infinite; }
+.pv-svg .flow { fill: none; stroke: var(--v-acc); stroke-width: 1.8; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
+.pv-svg .flowR { fill: none; stroke: var(--v-acc); stroke-width: 1.8; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 1.8; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .hl { fill: none; stroke: var(--v-acc); stroke-width: 2.6; opacity: 0; animation: pv-glow 9s infinite; pointer-events: none; }
+.pv-svg .pv-spin { animation: pv-spin 10s linear infinite; }
+
+/* Interactive states */
+.pv-svg [data-interactive='true'] {
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+.pv-svg [data-interactive='true']:focus-visible {
+  outline: 2px solid var(--v-acc);
+  outline-offset: 2px;
+}
+.pv-svg [data-state='dim'] {
+  opacity: 0.28;
+}
+.pv-svg [data-state='active'] .box,
+.pv-svg [data-state='active'] .boxHi,
+.pv-svg [data-state='active'] .boxBack,
+.pv-svg [data-state='active'] .card,
+.pv-svg [data-state='active'] .pill,
+.pv-svg [data-state='active'] .pillHi,
+.pv-svg [data-state='active'] .node,
+.pv-svg [data-state='active'] .nodeHi,
+.pv-svg [data-state='active'] .ring,
+.pv-svg [data-state='active'] .inner,
+.pv-svg [data-state='active'] .noteBox {
+  stroke: var(--v-acc);
+  stroke-width: 2.5;
+}
+.pv-svg [data-state='active'] .flow,
+.pv-svg [data-state='active'] .flowR,
+.pv-svg [data-state='active'] .back {
+  stroke-width: 2.8;
+}
+
+@keyframes pv-flow { to { stroke-dashoffset: -28; } }
+@keyframes pv-flowR { to { stroke-dashoffset: 28; } }
+@keyframes pv-glow {
+  0% { opacity: 0; }
+  3%, 13% { opacity: 1; }
+  17%, 100% { opacity: 0; }
+}
+@keyframes pv-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-svg *,
+  .pv-svg .pv-spin {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.pv-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--v-line) 60%, transparent);
+  background: var(--v-soft);
+  font-size: 13px;
+}
+
+.pv-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pv-inspector-title {
+  font-weight: 600;
+  color: var(--v-ink);
+}
+
+.pv-inspector-desc {
+  margin: 0;
+  color: var(--v-body);
+  line-height: 1.5;
+}
+
+.pv-code {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--v-line) 70%, transparent);
+  border-radius: 8px;
+  background: var(--v-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.pv-code pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pv-link {
+  color: var(--v-acc);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  width: fit-content;
+}
+
+.pv-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--v-line) 50%, transparent);
+  font-size: 12px;
+  color: var(--v-muted);
+}
+
+.pv-error {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--v-back);
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-size: 13px;
+}
+
+.pv-error-title {
+  font-weight: 600;
+  color: var(--v-back);
+  margin: 0 0 4px;
+}
+
+.pv-fallback-source {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font: 400 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+@media (max-width: 639.98px) {
+  .pv-label { display: none; }
+  .pv-bar { padding: 7px 8px; }
+}
+`

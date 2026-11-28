@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aidiagram"
+version = "0.1.0"
+description = "Turn supported Mermaid flowcharts and sequence diagrams into interactive, offline animated walkthroughs."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "PraisonAI" }]
+keywords = ["mermaid", "diagram", "flowchart", "sequence-diagram", "svg", "interactive", "praisonai"]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6"]
+dev = ["pytest>=8", "PyYAML>=6"]
+
+[project.scripts]
+aidiagram = "aidiagram.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aidiagram"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/hatch_build.py", "/src/aidiagram", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
+
+[tool.hatch.build.hooks.custom]

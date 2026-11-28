@@ -1,0 +1,69 @@
+{
+  "name": "aidiagram",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Turn Mermaid flowcharts and sequence diagrams into interactive, offline-ready animated walkthroughs (zero-dependency Web Component + ESM engine).",
+  "author": "PraisonAI",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mermaid",
+    "diagram",
+    "flowchart",
+    "sequence-diagram",
+    "svg",
+    "web-component",
+    "interactive",
+    "praisonai"
+  ],
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "files": [
+    "src/**",
+    "types/**",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./element": {
+      "types": "./types/index.d.ts",
+      "default": "./src/element.js"
+    },
+    "./parser": {
+      "types": "./types/index.d.ts",
+      "default": "./src/parser.js"
+    },
+    "./mermaid": {
+      "types": "./types/index.d.ts",
+      "default": "./src/importers/mermaid.js"
+    },
+    "./registry": {
+      "types": "./types/index.d.ts",
+      "default": "./src/registry.js"
+    },
+    "./svg": {
+      "types": "./types/index.d.ts",
+      "default": "./src/svgExport.js"
+    },
+    "./layouts": {
+      "types": "./types/index.d.ts",
+      "default": "./src/layouts/index.js"
+    },
+    "./themes": {
+      "types": "./types/index.d.ts",
+      "default": "./src/themes.js"
+    },
+    "./styles": {
+      "types": "./types/index.d.ts",
+      "default": "./src/styles.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/visual.test.mjs",
+    "serve": "python3 -m http.server 4173"
+  }
+}

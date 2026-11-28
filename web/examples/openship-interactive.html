@@ -1,0 +1,3506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="generator" content="aidiagram 0.1.0 (runtime sha256:6ac21982d2e3, Apache-2.0)" />
+<title>architecture</title>
+<style>
+  body { margin: 0; padding: 24px; background: #0b0f14; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  main, footer.aidiagram-legal { max-width: 960px; margin: 0 auto; }
+  footer.aidiagram-legal { margin-top: 16px; font-size: 12px; color: #9198a1; }
+  footer.aidiagram-legal details { border: 1px solid #262c36; border-radius: 8px; padding: 8px 12px; background: #11161d; }
+  footer.aidiagram-legal summary { cursor: pointer; font-weight: 500; }
+  footer.aidiagram-legal pre { margin: 10px 0 0; padding: 10px; border-top: 1px solid #262c36; overflow-x: auto; white-space: pre-wrap; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e6edf3; }
+</style>
+</head>
+<body>
+<!-- aidiagram runtime version=0.1.0 sha256=6ac21982d2e3b3ffcbd2f16d60981b5efbc0054f798bbd67beb7937acd9d0e5f license=Apache-2.0 -->
+<main>
+  <praisonai-diagram id="d" theme="dark" accent="amber"></praisonai-diagram>
+</main>
+<footer class="aidiagram-legal" aria-label="Embedded engine license and notices">
+  <details>
+    <summary>Embedded PraisonAI Diagram engine (aidiagram 0.1.0) — Apache License 2.0 &amp; Notices</summary>
+    <pre aria-label="Attribution notices">PraisonAI Diagram (aidiagram)
+Copyright 2026 PraisonAI
+
+This product includes software developed by PraisonAI.
+PraisonAI Diagram ships with zero third-party runtime dependencies.</pre>
+    <pre aria-label="Apache License 2.0 full text">Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.</pre>
+  </details>
+</footer>
+<script>/*! PraisonAI Diagram (aidiagram 0.1.0) | SPDX-License-Identifier: Apache-2.0 | Copyright 2026 PraisonAI */
+(function(){'use strict';
+// ── themes.js
+/**
+ * Built-in light and dark theme token palettes (1:1 parity with praisonai_visual/kit.py).
+ * Each preset defines 13 semantic tokens so brand swaps never touch layout geometry.
+ */
+const THEMES = {
+  light: {
+    ink: '#20211e',
+    body: '#3c3d38',
+    muted: '#74756e',
+    line: '#b8b7ab',
+    card: '#fffef8',
+    soft: '#f3f0e6',
+    acc: '#9a6a12',
+    accbg: '#f6ead0',
+    ok: '#2f6b45',
+    okbg: '#e1eedf',
+    back: '#9b3b2e',
+    hi: '#efe6cf',
+    bg: '#ffffff',
+  },
+  dark: {
+    ink: '#e6edf3',
+    body: '#c9d1d9',
+    muted: '#9198a1',
+    line: '#3d444d',
+    card: '#161b22',
+    soft: '#1c2128',
+    acc: '#e0b25a',
+    accbg: '#3a2f1a',
+    ok: '#8fc39b',
+    okbg: '#1f3326',
+    back: '#e38d7f',
+    hi: '#2d2716',
+    bg: '#0d1117',
+  },
+}
+
+/** Optional accent presets for the interactive playground and embedding hosts. */
+const ACCENT_PRESETS = {
+  amber: {
+    light: { acc: '#9a6a12', accbg: '#f6ead0', hi: '#efe6cf' },
+    dark: { acc: '#e0b25a', accbg: '#3a2f1a', hi: '#2d2716' },
+  },
+  indigo: {
+    light: { acc: '#4f46e5', accbg: '#eef2ff', hi: '#e0e7ff' },
+    dark: { acc: '#818cf8', accbg: '#1e1b4b', hi: '#25244d' },
+  },
+  teal: {
+    light: { acc: '#0f766e', accbg: '#ccfbf1', hi: '#e6f7f5' },
+    dark: { acc: '#2dd4bf', accbg: '#134e4a', hi: '#153230' },
+  },
+  rose: {
+    light: { acc: '#be123c', accbg: '#ffe4e6', hi: '#fde8ec' },
+    dark: { acc: '#fb7185', accbg: '#4c0519', hi: '#3a1420' },
+  },
+}
+function resolveTheme(mode = 'light', overrides = undefined) {
+  const base = THEMES[mode === 'dark' ? 'dark' : 'light']
+  return overrides ? { ...base, ...overrides } : { ...base }
+}
+
+// ── importers/mermaid.js
+/**
+ * Zero-dependency Mermaid -> PraisonAI Diagram importer.
+ *
+ * Semantic-fidelity policy:
+ * - Only upgrades a Mermaid diagram when the ENTIRE diagram can be faithfully
+ *   represented without silently dropping arrows, direction, notes, or blocks.
+ * - Any unsupported directive, arrow style, direction (RL/BT), control frame,
+ *   nested/unclosed subgraph, truncated line, or opt-out comment returns `null`
+ *   so hosts can pass the exact original source unchanged to Mermaid.js.
+ *
+ * Supported subset:
+ * - `flowchart` / `graph` (LR, TB, TD): node shapes, `<br/>` title+note split,
+ *   chained edges (`A --> B --> C`), `&` fan-in/fan-out, edge labels (`-->|text|`,
+ *   `-- text -->`), solid (`-->`), thick (`==>`), dashed (`-.->`), bidirectional
+ *   (`<-->`, `<==>`, `<-.->`), undirected (`---`, `-.-`, `===`), single-level
+ *   `subgraph ... end`, and `style`/`class` highlight hints (<= 14 nodes).
+ * - `sequenceDiagram`: `participant` / `actor` aliases, solid/dashed arrows
+ *   (`->>`, `->`, `-)`, `-->>`, `-->`, `--)`), self-calls, `autonumber`, and
+ *   `Note over/left of/right of <actor[,actor]>: <text>` (<= 6 actors).
+ */
+
+const MAX_GRAPH_NODES = 14
+const MAX_SEQ_ACTORS = 6
+
+const FLOW_ANY_DIR_RE = /^(?:flowchart|graph)\s+([A-Za-z]+)\b/i
+const FLOW_SUPPORTED_DIRS = new Set(['LR', 'TB', 'TD'])
+const SEQ_HEADER_RE = /^sequenceDiagram\b/i
+const OPT_OUT_RE = /^%%\s*(?:visual|diagram)\s*:\s*off\b/i
+const MERMAID_KNOWN_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta)\b/i
+function hasOptOutComment(source) {
+  if (typeof source !== 'string') return false
+  return source.replace(/\r\n?/g, '\n').split('\n').some((raw) => OPT_OUT_RE.test(raw.trim()))
+}
+
+/** True if text starts with any Mermaid diagram header (supported or unsupported). */
+function isMermaidSource(source) {
+  if (typeof source !== 'string') return false
+  for (const raw of source.replace(/\r\n?/g, '\n').split('\n')) {
+    const t = raw.trim()
+    if (!t || t.startsWith('%%')) continue
+    return MERMAID_KNOWN_HEADER_RE.test(t)
+  }
+  return false
+}
+
+/** True if text looks like a Mermaid flowchart or sequenceDiagram (and is not opted out). */
+function looksLikeMermaid(source) {
+  if (typeof source !== 'string') return false
+  if (hasOptOutComment(source)) return false
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  for (const raw of lines) {
+    const t = raw.trim()
+    if (!t || t.startsWith('%%')) continue
+    const fm = FLOW_ANY_DIR_RE.exec(t)
+    if (fm) return FLOW_SUPPORTED_DIRS.has(fm[1].toUpperCase())
+    return SEQ_HEADER_RE.test(t)
+  }
+  return false
+}
+
+function unquoteLabel(s) {
+  const t = s.trim()
+  if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")))) {
+    return t.slice(1, -1)
+  }
+  return t
+}
+
+function splitTitleNote(raw) {
+  const clean = unquoteLabel(raw)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/<[^>]+>/g, '')
+    .trim()
+  const parts = clean.split('\n').map((p) => p.trim()).filter(Boolean)
+  if (!parts.length) return { title: '' }
+  if (parts.length === 1) return { title: parts[0] }
+  return { title: parts[0], note: parts.slice(1).join(' · ') }
+}
+
+/** Parse one node token like `A["Label<br/>Sub"]`, `B(Round)`, `C{Decide}`, `D[(DB)]`, or bare `A`. */
+function parseNodeToken(token) {
+  const t = token.trim().replace(/:::[A-Za-z0-9_-]+$/, '').trim()
+  if (!t) return null
+  // Reject Mermaid v11 `A@{ shape: ... }` extended node syntax so it falls back faithfully
+  if (/^[A-Za-z0-9_.-]+\s*@\{/.test(t)) return null
+  // Order longest delimiters first
+  const patterns = [
+    /^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$/,
+    /^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$/,
+    /^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$/,
+    /^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$/,
+    /^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$/,
+    /^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$/,
+    /^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$/,
+    /^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$/,
+    /^([A-Za-z0-9_.-]+)$/,
+  ]
+  for (const re of patterns) {
+    const m = re.exec(t)
+    if (!m) continue
+    const id = m[1]
+    if (m[2] !== undefined) {
+      const { title, note } = splitTitleNote(m[2])
+      return { id, title: title || id, note, explicit: true }
+    }
+    return { id, title: id, explicit: false }
+  }
+  return null
+}
+
+/**
+ * Split an edge statement into alternating [nodeToken, edgeInfo, nodeToken, ...].
+ * Returns `{ unsupported: true }` if an unsupported connector (like `o--o`, `x--x`, `--o`, `--x`, `~~~`) is encountered.
+ */
+function splitEdgeChain(line) {
+  const tokens = []
+  let i = 0
+  let buf = ''
+  let quote = null
+  let bracket = 0
+  const n = line.length
+
+  const matchConnector = (pos) => {
+    const rest = line.slice(pos)
+    // Unsupported Mermaid endpoints -> fail closed so Mermaid.js renders exact markers
+    if (/^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+|~{3,})/.test(rest)) {
+      return { unsupported: true }
+    }
+    // Bidirectional pipe-labeled: <-->|text|, <-.->|text|, <==>|text|
+    let m = /^(<-+\.+-*>|<={2,}>|<-{2,}>)\s*\|([^|]*)\|/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('<='),
+        bidirectional: true,
+        undirected: false,
+        label: unquoteLabel(m[2]),
+      }
+    }
+    // Bidirectional inline text: <-- text -->
+    m = /^<--\s+([^->\n]+?)\s+-->/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: false,
+        highlight: false,
+        bidirectional: true,
+        undirected: false,
+        label: unquoteLabel(m[1]),
+      }
+    }
+    // Bidirectional plain: <-->  <-.->  <==>
+    m = /^(<-+\.+-*>|<={2,}>|<-{2,}>)/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('<='),
+        bidirectional: true,
+        undirected: false,
+        label: undefined,
+      }
+    }
+    // Directed pipe-labeled: -->|"x"|  -.->|x|  ==>|x|
+    m = /^(-+\.+-*>|={2,}>|-{2,}>)\s*\|([^|]*)\|/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('='),
+        bidirectional: false,
+        undirected: false,
+        label: unquoteLabel(m[2]),
+      }
+    }
+    // Directed inline text: -- label --> or -. label .->
+    m = /^--\s+([^->\n]+?)\s+-->/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: false, bidirectional: false, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    m = /^-\.\s+([^.\n]+?)\s+\.->/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: true, highlight: false, bidirectional: false, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    // Directed plain: -.->  ==>  -->
+    m = /^(-+\.+-*>|={2,}>|-{2,}>)/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('='),
+        bidirectional: false,
+        undirected: false,
+        label: undefined,
+      }
+    }
+    // Undirected pipe-labeled: ---|x|  -.-|x|  ===|x|
+    m = /^(-+\.+-+|={3,}|-{3,})\s*\|([^|]*)\|/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('='),
+        bidirectional: false,
+        undirected: true,
+        label: unquoteLabel(m[2]),
+      }
+    }
+    // Undirected inline text: -- text ---
+    m = /^--\s+([^->\n]+?)\s+---/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: false, bidirectional: false, undirected: true, label: unquoteLabel(m[1]) }
+    }
+    // Undirected plain: ---  -.-  ===
+    m = /^(-+\.+-+|={3,}|-{3,})/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('='),
+        bidirectional: false,
+        undirected: true,
+        label: undefined,
+      }
+    }
+    return null
+  }
+
+  while (i < n) {
+    const ch = line[i]
+    if (quote) {
+      buf += ch
+      if (ch === '\\' && quote === '"' && i + 1 < n) { buf += line[++i]; i++; continue }
+      if (ch === quote) quote = null
+      i++
+      continue
+    }
+    if (ch === '"' || ch === "'") { quote = ch; buf += ch; i++; continue }
+    if (ch === '[' || ch === '(' || ch === '{') { bracket++; buf += ch; i++; continue }
+    if (ch === ']' || ch === ')' || ch === '}') { bracket = Math.max(0, bracket - 1); buf += ch; i++; continue }
+
+    if (bracket === 0 && (ch === '-' || ch === '=' || ch === '<' || ch === 'o' || ch === 'x' || ch === '~')) {
+      const conn = matchConnector(i)
+      if (conn?.unsupported) return { unsupported: true }
+      if (conn && buf.trim()) {
+        tokens.push({ kind: 'node', text: buf.trim() })
+        tokens.push({ kind: 'edge', ...conn })
+        buf = ''
+        i += conn.len
+        continue
+      }
+    }
+    buf += ch
+    i++
+  }
+  if (quote || bracket !== 0) return { unsupported: true }
+  if (buf.trim()) tokens.push({ kind: 'node', text: buf.trim() })
+  return { tokens }
+}
+
+function parseFlowchart(lines, dirRaw) {
+  const upper = dirRaw.toUpperCase()
+  if (!FLOW_SUPPORTED_DIRS.has(upper)) return null
+  const dir = upper === 'TD' || upper === 'TB' ? 'TB' : 'LR'
+  const nodesMap = new Map()
+  const edges = []
+  const groupStack = []
+  const groups = []
+  const highlightedIds = new Set()
+
+  const ensureNode = (parsed) => {
+    if (!parsed) return null
+    const existing = nodesMap.get(parsed.id)
+    if (existing) {
+      if (parsed.explicit) {
+        existing.title = parsed.title
+        if (parsed.note) existing.note = parsed.note
+      }
+      if (!existing.group && groupStack.length > 0) existing.group = groupStack[groupStack.length - 1].id
+      return existing
+    }
+    const nd = {
+      id: parsed.id,
+      title: parsed.title,
+      ...(parsed.note ? { note: parsed.note } : {}),
+      ...(groupStack.length > 0 ? { group: groupStack[groupStack.length - 1].id } : {}),
+    }
+    nodesMap.set(parsed.id, nd)
+    return nd
+  }
+
+  for (const raw of lines) {
+    const line = raw.trim().replace(/;$/, '').trim()
+    if (!line || line.startsWith('%%')) continue
+
+    // Fail closed on directives whose semantics we do not render faithfully
+    if (/^(?:linkStyle|click|direction|accTitle|accDescr)\b/i.test(line)) return null
+    if (/^classDef\b/i.test(line)) continue
+
+    // Track `style ID ...` or `class ID highlight` as a subtle highlight hint
+    const styleM = /^style\s+([A-Za-z0-9_.-]+)\b/i.exec(line)
+    if (styleM) { highlightedIds.add(styleM[1]); continue }
+    const classM = /^class\s+([A-Za-z0-9_,.-]+)\s+(\S+)/i.exec(line)
+    if (classM) {
+      if (/hi|accent|primary|active/i.test(classM[2])) {
+        classM[1].split(',').forEach((id) => highlightedIds.add(id.trim()))
+      }
+      continue
+    }
+
+    const subM = /^subgraph\s+(.+)$/i.exec(line)
+    if (subM) {
+      if (groupStack.length >= 1) return null // nested subgraphs -> fall back to Mermaid.js
+      const rest = subM[1].trim()
+      let gid; let gtitle
+      const idBracket = /^([A-Za-z0-9_.-]+)\s*\[(.+)\]$/.exec(rest)
+      if (idBracket) {
+        gid = idBracket[1]
+        gtitle = unquoteLabel(idBracket[2])
+      } else {
+        gtitle = unquoteLabel(rest)
+        gid = `g-${groups.length + 1}`
+      }
+      const grp = { id: gid, title: gtitle }
+      groups.push(grp)
+      groupStack.push(grp)
+      continue
+    }
+    if (/^end$/i.test(line)) {
+      if (groupStack.length === 0) return null
+      groupStack.pop()
+      continue
+    }
+
+    const split = splitEdgeChain(line)
+    if (split.unsupported) return null
+    const chain = split.tokens
+    // Incomplete edge chain (e.g. `A -->` while streaming) -> fail closed
+    if (chain.length >= 2 && chain.length % 2 === 0) return null
+    if (chain.length >= 3) {
+      for (let i = 0; i < chain.length - 2; i += 2) {
+        const left = chain[i]
+        const edge = chain[i + 1]
+        const right = chain[i + 2]
+        if (left.kind !== 'node' || edge.kind !== 'edge' || right.kind !== 'node') return null
+        const leftParts = left.text.split(/\s*&\s*/)
+        const rightParts = right.text.split(/\s*&\s*/)
+        const leftNodes = leftParts.map((s) => ensureNode(parseNodeToken(s)))
+        const rightNodes = rightParts.map((s) => ensureNode(parseNodeToken(s)))
+        if (leftNodes.some((x) => !x) || rightNodes.some((x) => !x)) return null
+        for (const a of leftNodes) {
+          for (const b of rightNodes) {
+            edges.push({
+              from: a.id,
+              to: b.id,
+              ...(edge.label ? { label: edge.label } : {}),
+              ...(edge.fallback ? { fallback: true } : {}),
+              ...(edge.highlight ? { highlight: true } : {}),
+              ...(edge.bidirectional ? { bidirectional: true } : {}),
+              ...(edge.undirected ? { undirected: true } : {}),
+            })
+          }
+        }
+      }
+      continue
+    }
+
+    // Standalone node declaration inside/outside subgraph; fail closed on unrecognized syntax
+    const single = parseNodeToken(line)
+    if (!single) return null
+    ensureNode(single)
+  }
+
+  // Unclosed subgraph (including truncated streaming fences) -> fail closed
+  if (groupStack.length !== 0) return null
+
+  const nodes = [...nodesMap.values()]
+  if (nodes.length < 2 || nodes.length > MAX_GRAPH_NODES || edges.length < 1) return null
+  nodes.forEach((nd) => { if (highlightedIds.has(nd.id)) nd.highlight = true })
+
+  return {
+    type: 'graph',
+    label: `Diagram with ${nodes.length} nodes and ${edges.length} connections.`,
+    direction: dir,
+    nodes,
+    edges,
+    ...(groups.length ? { groups } : {}),
+  }
+}
+
+function parseSequence(lines) {
+  const actorsMap = new Map()
+  const messages = []
+  let numbered = false
+
+  const ensureActor = (id, title = undefined) => {
+    const cleanId = id.trim()
+    if (!cleanId || !/^[A-Za-z0-9_.-]+$/.test(cleanId)) return null
+    const existing = actorsMap.get(cleanId)
+    if (existing) {
+      if (title) {
+        const parsed = splitTitleNote(title)
+        existing.title = parsed.title || cleanId
+        if (parsed.note) existing.note = parsed.note
+      }
+      return existing
+    }
+    const parsed = splitTitleNote(title || cleanId)
+    const a = { id: cleanId, title: parsed.title || cleanId, ...(parsed.note ? { note: parsed.note } : {}) }
+    actorsMap.set(cleanId, a)
+    return a
+  }
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line || line.startsWith('%%')) continue
+    if (/^autonumber$/i.test(line)) { numbered = true; continue }
+
+    // Fail closed on control frames, boxes, activation bars, links, and lifecycle blocks
+    if (/^(?:alt|else|opt|par|and|loop|rect|box|critical|option|break|end|activate|deactivate|create|destroy|link|links|properties|details|accTitle|accDescr)\b/i.test(line)) {
+      return null
+    }
+
+    // Native support for `Note over/left of/right of <actor[,actor]>: <text>`
+    const noteM = /^Note\s+(over|left\s+of|right\s+of)\s+([^:]+)\s*:\s*(.+)$/i.exec(line)
+    if (noteM) {
+      const posRaw = noteM[1].toLowerCase()
+      const position = posRaw.startsWith('left') ? 'left' : posRaw.startsWith('right') ? 'right' : 'over'
+      const actorIds = noteM[2].split(',').map((s) => s.trim()).filter(Boolean)
+      if (actorIds.length < 1 || actorIds.length > 2) return null
+      if (position !== 'over' && actorIds.length !== 1) return null
+      const noteText = noteM[3].trim().replace(/<br\s*\/?>/gi, ' · ').replace(/\\n/g, ' · ').replace(/<[^>]+>/g, '').trim()
+      if (!noteText) return null
+      for (const aid of actorIds) {
+        if (!ensureActor(aid)) return null
+      }
+      messages.push({
+        kind: 'note',
+        position,
+        actors: actorIds,
+        from: actorIds[0],
+        to: actorIds[actorIds.length - 1],
+        label: noteText,
+      })
+      continue
+    }
+
+    const partM = /^(?:participant|actor)\s+([^\s]+)(?:\s+as\s+(.+))?$/i.exec(line)
+    if (partM) {
+      if (!ensureActor(partM[1], partM[2])) return null
+      continue
+    }
+
+    // Reject activation shorthand (`->>+`, `-->>-`), cross (`-x`), or bidirectional (`<<->>`) arrows
+    const msgM = /^([^\s:>-]+)\s*(-->>|--\)|-->|->>|-\)|->)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$/.exec(line)
+    if (msgM) {
+      const from = msgM[1].trim()
+      const arrow = msgM[2]
+      const to = msgM[3].trim()
+      const label = msgM[4].trim().replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim()
+      if (!ensureActor(from) || !ensureActor(to)) return null
+      messages.push({
+        from,
+        to,
+        label,
+        ...(arrow.startsWith('--') ? { fallback: true } : {}),
+      })
+      continue
+    }
+
+    // Fail closed on any unrecognized line (including truncated streaming lines)
+    return null
+  }
+
+  const actors = [...actorsMap.values()]
+  if (actors.length < 2 || actors.length > MAX_SEQ_ACTORS || messages.length < 1) return null
+  if (actors.length >= 2) actors[Math.floor(actors.length / 2)].highlight = true
+
+  return {
+    type: 'sequence',
+    label: `Sequence across ${actors.map((a) => a.title).join(', ')}.`,
+    ...(numbered ? { numbered: true } : {}),
+    actors,
+    messages,
+  }
+}
+
+/**
+ * Convert supported Mermaid source into a PraisonAI Diagram spec object,
+ * or return `null` when unsupported / too dense / incomplete / explicitly opted out.
+ */
+function mermaidToDiagram(source) {
+  if (typeof source !== 'string') return null
+  if (hasOptOutComment(source)) return null
+  const allLines = source.replace(/\r\n?/g, '\n').split('\n')
+  let startIdx = -1
+  let header = ''
+  for (let i = 0; i < allLines.length; i++) {
+    const t = allLines[i].trim()
+    if (!t || t.startsWith('%%')) continue
+    startIdx = i
+    header = t
+    break
+  }
+  if (startIdx < 0) return null
+  const body = allLines.slice(startIdx + 1)
+
+  const flowM = FLOW_ANY_DIR_RE.exec(header)
+  if (flowM) return parseFlowchart(body, flowM[1])
+  if (SEQ_HEADER_RE.test(header)) return parseSequence(body)
+  return null
+}
+
+/** Compatibility alias for earlier callers. */
+const mermaidToVisual = mermaidToDiagram
+
+// ── parser.js
+/**
+ * Zero-dependency YAML/JSON parser & security sanitizer for praisonai-visual specs.
+ *
+ * Security guarantees:
+ * - Blocks prototype pollution (__proto__, constructor, prototype).
+ * - Sanitizes href links (allows http:, https:, root-relative /, or # anchors only).
+ * - Sanitizes custom theme tokens to strict #rgb / #rrggbb hex values only.
+ */
+
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+const THEME_KEYS = new Set([
+  'ink', 'body', 'muted', 'line', 'card', 'soft',
+  'acc', 'accbg', 'ok', 'okbg', 'back', 'hi', 'bg',
+])
+function safeHref(raw) {
+  if (typeof raw !== 'string') return undefined
+  const trimmed = raw.trim()
+  if (!trimmed) return undefined
+  if (trimmed.startsWith('#')) return trimmed
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed
+  try {
+    const u = new URL(trimmed)
+    if (u.protocol === 'http:' || u.protocol === 'https:') return trimmed
+  } catch {
+    return undefined
+  }
+  return undefined
+}
+
+function sanitizeThemeMode(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const out = {}
+  let count = 0
+  for (const [k, v] of Object.entries(raw)) {
+    if (!THEME_KEYS.has(k) || typeof v !== 'string') continue
+    const trimmed = v.trim()
+    if (HEX_COLOR.test(trimmed)) {
+      out[k] = trimmed
+      count++
+    }
+  }
+  return count > 0 ? out : undefined
+}
+
+function stripComment(line) {
+  let quote = null
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]
+    if (quote) {
+      if (ch === '\\' && quote === '"') { i++; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue }
+    if (ch === '#' && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i)
+  }
+  return line
+}
+
+function splitTopLevel(src, sep) {
+  const parts = []
+  let cur = ''
+  let quote = null
+  let depth = 0
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (quote) {
+      cur += ch
+      if (ch === '\\' && quote === '"' && i + 1 < src.length) { cur += src[++i]; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue }
+    if (ch === '{' || ch === '[') { depth++; cur += ch; continue }
+    if (ch === '}' || ch === ']') { depth = Math.max(0, depth - 1); cur += ch; continue }
+    if (ch === sep && depth === 0) { parts.push(cur); cur = ''; continue }
+    cur += ch
+  }
+  if (cur.trim().length > 0 || parts.length > 0) parts.push(cur)
+  return parts
+}
+
+function findKeyColon(src) {
+  let quote = null
+  let depth = 0
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (quote) {
+      if (ch === '\\' && quote === '"') { i++; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue }
+    if (ch === '{' || ch === '[') { depth++; continue }
+    if (ch === '}' || ch === ']') { depth = Math.max(0, depth - 1); continue }
+    if (ch === ':' && depth === 0 && (i + 1 === src.length || /\s/.test(src[i + 1]))) return i
+  }
+  return -1
+}
+
+function unquote(s) {
+  const t = s.trim()
+  if (t.length >= 2 && t.startsWith('"') && t.endsWith('"')) {
+    try { return JSON.parse(t) } catch { return t.slice(1, -1) }
+  }
+  if (t.length >= 2 && t.startsWith("'") && t.endsWith("'")) {
+    return t.slice(1, -1).replaceAll("''", "'")
+  }
+  return t
+}
+
+function parseScalarOrFlow(raw) {
+  const t = raw.trim()
+  if (!t || t === 'null' || t === '~') return null
+  if (t === 'true') return true
+  if (t === 'false') return false
+  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(t)) return Number(t)
+  if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return unquote(t)
+  if (t.startsWith('[') && t.endsWith(']')) {
+    const inner = t.slice(1, -1).trim()
+    if (!inner) return []
+    return splitTopLevel(inner, ',').filter((p) => p.trim().length > 0).map(parseScalarOrFlow)
+  }
+  if (t.startsWith('{') && t.endsWith('}')) {
+    const inner = t.slice(1, -1).trim()
+    const obj = Object.create(null)
+    if (!inner) return obj
+    for (const part of splitTopLevel(inner, ',')) {
+      const idx = findKeyColon(part)
+      if (idx < 0) continue
+      const key = unquote(part.slice(0, idx)).trim()
+      if (!key || FORBIDDEN_KEYS.has(key)) continue
+      obj[key] = parseScalarOrFlow(part.slice(idx + 1))
+    }
+    return obj
+  }
+  return t
+}
+
+function tokenizeYaml(src) {
+  const out = []
+  for (const raw of src.replace(/\r\n?/g, '\n').split('\n')) {
+    const cleaned = stripComment(raw)
+    if (!cleaned.trim()) continue
+    const indent = cleaned.length - cleaned.trimStart().length
+    out.push({ indent, text: cleaned.trim(), raw })
+  }
+  return out
+}
+
+function parseBlockScalar(lines, pos, parentIndent, folded) {
+  const parts = []
+  let baseIndent = null
+  while (pos.i < lines.length) {
+    const ln = lines[pos.i]
+    if (ln.indent <= parentIndent) break
+    if (baseIndent === null) baseIndent = ln.indent
+    parts.push(ln.raw.slice(Math.min(baseIndent, ln.raw.length)))
+    pos.i++
+  }
+  return folded ? parts.map((p) => p.trim()).join(' ') : parts.join('\n')
+}
+
+function parseBlock(lines, pos, minIndent) {
+  if (pos.i >= lines.length) return null
+  const first = lines[pos.i]
+  if (first.indent < minIndent) return null
+  if (first.text === '-' || first.text.startsWith('- ')) return parseSeq(lines, pos, first.indent)
+  return parseMap(lines, pos, first.indent)
+}
+
+function parseSeq(lines, pos, seqIndent) {
+  const arr = []
+  while (pos.i < lines.length) {
+    const ln = lines[pos.i]
+    if (ln.indent !== seqIndent || !(ln.text === '-' || ln.text.startsWith('- '))) break
+    const rest = ln.text.slice(1).trim()
+    pos.i++
+    if (!rest) {
+      arr.push(parseBlock(lines, pos, seqIndent + 1))
+      continue
+    }
+    const colon = !rest.startsWith('{') && !rest.startsWith('[') && !rest.startsWith('"') && !rest.startsWith("'")
+      ? findKeyColon(rest)
+      : -1
+    if (colon > 0) {
+      const obj = Object.create(null)
+      const k = unquote(rest.slice(0, colon)).trim()
+      const vRaw = rest.slice(colon + 1).trim()
+      const itemIndent = ln.indent + 2
+      if (!FORBIDDEN_KEYS.has(k)) {
+        if (vRaw === '|' || vRaw === '>') obj[k] = parseBlockScalar(lines, pos, ln.indent, vRaw === '>')
+        else if (vRaw) obj[k] = parseScalarOrFlow(vRaw)
+        else obj[k] = parseBlock(lines, pos, itemIndent)
+      }
+      if (pos.i < lines.length && lines[pos.i].indent >= itemIndent) {
+        const extra = parseMap(lines, pos, lines[pos.i].indent)
+        for (const [ek, ev] of Object.entries(extra)) {
+          if (!FORBIDDEN_KEYS.has(ek)) obj[ek] = ev
+        }
+      }
+      arr.push(obj)
+      continue
+    }
+    arr.push(parseScalarOrFlow(rest))
+  }
+  return arr
+}
+
+function parseMap(lines, pos, mapIndent) {
+  const obj = Object.create(null)
+  while (pos.i < lines.length) {
+    const ln = lines[pos.i]
+    if (ln.indent !== mapIndent) break
+    if (ln.text === '-' || ln.text.startsWith('- ')) break
+    const colon = findKeyColon(ln.text)
+    if (colon < 0) { pos.i++; continue }
+    const key = unquote(ln.text.slice(0, colon)).trim()
+    const vRaw = ln.text.slice(colon + 1).trim()
+    pos.i++
+    if (!key || FORBIDDEN_KEYS.has(key)) continue
+    if (vRaw === '|' || vRaw === '>') obj[key] = parseBlockScalar(lines, pos, mapIndent, vRaw === '>')
+    else if (vRaw) obj[key] = parseScalarOrFlow(vRaw)
+    else if (pos.i < lines.length && lines[pos.i].indent > mapIndent) obj[key] = parseBlock(lines, pos, lines[pos.i].indent)
+    else obj[key] = null
+  }
+  return obj
+}
+
+/** Parse a YAML, JSON, or supported Mermaid string (or object) into a normalized diagram spec. */
+function parseVisualSpec(input) {
+  let raw = input
+  if (typeof input === 'string') {
+    const trimmed = input.trim()
+    if (!trimmed) return { ok: false, error: 'Diagram spec is empty.' }
+    if (isMermaidSource(trimmed)) {
+      if (hasOptOutComment(trimmed)) {
+        return {
+          ok: false,
+          fallback: 'mermaid',
+          reason: 'opt-out',
+          source: input,
+          error: 'Interactive diagram enhancement disabled by opt-out comment. Original Mermaid source preserved.',
+        }
+      }
+      const converted = looksLikeMermaid(trimmed) ? mermaidToDiagram(trimmed) : null
+      if (!converted) {
+        return {
+          ok: false,
+          fallback: 'mermaid',
+          reason: 'unsupported',
+          source: input,
+          error: 'This Mermaid diagram uses syntax outside the interactive walkthrough subset. Original Mermaid source preserved.',
+        }
+      }
+      raw = converted
+    } else if (trimmed.startsWith('{')) {
+      try {
+        raw = JSON.parse(trimmed)
+      } catch (err) {
+        return { ok: false, error: `Invalid JSON spec: ${err.message}` }
+      }
+    } else {
+      const lines = tokenizeYaml(trimmed)
+      if (!lines.length) return { ok: false, error: 'Diagram spec is empty.' }
+      raw = parseBlock(lines, { i: 0 }, 0)
+    }
+  }
+
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Visual spec must be a YAML/JSON mapping with `type`.' }
+  }
+  const type = typeof raw.type === 'string' ? raw.type.trim().toLowerCase() : ''
+  if (!type) return { ok: false, error: "spec: 'type' is required." }
+
+  const label = typeof raw.label === 'string' && raw.label.trim()
+    ? raw.label.trim()
+    : typeof raw.eyebrow === 'string' && raw.eyebrow.trim()
+      ? raw.eyebrow.trim()
+      : `${type} diagram`
+
+  const themeRaw = raw.theme && typeof raw.theme === 'object' && !Array.isArray(raw.theme) ? raw.theme : null
+  const light = sanitizeThemeMode(themeRaw?.light)
+  const dark = sanitizeThemeMode(themeRaw?.dark)
+
+  return {
+    ok: true,
+    spec: {
+      ...raw,
+      type,
+      label,
+      theme: light || dark ? { light, dark } : undefined,
+    },
+  }
+}
+
+// ── geometry.js
+/**
+ * Shared geometry, typography fitting, item normalization, and graph connection helpers
+ * used by every modular layout plugin.
+ */
+const PAD = 20
+const r1 = (n) => Math.round(n * 10) / 10
+const tw = (s, px, mono = false) => String(s).length * px * (mono ? 0.62 : 0.56)
+function wrap(s, maxPx, px = 12) {
+  const words = String(s).split(/\s+/).filter(Boolean)
+  const lines = []
+  let cur = ''
+  for (const w of words) {
+    const nxt = cur ? `${cur} ${w}` : w
+    if (cur && tw(nxt, px) > maxPx) {
+      lines.push(cur)
+      cur = w
+    } else {
+      cur = nxt
+    }
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+function shrink(s, maxPx, px, mono = false, minPx = 9) {
+  let cur = px
+  while (cur >= minPx) {
+    if (tw(s, cur, mono) <= maxPx) return cur
+    cur -= 0.5
+  }
+  return minPx
+}
+function fitLines(s, maxPx, px, mono = false) {
+  const safeMax = Math.max(maxPx, 40)
+  let lines = mono ? [String(s)] : wrap(s, safeMax, px)
+  const widest = lines.reduce((a, b) => (tw(b, px, mono) > tw(a, px, mono) ? b : a), '')
+  const size = shrink(widest, safeMax, px, mono, 9)
+  if (size !== px && !mono) lines = wrap(s, safeMax, size)
+  return { lines, px: size }
+}
+function normItem(raw, fallbackId) {
+  if (typeof raw === 'string' || typeof raw === 'number') {
+    return { id: fallbackId, title: String(raw), link: true }
+  }
+  if (raw && typeof raw === 'object') {
+    const title = raw.title != null ? String(raw.title) : fallbackId
+    return {
+      id: raw.id != null && String(raw.id).trim() ? String(raw.id).trim() : fallbackId,
+      title,
+      note: raw.note != null ? String(raw.note) : undefined,
+      detail: raw.detail != null ? String(raw.detail) : undefined,
+      description: raw.description != null ? String(raw.description) : undefined,
+      code: raw.code != null ? String(raw.code) : undefined,
+      href: safeHref(raw.href),
+      highlight: Boolean(raw.highlight),
+      fallback: Boolean(raw.fallback),
+      link: raw.link !== false,
+    }
+  }
+  return { id: fallbackId, title: fallbackId, link: true }
+}
+function boxCls(it) {
+  return it.highlight ? 'boxHi' : it.fallback ? 'boxBack' : 'box'
+}
+function clampWidth(raw) {
+  const n = Number(raw)
+  if (!Number.isFinite(n)) return 880
+  return Math.max(480, Math.min(1600, Math.round(n)))
+}
+function addEyebrow(shapes, spec, W) {
+  if (!spec.eyebrow) return PAD
+  const txt = String(spec.eyebrow).toUpperCase()
+  const px = shrink(txt, (W - 2 * PAD) / 1.2, 11, true, 8)
+  shapes.push({
+    kind: 'text',
+    x: PAD,
+    y: PAD + 4,
+    text: txt,
+    cls: spec.accent_eyebrow ? 'ebA' : 'eb',
+    fontSize: px !== 11 ? px : undefined,
+  })
+  return PAD + 20
+}
+function addLines(shapes, x, y, lines, cls, anchor, gap, px, basePx, nodeId) {
+  lines.forEach((ln, i) => {
+    shapes.push({
+      kind: 'text',
+      x: r1(x),
+      y: r1(y + i * gap),
+      text: ln,
+      cls,
+      anchor,
+      fontSize: px !== basePx ? px : undefined,
+      nodeId,
+    })
+  })
+}
+function polar(cx, cy, r, deg) {
+  const a = (deg * Math.PI) / 180
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
+}
+function finalizeConnections(nodes, edges) {
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  for (const e of edges) {
+    const a = byId.get(e.from)
+    const b = byId.get(e.to)
+    if (a) {
+      if (!a.connectedNodeIds.includes(e.to)) a.connectedNodeIds.push(e.to)
+      a.connectedEdgeIndices.push(e.index)
+    }
+    if (b) {
+      if (!b.connectedNodeIds.includes(e.from)) b.connectedNodeIds.push(e.from)
+      b.connectedEdgeIndices.push(e.index)
+    }
+  }
+}
+
+// ── registry.js
+/**
+ * Modular layout plugin registry.
+ *
+ * Built-in layouts register here, and third-party or custom diagrams can add new
+ * layout types at runtime via `registerLayout(name, compilerFn)` without touching core.
+ */
+
+const layouts = new Map()
+
+/** Register a layout compiler `(spec) => SceneModel`. */
+function registerLayout(name, compiler) {
+  const key = String(name || '').trim().toLowerCase()
+  if (!key) throw new Error('registerLayout: layout name must be non-empty')
+  if (typeof compiler !== 'function') throw new Error(`registerLayout(${key}): compiler must be a function`)
+  layouts.set(key, compiler)
+}
+function getLayout(name) {
+  return layouts.get(String(name || '').trim().toLowerCase())
+}
+function listLayouts() {
+  return [...layouts.keys()].sort()
+}
+
+/** Compile a parsed spec through its registered layout plugin. */
+function compileVisual(spec) {
+  if (!spec || typeof spec !== 'object') throw new Error('compileVisual: spec must be an object')
+  const fn = getLayout(spec.type)
+  if (!fn) {
+    throw new Error(`Unknown layout type '${spec.type}'. Registered layouts: ${listLayouts().join(', ')}`)
+  }
+  return fn(spec)
+}
+
+// ── svgExport.js
+/**
+ * Standalone CSS-animated SVG serializer (GitHub README-ready, works in <img>).
+ * Produces self-contained light or dark SVGs with prefers-reduced-motion support.
+ */
+function escapeXml(s) {
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
+  const t = resolveTheme(mode, { ...(scene.theme?.[mode] ?? {}), ...(themeOverride ?? {}) })
+  const sans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+  const mono = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
+
+  let css = [
+    `.bgr{fill:${t.bg}}`,
+    `.eb{font:500 11px ${mono};fill:${t.muted};letter-spacing:.12em}`,
+    `.ebA{font:600 11px ${mono};fill:${t.acc};letter-spacing:.12em}`,
+    `.h1{font:650 22px ${sans};fill:${t.ink}}`,
+    `.h2{font:600 15px ${sans};fill:${t.ink}}`,
+    `.tx{font:400 13px ${sans};fill:${t.body}}`,
+    `.sm{font:400 12px ${sans};fill:${t.muted}}`,
+    `.mono{font:500 12px ${mono};fill:${t.ink}}`,
+    `.pill{fill:${t.card};stroke:${t.line};stroke-width:1}`,
+    `.pillHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.2}`,
+    `.card{fill:${t.card};stroke:${t.ink};stroke-width:1.4}`,
+    `.soft{fill:${t.soft};stroke:${t.line};stroke-width:1}`,
+    `.dash{fill:none;stroke:${t.acc};stroke-width:1.4;stroke-dasharray:6 6}`,
+    `.wire{fill:none;stroke:${t.line};stroke-width:1.4}`,
+    `.life{fill:none;stroke:${t.line};stroke-width:1.2;stroke-dasharray:4 4}`,
+    `.flow{fill:none;stroke:${t.acc};stroke-width:1.6;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}`,
+    `.flowR{fill:none;stroke:${t.acc};stroke-width:1.6;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}`,
+    `.back{fill:none;stroke:${t.back};stroke-width:1.6;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}`,
+    `.box{fill:${t.card};stroke:${t.ink};stroke-width:1.4}`,
+    `.boxHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.6}`,
+    `.boxBack{fill:${t.card};stroke:${t.back};stroke-width:1.6;stroke-dasharray:4 3}`,
+    `.node{fill:${t.card};stroke:${t.ink};stroke-width:1.4}`,
+    `.nodeHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.6}`,
+    `.nodeBack{fill:${t.card};stroke:${t.back};stroke-width:1.6;stroke-dasharray:4 3}`,
+    `.orbit{fill:none;stroke:${t.line};stroke-width:1.4}`,
+    `.orbitF{fill:none;stroke:${t.acc};stroke-width:2;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}`,
+    `.ring{fill:none;stroke:${t.ink};stroke-width:1.3}`,
+    `.ring.m{stroke-dasharray:7 6;stroke:${t.acc};animation:flow 2.4s linear infinite}`,
+    `.inner{fill:${t.hi};stroke:${t.acc};stroke-width:1.4}`,
+    `.lab{font:650 12px ${mono};fill:${t.ink};letter-spacing:.06em}`,
+    `.q{font:italic 400 12.5px ${sans};fill:${t.muted}}`,
+    `.p{font:500 11.5px ${mono};fill:${t.acc}}`,
+    `.edgeTag{fill:${t.card};stroke:${t.line};stroke-width:1}`,
+    `.noteBox{fill:${t.hi};stroke:${t.acc};stroke-width:1.2;stroke-dasharray:4 3}`,
+    `.noteTx{font:500 12px ${sans};fill:${t.ink}}`,
+    `.arr{fill:${t.acc}}`,
+    `.arrBack{fill:${t.back}}`,
+    `.okb{fill:${t.okbg}}.okt{font:600 11px ${sans};fill:${t.ok}}`,
+    `.dot{fill:${t.acc}}`,
+    `.bt{font:600 11px ${mono};fill:${t.back};letter-spacing:.08em}`,
+    `.num{font:650 12px ${mono};fill:${t.acc}}`,
+    `@keyframes flow{to{stroke-dashoffset:-28}}`,
+    `@keyframes flowR{to{stroke-dashoffset:28}}`,
+    `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`,
+  ].join('\n')
+
+  if (scene.glowCount > 0) {
+    const step = 9.0 * 0.144
+    const delays = Array.from({ length: scene.glowCount }, (_, i) =>
+      `.d${i}{animation-delay:${((scene.glowCount - 1 - i) * step).toFixed(1)}s}`,
+    ).join('')
+    css += `\n.hl{fill:none;stroke:${t.acc};stroke-width:2.6;opacity:0;animation:glow 9s infinite}@keyframes glow{0%{opacity:0}3%,13%{opacity:1}17%,100%{opacity:0}}${delays}`
+  }
+  if (scene.spinCenter) {
+    css += `\n.spin{transform-origin:${scene.spinCenter.cx}px ${scene.spinCenter.cy}px;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`
+  }
+
+  const body = [`<rect class="bgr" x="0" y="0" width="${scene.width}" height="${scene.height}" rx="12"/>`]
+  for (const sh of scene.shapes) {
+    const extraCls = sh.delayIndex !== undefined ? ` d${sh.delayIndex}` : ''
+    if (sh.kind === 'rect') {
+      body.push(`<rect class="${sh.cls}${extraCls}" x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" rx="${sh.rx}"/>`)
+    } else if (sh.kind === 'circle') {
+      const c = `<circle class="${sh.cls}${extraCls}" cx="${sh.cx}" cy="${sh.cy}" r="${sh.r}"/>`
+      body.push(sh.spin ? `<g class="spin">${c}</g>` : c)
+    } else if (sh.kind === 'path') {
+      body.push(`<path class="${sh.cls}" d="${sh.d}"/>`)
+    } else if (sh.kind === 'line') {
+      body.push(`<line class="${sh.cls}" x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}"/>`)
+    } else if (sh.kind === 'polygon') {
+      body.push(`<polygon class="${sh.cls}" points="${sh.points}"/>`)
+    } else if (sh.kind === 'text') {
+      const anc = sh.anchor ? ` text-anchor="${sh.anchor}"` : ''
+      const st = sh.fontSize ? ` style="font-size:${sh.fontSize}px"` : ''
+      body.push(`<text class="${sh.cls}" x="${sh.x}" y="${sh.y}"${anc}${st}>${escapeXml(sh.text)}</text>`)
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${scene.width} ${scene.height}" width="${scene.width}" height="${scene.height}" role="img" aria-label="${escapeXml(scene.label)}">\n<style>${css}</style>\n${body.join('\n')}\n</svg>\n`
+}
+
+// ── layouts/flow.js
+
+/** Flow layout: ordered steps with animated connectors and an optional return arc. */
+function compileFlow(spec) {
+  const W = clampWidth(spec.width)
+  const rawSteps = Array.isArray(spec.steps) ? spec.steps : []
+  if (rawSteps.length < 2) throw new Error("flow: 'steps' needs at least 2 items")
+  const steps = rawSteps.map((s, i) => normItem(s, `step-${i + 1}`))
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W) + 8
+  const n = steps.length
+  const gap = 28
+  const bw = (W - 2 * PAD - (n - 1) * gap) / n
+
+  const titles = steps.map((s, i) => {
+    const t = `${spec.numbered ? `${String(i + 1).padStart(2, '0')} ` : ''}${s.title}`
+    return fitLines(t, bw - 16, 15)
+  })
+  const notes = steps.map((s) => (s.note ? fitLines(s.note, bw - 20, 12) : { lines: [], px: 12 }))
+  const tl = Math.max(...titles.map((t) => t.lines.length), 1)
+  const nl = Math.max(...notes.map((x) => x.lines.length), 0)
+  const bh = 26 + 18 * tl + 16 * nl + 8
+
+  const nodes = []
+  const edges = []
+
+  steps.forEach((s, i) => {
+    const x = PAD + i * (bw + gap)
+    const id = s.id
+    if (i > 0 && s.link !== false) {
+      const prevId = steps[i - 1].id
+      const edgeIndex = edges.length
+      edges.push({ index: edgeIndex, from: prevId, to: id })
+      shapes.push({
+        kind: 'path',
+        d: `M${r1(x - gap + 2)} ${r1(top + bh / 2)} H${r1(x - 2)}`,
+        cls: 'flow',
+        edgeIndex,
+        fromId: prevId,
+        toId: id,
+      })
+    }
+    shapes.push({ kind: 'rect', x: r1(x), y: top, w: r1(bw), h: bh, rx: 10, cls: boxCls(s), nodeId: id })
+    addLines(shapes, x + bw / 2, top + 26, titles[i].lines, 'h2', 'middle', 18, titles[i].px, 15, id)
+    addLines(shapes, x + bw / 2, top + 26 + 18 * tl + 4, notes[i].lines, 'sm', 'middle', 16, notes[i].px, 12, id)
+    nodes.push({
+      ...s,
+      index: i,
+      x: r1(x),
+      y: top,
+      w: r1(bw),
+      h: bh,
+      connectedNodeIds: [],
+      connectedEdgeIndices: [],
+    })
+  })
+
+  let H = top + bh + PAD
+  if (spec.back && typeof spec.back === 'object') {
+    const a = Number(spec.back.from) - 1
+    const b = Number(spec.back.to) - 1
+    if (a >= 0 && a < n && b >= 0 && b < n && a !== b) {
+      const xa = PAD + a * (bw + gap) + bw / 2
+      const xb = PAD + b * (bw + gap) + bw / 2
+      const yb = top + bh
+      const fromId = steps[a].id
+      const toId = steps[b].id
+      const edgeIndex = edges.length
+      edges.push({ index: edgeIndex, from: fromId, to: toId, label: spec.back.label, fallback: true })
+      shapes.push({
+        kind: 'path',
+        d: `M${r1(xa)} ${yb} C ${r1(xa)} ${yb + 56}, ${r1(xb)} ${yb + 56}, ${r1(xb)} ${yb}`,
+        cls: 'back',
+        edgeIndex,
+        fromId,
+        toId,
+      })
+      if (spec.back.label) {
+        shapes.push({
+          kind: 'text',
+          x: r1((xa + xb) / 2),
+          y: yb + 62,
+          text: String(spec.back.label).toUpperCase(),
+          cls: 'bt',
+          anchor: 'middle',
+          edgeIndex,
+          fromId,
+          toId,
+        })
+      }
+      H = yb + 76
+    }
+  }
+
+  finalizeConnections(nodes, edges)
+  return { type: 'flow', width: W, height: Math.round(H), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', theme: spec.theme }
+}
+
+// ── layouts/fan.js
+
+/** Fan layout: one source connected to many targets (1 or 2 columns, direction out | in). */
+function compileFan(spec) {
+  const W = clampWidth(spec.width)
+  if (!spec.source) throw new Error("fan: 'source' is required")
+  const rawTargets = Array.isArray(spec.targets) ? spec.targets : []
+  if (rawTargets.length < 1) throw new Error("fan: 'targets' needs at least 1 item")
+  const src = normItem(spec.source, 'source')
+  const targets = rawTargets.map((t, i) => normItem(t, `target-${i + 1}`))
+
+  const shapes = []
+  let top = addEyebrow(shapes, spec, W) + 8
+  const cols = targets.length > 6 ? 2 : 1
+  const rows = Math.ceil(targets.length / cols)
+  const sw = Math.min(240, Math.max(150, Math.round(W * 0.27)))
+  const tx0 = PAD + sw + 84
+  const pw = Math.max(90, (W - PAD - tx0 - (cols - 1) * 14) / cols)
+
+  if (spec.targets_eyebrow) {
+    shapes.push({ kind: 'text', x: tx0, y: top + 4, text: String(spec.targets_eyebrow).toUpperCase(), cls: 'eb' })
+    top += 16
+  }
+  const ys = Array.from({ length: rows }, (_, r) => top + 6 + r * 38)
+  const H0 = ys[ys.length - 1] + 30 + PAD
+
+  const snote = src.note ? fitLines(src.note, sw - 36, 12) : { lines: [], px: 12 }
+  const big = tw(src.title, 20) <= sw - 36
+  const stitle = fitLines(src.title, sw - 36, big ? 20 : 15)
+  const sh = 38 + 20 * stitle.lines.length + 16 * snote.lines.length
+  const sy = (ys[0] + ys[ys.length - 1] + 30) / 2 - sh / 2
+  const mid = r1(sy + sh / 2)
+  const trunk = tx0 - 22
+  const reverse = String(spec.direction ?? 'out').toLowerCase() === 'in'
+
+  if (cols === 2) {
+    const gy0 = ys[0] - 10
+    const gy1 = ys[ys.length - 1] + 40
+    shapes.push({ kind: 'rect', x: tx0 - 12, y: gy0, w: r1(W - PAD - tx0 + 12), h: gy1 - gy0, rx: 12, cls: 'soft' })
+  }
+
+  const nodes = []
+  const edges = []
+
+  shapes.push({ kind: 'rect', x: PAD, y: r1(sy), w: sw, h: sh, rx: 12, cls: src.highlight ? 'boxHi' : 'card', nodeId: src.id })
+  addLines(shapes, PAD + 18, sy + 30, stitle.lines, big ? 'h1' : 'h2', 'start', 20, stitle.px, big ? 22 : 15, src.id)
+  addLines(shapes, PAD + 18, sy + 30 + 20 * stitle.lines.length + 4, snote.lines, 'sm', 'start', 16, snote.px, 12, src.id)
+  nodes.push({ ...src, index: 0, x: PAD, y: r1(sy), w: sw, h: sh, connectedNodeIds: [], connectedEdgeIndices: [] })
+
+  shapes.push({ kind: 'path', d: `M${PAD + sw} ${mid} H${trunk}`, cls: reverse ? 'flowR' : 'flow' })
+
+  const centers = []
+  targets.forEach((it, i) => {
+    const c = Math.floor(i / rows)
+    const r = i % rows
+    const x = tx0 + c * (pw + 14)
+    const y = ys[r]
+    const id = it.id
+    edges.push({ index: edges.length, from: reverse ? id : src.id, to: reverse ? src.id : id })
+    if (c === 0) centers.push(y + 15)
+    const tpx = shrink(it.title, pw - 16, 13)
+    shapes.push({ kind: 'rect', x: r1(x), y, w: r1(pw), h: 30, rx: 15, cls: it.highlight ? 'pillHi' : 'pill', nodeId: id })
+    shapes.push({ kind: 'text', x: r1(x + pw / 2), y: r1(y + 19.5), text: it.title, cls: 'tx', anchor: 'middle', fontSize: tpx !== 13 ? tpx : undefined, nodeId: id })
+    nodes.push({ ...it, index: i + 1, x: r1(x), y, w: r1(pw), h: 30, connectedNodeIds: [], connectedEdgeIndices: [] })
+  })
+
+  if (cols === 2) {
+    shapes.push({ kind: 'path', d: `M${trunk} ${mid} H${tx0 - 12}`, cls: 'wire' })
+  } else if (centers.length > 1) {
+    shapes.push({ kind: 'path', d: `M${tx0} ${centers[0]} H${trunk} V${centers[centers.length - 1]} H${tx0}`, cls: 'wire' })
+    for (let i = 1; i < centers.length - 1; i++) shapes.push({ kind: 'path', d: `M${tx0} ${centers[i]} H${trunk}`, cls: 'wire' })
+    shapes.push({ kind: 'path', d: `M${trunk} ${Math.min(mid, centers[0])} V${Math.max(mid, centers[centers.length - 1])}`, cls: 'wire' })
+  } else {
+    shapes.push({ kind: 'path', d: `M${trunk} ${mid} H${tx0}`, cls: 'wire' })
+  }
+
+  finalizeConnections(nodes, edges)
+  return { type: 'fan', width: W, height: Math.round(Math.max(H0, sy + sh + PAD)), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', theme: spec.theme }
+}
+
+// ── layouts/loop.js
+
+/** Loop layout: 3-8 numbered nodes on a circle with an orbiting dot. */
+function compileLoop(spec) {
+  const W = Math.max(560, clampWidth(spec.width))
+  const rawNodes = Array.isArray(spec.nodes) ? spec.nodes : []
+  if (rawNodes.length < 3 || rawNodes.length > 8) throw new Error("loop: 'nodes' needs 3-8 items")
+  const items = rawNodes.map((n, i) => normItem(n, `node-${i + 1}`))
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W)
+  let r = Number(spec.radius) || (items.length <= 6 ? 145 : 185)
+  let labW = items.length <= 6 ? 185 : 145
+  if (W / 2 - r - 50 < labW) {
+    r = Math.max(100, Math.floor(W / 2 - 50 - labW))
+    labW = Math.max(90, Math.floor(W / 2 - r - 50))
+  }
+  const firstTitle = fitLines(items[0].title, labW, 15)
+  const firstNote = items[0].note ? fitLines(items[0].note, labW, 12) : { lines: [], px: 12 }
+  const firstBlock = 18 * (firstTitle.lines.length - 1) + 15 * firstNote.lines.length
+  const cx = W / 2
+  const cy = top + 70 + firstBlock + 16 + r
+
+  shapes.push({ kind: 'circle', cx, cy, r, cls: 'orbit' })
+  shapes.push({ kind: 'circle', cx, cy, r, cls: 'orbitF' })
+  shapes.push({ kind: 'circle', cx, cy: cy - r, r: 6, cls: 'dot', spin: true })
+
+  const center = Array.isArray(spec.center)
+    ? spec.center.map(String)
+    : typeof spec.center === 'string' && spec.center.trim()
+      ? [spec.center.trim()]
+      : []
+  if (spec.center_eyebrow) {
+    shapes.push({ kind: 'text', x: cx, y: cy - 12 * center.length - 14, text: String(spec.center_eyebrow).toUpperCase(), cls: 'ebA', anchor: 'middle' })
+  }
+  center.slice(0, 3).forEach((ln, i) => {
+    const big = center.length === 1 || i === 0 || i === center.length - 1
+    const base = big ? 22 : 12
+    const px = shrink(ln, 2 * r - 70, base)
+    shapes.push({ kind: 'text', x: cx, y: r1(cy + 4 + (i - (center.length - 1) / 2) * 24), text: ln, cls: big ? 'h1' : 'sm', anchor: 'middle', fontSize: big || px !== base ? px : undefined })
+  })
+
+  const nodes = []
+  const edges = []
+  let bottom = cy + r
+
+  items.forEach((it, i) => {
+    const id = it.id
+    const nextId = items[(i + 1) % items.length].id
+    edges.push({ index: i, from: id, to: nextId })
+
+    const angle = -90 + (i * 360) / items.length
+    const [x, y] = polar(cx, cy, r, angle)
+    const nodeCls = it.highlight ? 'nodeHi' : it.fallback ? 'nodeBack' : 'node'
+    shapes.push({ kind: 'circle', cx: r1(x), cy: r1(y), r: 20, cls: nodeCls, nodeId: id })
+    shapes.push({ kind: 'text', x: r1(x), y: r1(y + 4), text: String(i + 1).padStart(2, '0'), cls: 'num', anchor: 'middle', nodeId: id })
+
+    const tFit = fitLines(it.title, labW, 15)
+    const nFit = it.note ? fitLines(it.note, labW, 12) : { lines: [], px: 12 }
+    const block = 18 * (tFit.lines.length - 1) + 15 * nFit.lines.length
+    const dx = x - cx
+    let tx; let ty; let anc
+    if (Math.abs(dx) < 1) {
+      tx = x; ty = y < cy ? y - 30 - block : y + 40; anc = 'middle'
+    } else if (dx > 0) {
+      tx = x + 30; ty = y - 6; anc = 'start'
+    } else {
+      tx = x - 30; ty = y - 6; anc = 'end'
+    }
+    addLines(shapes, tx, ty, tFit.lines, 'h2', anc, 18, tFit.px, 15, id)
+    const noteY = ty + 18 * (tFit.lines.length - 1) + 18
+    addLines(shapes, tx, noteY, nFit.lines, 'sm', anc, 15, nFit.px, 12, id)
+    bottom = Math.max(bottom, noteY + 15 * nFit.lines.length)
+
+    nodes.push({ ...it, index: i, x: r1(x - 20), y: r1(y - 20), w: 40, h: 40, connectedNodeIds: [], connectedEdgeIndices: [] })
+  })
+
+  finalizeConnections(nodes, edges)
+  return { type: 'loop', width: W, height: Math.round(bottom + 30), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', spinCenter: { cx, cy }, theme: spec.theme }
+}
+
+// ── layouts/stack.js
+
+/** Stack layout: nested concentric layers with an inside-out highlight sweep. */
+function compileStack(spec) {
+  const W = clampWidth(spec.width)
+  const rawLayers = Array.isArray(spec.layers) ? spec.layers : []
+  if (rawLayers.length < 2) throw new Error("stack: 'layers' needs at least 2 items")
+  const rows = rawLayers.map((l, i) => normItem(l, `layer-${i + 1}`))
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W) - 4
+  const n = rows.length
+  const w0 = W - 16
+  let below = false
+  rows.forEach((it, i) => {
+    const w = w0 - i * 52
+    const left = Math.max(tw(it.title.toUpperCase(), 12, true) * 1.06, tw(it.note ?? '', 12.5))
+    if (it.detail && left + 24 + tw(it.detail, 11.5, true) > w - 32) below = true
+  })
+  const step = below ? 68 : 52
+  const innerH = below ? 62 : 46
+
+  const nodes = []
+  const edges = []
+
+  rows.forEach((it, i) => {
+    const id = it.id
+    const x = 8 + i * 26
+    const y = top + i * step
+    const w = w0 - i * 52
+    const h = i === n - 1 ? innerH : top + (n - 1) * step + innerH + (n - 1 - i) * 22 - y
+    const rx = Math.max(12 - i, 4)
+    const cls = i === n - 1 ? 'inner' : i === 0 && spec.outer_dashed ? 'ring m' : 'ring'
+    shapes.push({ kind: 'rect', x, y, w, h, rx, cls, nodeId: id })
+    shapes.push({ kind: 'rect', x, y, w, h, rx, cls: 'hl', delayIndex: i, nodeId: id })
+
+    const tpx = shrink(it.title.toUpperCase(), (w - 32) * 0.94, 12, true)
+    shapes.push({ kind: 'text', x: x + 16, y: y + 20, text: it.title.toUpperCase(), cls: 'lab', fontSize: tpx !== 12 ? tpx : undefined, nodeId: id })
+    if (it.note) {
+      const npx = shrink(it.note, w - 32, 12.5)
+      shapes.push({ kind: 'text', x: x + 16, y: y + 37, text: it.note, cls: 'q', fontSize: npx !== 12.5 ? npx : undefined, nodeId: id })
+    }
+    if (it.detail) {
+      if (below) {
+        const dpx = shrink(it.detail, w - 32, 11.5, true)
+        shapes.push({ kind: 'text', x: x + 16, y: y + 54, text: it.detail, cls: 'p', fontSize: dpx !== 11.5 ? dpx : undefined, nodeId: id })
+      } else {
+        shapes.push({ kind: 'text', x: x + w - 16, y: y + 28, text: it.detail, cls: 'p', anchor: 'end', nodeId: id })
+      }
+    }
+    if (i > 0) edges.push({ index: i - 1, from: rows[i - 1].id, to: id })
+    nodes.push({ ...it, highlight: it.highlight || i === n - 1, index: i, x, y, w, h, connectedNodeIds: [], connectedEdgeIndices: [] })
+  })
+
+  finalizeConnections(nodes, edges)
+  const H = top + (n - 1) * step + innerH + (n - 1) * 22 + 12
+  return { type: 'stack', width: W, height: Math.round(H), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', glowCount: n, theme: spec.theme }
+}
+
+// ── layouts/timeline.js
+
+/** Timeline layout: ordered events along a flowing rail with alternating labels and sequential glow. */
+function compileTimeline(spec) {
+  const W = clampWidth(spec.width)
+  const rawEvents = Array.isArray(spec.events) ? spec.events : []
+  if (rawEvents.length < 2) throw new Error("timeline: 'events' needs at least 2 items")
+  const ev = rawEvents.map((e, i) => normItem(e, `event-${i + 1}`))
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W)
+  const n = ev.length
+  const ly = top + 92
+  let m = 40
+  for (let k = 0; k < 4; k++) {
+    const slotEst = (W - 2 * PAD - 2 * m) / Math.max(n - 1, 1)
+    m = Math.max(40, Math.min(2 * slotEst - 14, 230) / 2)
+  }
+  const x0 = PAD + m
+  const x1 = W - PAD - m
+  const slot = (x1 - x0) / Math.max(n - 1, 1)
+
+  shapes.push({ kind: 'path', d: `M${PAD} ${ly} H${W - PAD}`, cls: 'wire' })
+  shapes.push({ kind: 'path', d: `M${PAD} ${ly} H${W - PAD}`, cls: 'flow' })
+
+  const nodes = []
+  const edges = []
+  let bottom = ly
+
+  ev.forEach((it, i) => {
+    const id = it.id
+    const x = n > 1 ? x0 + i * slot : W / 2
+    if (i > 0) edges.push({ index: i - 1, from: ev[i - 1].id, to: id })
+
+    shapes.push({ kind: 'circle', cx: r1(x), cy: ly, r: 8, cls: boxCls(it), nodeId: id })
+    shapes.push({ kind: 'circle', cx: r1(x), cy: ly, r: 13, cls: 'hl', delayIndex: n - 1 - i, nodeId: id })
+    const avail = n > 1 ? Math.min(2 * slot - 14, 230) : W - 2 * PAD
+    const tpx = shrink(it.title, avail, 12, true)
+    const nFit = it.note ? fitLines(it.note, avail, 12) : { lines: [], px: 12 }
+    const half = Math.max(tw(it.title, tpx, true), ...nFit.lines.map((ln) => tw(ln, nFit.px))) / 2
+    const lx = Math.min(Math.max(x, PAD + half), W - PAD - half)
+    const yt = i % 2 === 0 ? ly - 26 - 15 * nFit.lines.length : ly + 36
+    shapes.push({ kind: 'path', d: i % 2 === 0 ? `M${r1(x)} ${ly - 9} V${ly - 20}` : `M${r1(x)} ${ly + 9} V${ly + 20}`, cls: 'wire', nodeId: id })
+    shapes.push({ kind: 'text', x: r1(lx), y: r1(yt), text: it.title, cls: 'mono', anchor: 'middle', fontSize: tpx !== 12 ? tpx : undefined, nodeId: id })
+    addLines(shapes, lx, yt + 16, nFit.lines, 'sm', 'middle', 15, nFit.px, 12, id)
+    bottom = Math.max(bottom, yt + 16 + 15 * nFit.lines.length)
+
+    nodes.push({ ...it, index: i, x: r1(x - 14), y: ly - 14, w: 28, h: 28, connectedNodeIds: [], connectedEdgeIndices: [] })
+  })
+
+  finalizeConnections(nodes, edges)
+  return { type: 'timeline', width: W, height: Math.round(bottom + PAD), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', glowCount: n, theme: spec.theme }
+}
+
+// ── layouts/map.js
+
+/** Map layout: three columns (inputs -> central product -> outputs) + optional dashed footer. */
+function compileMap(spec) {
+  const W = Math.max(760, clampWidth(spec.width))
+  const center = spec.center && typeof spec.center === 'object' && !Array.isArray(spec.center) ? spec.center : null
+  if (!center?.title) throw new Error("map: 'center.title' is required")
+
+  const lw = 170
+  const rw = 186
+  const cw = W - 2 * PAD - lw - rw - 112
+  const lx = PAD
+  const cxx = PAD + lw + 56
+  const rx = W - PAD - rw
+  const top = PAD + 2
+  const shapes = []
+  const nodes = []
+  const edges = []
+
+  if (spec.left_eyebrow) shapes.push({ kind: 'text', x: lx, y: top, text: String(spec.left_eyebrow).toUpperCase(), cls: 'eb' })
+  if (spec.center_eyebrow) shapes.push({ kind: 'text', x: cxx, y: top, text: String(spec.center_eyebrow).toUpperCase(), cls: 'eb' })
+  if (spec.right_eyebrow) shapes.push({ kind: 'text', x: rx - 10, y: top, text: String(spec.right_eyebrow).toUpperCase(), cls: 'eb' })
+
+  const renderCol = (x, w, groups, side) => {
+    let y = top + 14
+    const ys = []
+    const ids = []
+    for (const grp of groups ?? []) {
+      if (grp.eyebrow) {
+        shapes.push({ kind: 'text', x, y: y + 12, text: String(grp.eyebrow).toUpperCase(), cls: grp.accent ? 'ebA' : 'eb' })
+        y += 22
+      }
+      for (const rawIt of grp.items ?? []) {
+        const it = normItem(rawIt, `${side}-${nodes.length + 1}`)
+        const id = it.id
+        const tpx = shrink(it.title, w - 16, 13)
+        shapes.push({ kind: 'rect', x, y, w, h: 28, rx: 14, cls: grp.accent || it.highlight ? 'pillHi' : 'pill', nodeId: id })
+        shapes.push({ kind: 'text', x: r1(x + w / 2), y: r1(y + 18.5), text: it.title, cls: 'tx', anchor: 'middle', fontSize: tpx !== 13 ? tpx : undefined, nodeId: id })
+        nodes.push({ ...it, highlight: Boolean(grp.accent || it.highlight), index: nodes.length, x, y, w, h: 28, connectedNodeIds: [], connectedEdgeIndices: [] })
+        ids.push(id)
+        ys.push(y + 14)
+        y += 36
+      }
+      y += 8
+    }
+    return { ys, bottom: y, ids }
+  }
+
+  const leftCol = renderCol(lx, lw, spec.left, 'left')
+  const rightCol = renderCol(rx, rw, spec.right, 'right')
+
+  const centerId = 'center'
+  const cy = top + 16
+  let y = cy + 54
+  const inner = []
+  const tpx = shrink(String(center.title), cw - 44, 22)
+  inner.push({ kind: 'text', x: cxx + 22, y: cy + 34, text: String(center.title), cls: 'h1', fontSize: tpx !== 22 ? tpx : undefined, nodeId: centerId })
+  if (center.badge) {
+    const bx = cxx + 22 + tw(String(center.title), tpx) + 14
+    const bw = 14 + String(center.badge).length * 6.4
+    inner.push({ kind: 'rect', x: r1(bx), y: cy + 19, w: r1(bw), h: 20, rx: 10, cls: 'okb', nodeId: centerId })
+    inner.push({ kind: 'circle', cx: r1(bx + 10), cy: cy + 29, r: 2.6, cls: 'okt', nodeId: centerId })
+    inner.push({ kind: 'text', x: r1(bx + 17), y: cy + 33, text: String(center.badge), cls: 'okt', nodeId: centerId })
+  }
+  for (const p of center.panels ?? []) {
+    const bl = p.bullets ?? []
+    const ph = 38 + 22 * bl.length
+    inner.push({ kind: 'rect', x: cxx + 20, y, w: cw - 40, h: ph, rx: 10, cls: 'soft', nodeId: centerId })
+    inner.push({ kind: 'text', x: cxx + 36, y: y + 26, text: String(p.title ?? ''), cls: 'h2', nodeId: centerId })
+    if (p.note) inner.push({ kind: 'text', x: r1(cxx + 36 + tw(String(p.title ?? ''), 15) + 10), y: y + 26, text: String(p.note), cls: 'sm', nodeId: centerId })
+    bl.forEach((b, bi) => {
+      const yy = y + 50 + bi * 22
+      inner.push({ kind: 'circle', cx: cxx + 42, cy: yy - 4, r: 2.6, cls: 'dot', nodeId: centerId })
+      inner.push({ kind: 'text', x: cxx + 52, y: yy, text: String(b), cls: 'tx', nodeId: centerId })
+    })
+    y += ph + 12
+  }
+  const chips = center.chips ?? []
+  if (chips.length > 0) {
+    const per = Math.min(3, chips.length)
+    const chw = (cw - 40 - (per - 1) * 8) / per
+    chips.forEach((rawCh, i) => {
+      const ch = normItem(rawCh, `chip-${i + 1}`)
+      const rr = Math.floor(i / per)
+      const kk = i % per
+      const x = cxx + 20 + kk * (chw + 8)
+      const yy = y + rr * 58
+      inner.push({ kind: 'rect', x: r1(x), y: yy, w: r1(chw), h: 50, rx: 9, cls: 'soft', nodeId: ch.id })
+      inner.push({ kind: 'text', x: r1(x + 12), y: yy + 22, text: ch.title, cls: 'h2', nodeId: ch.id })
+      if (ch.note) inner.push({ kind: 'text', x: r1(x + 12), y: yy + 40, text: ch.note, cls: 'sm', nodeId: ch.id })
+      nodes.push({ ...ch, index: nodes.length, x: r1(x), y: yy, w: r1(chw), h: 50, connectedNodeIds: [centerId], connectedEdgeIndices: [] })
+    })
+    y += Math.ceil(chips.length / per) * 58
+  }
+
+  const cb = Math.max(y + 8, leftCol.ys.length ? leftCol.ys[leftCol.ys.length - 1] + 20 : 0)
+  shapes.push({ kind: 'rect', x: cxx, y: cy, w: cw, h: cb - cy, rx: 14, cls: 'card', nodeId: centerId })
+  shapes.push(...inner)
+  nodes.unshift({
+    id: centerId,
+    index: 0,
+    title: String(center.title),
+    note: center.badge,
+    description: center.description,
+    highlight: true,
+    x: cxx,
+    y: cy,
+    w: cw,
+    h: cb - cy,
+    connectedNodeIds: [],
+    connectedEdgeIndices: [],
+  })
+  nodes.forEach((n, i) => { n.index = i })
+
+  const mid = Math.round((cy + cb) / 2)
+  if (leftCol.ys.length) {
+    shapes.push({ kind: 'path', d: `M${lx + lw} ${leftCol.ys[0]} H${lx + lw + 16} V${leftCol.ys[leftCol.ys.length - 1]} H${lx + lw}`, cls: 'wire' })
+    for (let i = 1; i < leftCol.ys.length - 1; i++) shapes.push({ kind: 'path', d: `M${lx + lw} ${leftCol.ys[i]} H${lx + lw + 16}`, cls: 'wire' })
+    shapes.push({ kind: 'path', d: `M${lx + lw + 16} ${mid} H${cxx}`, cls: 'flow' })
+    leftCol.ids.forEach((id) => edges.push({ index: edges.length, from: id, to: centerId }))
+  }
+  if (rightCol.ys.length) {
+    shapes.push({ kind: 'path', d: `M${rx} ${rightCol.ys[0]} H${rx - 14} V${rightCol.ys[rightCol.ys.length - 1]} H${rx}`, cls: 'wire' })
+    for (let i = 1; i < rightCol.ys.length - 1; i++) shapes.push({ kind: 'path', d: `M${rx} ${rightCol.ys[i]} H${rx - 14}`, cls: 'wire' })
+    shapes.push({ kind: 'path', d: `M${cxx + cw} ${mid} H${rx - 14}`, cls: 'flowR' })
+    rightCol.ids.forEach((id) => edges.push({ index: edges.length, from: centerId, to: id }))
+  }
+
+  let H = Math.max(leftCol.bottom, rightCol.bottom, cb) + 8
+  if (spec.footer) {
+    const fy = H + 28
+    shapes.push({ kind: 'path', d: `M${r1(cxx + cw / 2)} ${cb} V${fy}`, cls: 'flow' })
+    shapes.push({ kind: 'rect', x: PAD, y: fy, w: W - 2 * PAD, h: 98, rx: 12, cls: 'dash' })
+    if (spec.footer.eyebrow) shapes.push({ kind: 'text', x: PAD + 20, y: fy + 26, text: String(spec.footer.eyebrow).toUpperCase(), cls: 'ebA' })
+    if (spec.footer.title) shapes.push({ kind: 'text', x: PAD + 20, y: fy + 56, text: String(spec.footer.title), cls: 'h1' })
+    if (spec.footer.note) shapes.push({ kind: 'text', x: PAD + 20, y: fy + 82, text: String(spec.footer.note), cls: 'sm' })
+    H = fy + 108
+  }
+
+  finalizeConnections(nodes, edges)
+  return { type: 'map', width: W, height: Math.round(H), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', theme: spec.theme }
+}
+
+// ── layouts/graph.js
+
+function assignRanks(nodeIds, edges) {
+  // Prefer solid edges first, then allow non-cycling dashed/fallback edges so
+  // forward dashed branches stay downstream while cycle back-edges arc cleanly.
+  const idSet = new Set(nodeIds)
+  const adjAll = new Map(nodeIds.map((id) => [id, []]))
+  const sorted = [...edges].sort((a, b) => Number(Boolean(a.fallback)) - Number(Boolean(b.fallback)))
+  for (const e of sorted) {
+    if (!idSet.has(e.from) || !idSet.has(e.to) || e.from === e.to) continue
+    adjAll.get(e.from).push(e)
+  }
+  const forwardEdges = []
+  const state = new Map() // 0/undef = unvisited, 1 = visiting, 2 = done
+  const dfs = (u) => {
+    state.set(u, 1)
+    for (const e of adjAll.get(u) ?? []) {
+      const st = state.get(e.to) ?? 0
+      if (st === 1) continue // cycle back-edge
+      forwardEdges.push(e)
+      if (st === 0) dfs(e.to)
+    }
+    state.set(u, 2)
+  }
+  for (const id of nodeIds) {
+    if ((state.get(id) ?? 0) === 0) dfs(id)
+  }
+
+  const indeg = new Map(nodeIds.map((id) => [id, 0]))
+  const adj = new Map(nodeIds.map((id) => [id, []]))
+  for (const e of forwardEdges) {
+    adj.get(e.from).push(e.to)
+    indeg.set(e.to, (indeg.get(e.to) ?? 0) + 1)
+  }
+  const rank = new Map(nodeIds.map((id) => [id, 0]))
+  const q = nodeIds.filter((id) => (indeg.get(id) ?? 0) === 0)
+  while (q.length > 0) {
+    const u = q.shift()
+    for (const v of adj.get(u) ?? []) {
+      if ((rank.get(v) ?? 0) < (rank.get(u) ?? 0) + 1) rank.set(v, (rank.get(u) ?? 0) + 1)
+      const next = (indeg.get(v) ?? 1) - 1
+      indeg.set(v, next)
+      if (next === 0) q.push(v)
+    }
+  }
+  return rank
+}
+
+/** Build an arrowhead triangle pointing in unit direction (ux, uy) with tip at (tx, ty). */
+function arrowPoints(tx, ty, ux, uy, len = 8, halfW = 4.2) {
+  const bx = tx - ux * len
+  const by = ty - uy * len
+  const px = -uy * halfW
+  const py = ux * halfW
+  return `${r1(tx)},${r1(ty)} ${r1(bx + px)},${r1(by + py)} ${r1(bx - px)},${r1(by - py)}`
+}
+
+/** Graph layout: arbitrary directed/bidirectional/undirected graph (LR or TB) with cycle handling and animated Bezier flows. */
+function compileGraph(spec) {
+  const W = clampWidth(spec.width)
+  const rawNodes = Array.isArray(spec.nodes) ? spec.nodes : []
+  if (rawNodes.length < 2) throw new Error("graph: 'nodes' needs at least 2 items")
+  const items = rawNodes.map((n, i) => normItem(n, `n${i + 1}`))
+  const ids = items.map((n) => n.id)
+  const idSet = new Set(ids)
+  const rawEdges = Array.isArray(spec.edges) ? spec.edges : []
+  const validEdges = rawEdges
+    .filter((e) => e && typeof e === 'object' && idSet.has(String(e.from)) && idSet.has(String(e.to)))
+    .map((e) => ({
+      from: String(e.from),
+      to: String(e.to),
+      label: e.label != null ? String(e.label) : undefined,
+      highlight: Boolean(e.highlight),
+      fallback: Boolean(e.fallback),
+      bidirectional: Boolean(e.bidirectional),
+      undirected: Boolean(e.undirected),
+      description: e.description != null ? String(e.description) : undefined,
+      code: e.code != null ? String(e.code) : undefined,
+    }))
+
+  const direction = String(spec.direction ?? 'LR').toUpperCase() === 'TB' ? 'TB' : 'LR'
+  const ranks = assignRanks(ids, validEdges)
+  const maxRank = Math.max(...ranks.values(), 0)
+  const layers = Array.from({ length: maxRank + 1 }, () => [])
+  items.forEach((it) => layers[ranks.get(it.id) ?? 0].push(it))
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W) + 10
+  const hasGroups = Array.isArray(spec.groups) && spec.groups.length > 0
+  const groupPadTop = hasGroups ? 26 : 0
+  const pos = new Map()
+  const metrics = new Map()
+
+  let H
+  if (direction === 'LR') {
+    const cols = layers.length
+    const colGap = cols <= 4 ? 68 : 48
+    const bw = Math.max(100, (W - 2 * PAD - (cols - 1) * colGap) / cols)
+    const rowGap = hasGroups ? 26 : 20
+    for (const nd of items) {
+      const t = fitLines(nd.title, bw - 20, 14)
+      const n = nd.note ? fitLines(nd.note, bw - 20, 11.5) : { lines: [], px: 11.5 }
+      const nh = 22 + 17 * t.lines.length + (n.lines.length ? 6 + 15 * n.lines.length : 0) + 10
+      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh })
+    }
+    const colHeights = layers.map(
+      (layer) => layer.reduce((acc, nd) => acc + metrics.get(nd.id).h, 0) + rowGap * Math.max(layer.length - 1, 0),
+    )
+    const maxH = Math.max(...colHeights, 80)
+    layers.forEach((layer, ci) => {
+      const x = PAD + ci * (bw + colGap)
+      let y = top + groupPadTop + (maxH - colHeights[ci]) / 2
+      for (const nd of layer) {
+        const nh = metrics.get(nd.id).h
+        pos.set(nd.id, { x, y, w: bw, h: nh })
+        y += nh + rowGap
+      }
+    })
+    H = Math.round(top + groupPadTop + maxH + PAD + (hasGroups ? 14 : 0))
+  } else {
+    const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
+    const colGap = 24
+    const rowGap = hasGroups ? 58 : 52
+    const bw = Math.max(100, Math.min(220, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
+    for (const nd of items) {
+      const t = fitLines(nd.title, bw - 20, 14)
+      const n = nd.note ? fitLines(nd.note, bw - 20, 11.5) : { lines: [], px: 11.5 }
+      const nh = 22 + 17 * t.lines.length + (n.lines.length ? 6 + 15 * n.lines.length : 0) + 10
+      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh })
+    }
+    let y = top + groupPadTop
+    for (const layer of layers) {
+      const rowH = Math.max(...layer.map((nd) => metrics.get(nd.id).h))
+      const rowW = layer.length * bw + Math.max(layer.length - 1, 0) * colGap
+      let x = (W - rowW) / 2
+      for (const nd of layer) {
+        const nh = metrics.get(nd.id).h
+        pos.set(nd.id, { x, y: y + (rowH - nh) / 2, w: bw, h: nh })
+        x += bw + colGap
+      }
+      y += rowH + rowGap
+    }
+    H = Math.round(y - rowGap + PAD + (hasGroups ? 14 : 0))
+  }
+
+  // Optional group frames (e.g. from Mermaid `subgraph`) drawn behind edges and nodes
+  if (hasGroups) {
+    const groupNodes = new Map()
+    items.forEach((nd, i) => {
+      const raw = rawNodes[i]
+      const gid = raw && typeof raw === 'object' ? raw.group : undefined
+      if (!gid) return
+      if (!groupNodes.has(gid)) groupNodes.set(gid, [])
+      groupNodes.get(gid).push(nd.id)
+    })
+    for (const grp of spec.groups) {
+      const members = (groupNodes.get(grp.id) ?? []).map((id) => pos.get(id)).filter(Boolean)
+      if (!members.length) continue
+      const padX = 12
+      const padTop = 24
+      const padBot = 12
+      const gx = Math.max(8, Math.min(...members.map((m) => m.x)) - padX)
+      const gy = Math.max(top, Math.min(...members.map((m) => m.y)) - padTop)
+      const gx2 = Math.min(W - 8, Math.max(...members.map((m) => m.x + m.w)) + padX)
+      const gy2 = Math.max(...members.map((m) => m.y + m.h)) + padBot
+      shapes.push({ kind: 'rect', x: r1(gx), y: r1(gy), w: r1(gx2 - gx), h: r1(gy2 - gy), rx: 12, cls: 'soft' })
+      if (grp.title) {
+        shapes.push({ kind: 'text', x: r1(gx + 12), y: r1(gy + 16), text: String(grp.title).toUpperCase(), cls: 'eb' })
+      }
+      H = Math.max(H, Math.round(gy2 + PAD))
+    }
+  }
+
+  const edges = []
+  const maxBottom = H - PAD
+  let backIdx = 0
+  validEdges.forEach((e, idx) => {
+    const a = pos.get(e.from)
+    const b = pos.get(e.to)
+    const isReturnArc = (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0)
+    const isBack = Boolean(e.fallback) || isReturnArc
+    const cls = isBack ? 'back' : 'flow'
+    const arrCls = isBack ? 'arrBack' : 'arr'
+    const hasEndArrow = !e.undirected
+    const hasStartArrow = Boolean(e.bidirectional) && !e.undirected
+
+    let d; let mx; let my
+    let startTip; let startDir; let endTip; let endDir
+    const startInset = hasStartArrow ? 7 : 0
+    const endInset = hasEndArrow ? 7 : 0
+
+    if (direction === 'LR') {
+      if (isReturnArc) {
+        const sx = a.x + a.w / 2
+        const sy = a.y + a.h + startInset
+        const ex = b.x + b.w / 2
+        const ey = b.y + b.h + endInset
+        const arcY = maxBottom + 36 + backIdx * 28
+        backIdx++
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(arcY)}, ${r1(ex)} ${r1(arcY)}, ${r1(ex)} ${r1(ey)}`
+        mx = (sx + ex) / 2
+        my = arcY - 6
+        startTip = [sx, a.y + a.h + 1]
+        startDir = [0, -1]
+        endTip = [ex, b.y + b.h + 1]
+        endDir = [0, -1]
+        H = Math.max(H, Math.round(arcY + 18))
+      } else {
+        const sx = a.x + a.w + startInset
+        const sy = a.y + a.h / 2
+        const ex = b.x - endInset
+        const ey = b.y + b.h / 2
+        const dx = Math.max(Math.abs(ex - sx) * 0.48, 24)
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx + dx)} ${r1(sy)}, ${r1(ex - dx)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
+        mx = (sx + ex) / 2
+        my = (sy + ey) / 2
+        startTip = [a.x + a.w + 1, sy]
+        startDir = [-1, 0]
+        endTip = [b.x - 1, ey]
+        endDir = [1, 0]
+      }
+    } else {
+      if (isReturnArc) {
+        const sx = a.x + a.w + startInset
+        const sy = a.y + a.h / 2
+        const ex = b.x + b.w + endInset
+        const ey = b.y + b.h / 2
+        const arcX = Math.min(W - PAD - 12, Math.max(sx, ex) + 46 + backIdx * 24)
+        backIdx++
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(arcX)} ${r1(sy)}, ${r1(arcX)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
+        mx = arcX - 8
+        my = (sy + ey) / 2
+        startTip = [a.x + a.w + 1, sy]
+        startDir = [-1, 0]
+        endTip = [b.x + b.w + 1, ey]
+        endDir = [-1, 0]
+      } else {
+        const sx = a.x + a.w / 2
+        const sy = a.y + a.h + startInset
+        const ex = b.x + b.w / 2
+        const ey = b.y - endInset
+        const dy = Math.max(Math.abs(ey - sy) * 0.48, 20)
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy + dy)}, ${r1(ex)} ${r1(ey - dy)}, ${r1(ex)} ${r1(ey)}`
+        mx = (sx + ex) / 2
+        my = (sy + ey) / 2
+        startTip = [sx, a.y + a.h + 1]
+        startDir = [0, -1]
+        endTip = [ex, b.y - 1]
+        endDir = [0, 1]
+      }
+    }
+
+    edges.push({ index: idx, ...e, fallback: isBack })
+    shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: e.from, toId: e.to })
+    shapes.push({
+      kind: 'path',
+      d,
+      cls,
+      bidirectional: Boolean(e.bidirectional),
+      edgeIndex: idx,
+      fromId: e.from,
+      toId: e.to,
+    })
+    if (hasEndArrow) {
+      shapes.push({
+        kind: 'polygon',
+        points: arrowPoints(endTip[0], endTip[1], endDir[0], endDir[1]),
+        cls: arrCls,
+        arrow: 'end',
+        edgeIndex: idx,
+        fromId: e.from,
+        toId: e.to,
+      })
+    }
+    if (hasStartArrow) {
+      shapes.push({
+        kind: 'polygon',
+        points: arrowPoints(startTip[0], startTip[1], startDir[0], startDir[1]),
+        cls: arrCls,
+        arrow: 'start',
+        edgeIndex: idx,
+        fromId: e.from,
+        toId: e.to,
+      })
+    }
+    if (e.label) {
+      const lw = Math.max(36, tw(e.label, 11) + 14)
+      shapes.push({ kind: 'rect', x: r1(mx - lw / 2), y: r1(my - 10), w: r1(lw), h: 20, rx: 10, cls: 'edgeTag', edgeIndex: idx, fromId: e.from, toId: e.to })
+      shapes.push({ kind: 'text', x: r1(mx), y: r1(my + 3.5), text: e.label, cls: 'sm', anchor: 'middle', edgeIndex: idx, fromId: e.from, toId: e.to })
+    }
+  })
+
+  const nodes = items.map((nd, idx) => {
+    const p = pos.get(nd.id)
+    const m = metrics.get(nd.id)
+    shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), rx: 10, cls: boxCls(nd), nodeId: nd.id })
+    addLines(shapes, p.x + p.w / 2, p.y + 24, m.tl, 'h2', 'middle', 17, m.tpx, 14, nd.id)
+    if (m.nl.length) addLines(shapes, p.x + p.w / 2, p.y + 24 + 17 * m.tl.length + 4, m.nl, 'sm', 'middle', 15, m.npx, 11.5, nd.id)
+    return { ...nd, index: idx, x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), connectedNodeIds: [], connectedEdgeIndices: [] }
+  })
+
+  finalizeConnections(nodes, edges)
+  return { type: 'graph', width: W, height: H, label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', theme: spec.theme }
+}
+
+// ── layouts/sequence.js
+
+/** Sequence layout: 2-6 actors with lifelines, animated message arrows, self-calls, and participant notes. */
+function compileSequence(spec) {
+  const W = clampWidth(spec.width)
+  const rawActors = Array.isArray(spec.actors) ? spec.actors : []
+  if (rawActors.length < 2 || rawActors.length > 6) throw new Error("sequence: 'actors' needs 2-6 items")
+  const actors = rawActors.map((a, i) => {
+    const it = normItem(a, `actor-${i + 1}`)
+    if (typeof a === 'string') it.id = a
+    else if (a && typeof a === 'object' && !a.id) it.id = it.title
+    return it
+  })
+  const byId = new Map(actors.map((a, i) => [a.id, i]))
+  const rawMsgs = Array.isArray(spec.messages) ? spec.messages : []
+  if (rawMsgs.length < 1) throw new Error("sequence: 'messages' needs at least 1 message")
+  const msgs = rawMsgs.filter((m) => {
+    if (!m || typeof m !== 'object') return false
+    if (m.kind === 'note') {
+      const list = Array.isArray(m.actors) && m.actors.length ? m.actors.map(String) : [String(m.from || '')]
+      return list.length >= 1 && list.every((id) => byId.has(id))
+    }
+    return byId.has(String(m.from)) && byId.has(String(m.to))
+  })
+  if (msgs.length < 1) throw new Error("sequence: 'messages' needs at least 1 valid message or note")
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W) + 10
+  const n = actors.length
+  const bw = Math.min(180, (W - 2 * PAD - (n - 1) * 20) / n)
+  const span = (W - 2 * PAD - bw) / Math.max(n - 1, 1)
+  const xs = actors.map((_, i) => PAD + bw / 2 + i * span)
+  const bh = actors.some((a) => a.note) ? 52 : 38
+  const msgTop = top + bh + 34
+
+  // Pre-compute row layout so multi-line notes never overlap adjacent rows.
+  const rowMetrics = []
+  let cursorY = msgTop
+  for (const m of msgs) {
+    if (m.kind === 'note') {
+      const label = String(m.label ?? '')
+      const actorList = Array.isArray(m.actors) && m.actors.length ? m.actors.map(String) : [String(m.from)]
+      const position = m.position === 'left' || m.position === 'right' ? m.position : 'over'
+      const maxNoteW = actorList.length === 2
+        ? Math.min(W - 2 * PAD, Math.max(160, Math.abs(xs[byId.get(actorList[1])] - xs[byId.get(actorList[0])]) + 96))
+        : Math.min(280, Math.max(150, W - 2 * PAD))
+      const fitted = fitLines(label, maxNoteW - 24, 12)
+      const textW = Math.max(...fitted.lines.map((ln) => tw(ln, fitted.px)), 60)
+      const noteW = Math.min(maxNoteW, Math.max(120, Math.round(textW + 24)))
+      const noteH = Math.max(30, 14 + fitted.lines.length * 16)
+      const y = cursorY
+      cursorY += noteH + 22
+      rowMetrics.push({ kind: 'note', y, noteW, noteH, fitted, actorList, position })
+    } else {
+      const y = cursorY
+      cursorY += 48
+      rowMetrics.push({ kind: 'message', y })
+    }
+  }
+  const bottom = cursorY + 10
+
+  actors.forEach((a, i) => {
+    shapes.push({ kind: 'line', x1: r1(xs[i]), y1: top + bh, x2: r1(xs[i]), y2: bottom, cls: 'life', nodeId: a.id })
+  })
+
+  const nodes = actors.map((a, i) => {
+    const x = xs[i] - bw / 2
+    shapes.push({ kind: 'rect', x: r1(x), y: top, w: r1(bw), h: bh, rx: 10, cls: boxCls(a), nodeId: a.id })
+    const tpx = shrink(a.title, bw - 16, 14)
+    shapes.push({ kind: 'text', x: r1(xs[i]), y: top + (a.note ? 23 : 24), text: a.title, cls: 'h2', anchor: 'middle', fontSize: tpx !== 14 ? tpx : undefined, nodeId: a.id })
+    if (a.note) {
+      const npx = shrink(a.note, bw - 16, 11)
+      shapes.push({ kind: 'text', x: r1(xs[i]), y: top + 40, text: a.note, cls: 'sm', anchor: 'middle', fontSize: npx !== 11 ? npx : undefined, nodeId: a.id })
+    }
+    return { ...a, index: i, x: r1(x), y: top, w: r1(bw), h: bh, connectedNodeIds: [], connectedEdgeIndices: [] }
+  })
+
+  const edges = []
+  let msgNumber = 0
+  msgs.forEach((m, idx) => {
+    const rm = rowMetrics[idx]
+    if (rm.kind === 'note') {
+      const label = m.label != null ? String(m.label) : ''
+      const from = rm.actorList[0]
+      const to = rm.actorList[rm.actorList.length - 1]
+      const ax1 = xs[byId.get(from)]
+      const ax2 = xs[byId.get(to)]
+      let nx
+      if (rm.actorList.length === 2) {
+        nx = (ax1 + ax2) / 2 - rm.noteW / 2
+      } else if (rm.position === 'left') {
+        nx = ax1 - rm.noteW - 12
+      } else if (rm.position === 'right') {
+        nx = ax1 + 12
+      } else {
+        nx = ax1 - rm.noteW / 2
+      }
+      nx = Math.max(PAD, Math.min(W - PAD - rm.noteW, nx))
+      const ny = rm.y - 12
+
+      edges.push({
+        index: idx,
+        kind: 'note',
+        position: rm.position,
+        actors: rm.actorList,
+        from,
+        to,
+        label,
+        fallback: false,
+        highlight: false,
+        description: `Note ${rm.position === 'over' ? 'over' : `${rm.position} of`} ${rm.actorList.join(', ')}: ${label}`,
+      })
+      shapes.push({ kind: 'rect', x: r1(nx), y: r1(ny), w: r1(rm.noteW), h: r1(rm.noteH), rx: 8, cls: 'noteBox', edgeIndex: idx, fromId: from, toId: to })
+      const baseTextY = ny + (rm.noteH - (rm.fitted.lines.length - 1) * 16) / 2 + 4
+      rm.fitted.lines.forEach((ln, li) => {
+        shapes.push({
+          kind: 'text',
+          x: r1(nx + rm.noteW / 2),
+          y: r1(baseTextY + li * 16),
+          text: ln,
+          cls: 'noteTx',
+          anchor: 'middle',
+          fontSize: rm.fitted.px !== 12 ? rm.fitted.px : undefined,
+          edgeIndex: idx,
+          fromId: from,
+          toId: to,
+        })
+      })
+      return
+    }
+
+    msgNumber++
+    const from = String(m.from)
+    const to = String(m.to)
+    const label = m.label != null ? String(m.label) : ''
+    const fi = byId.get(from)
+    const ti = byId.get(to)
+    const x1 = xs[fi]
+    const x2 = xs[ti]
+    const y = rm.y
+    const isBack = Boolean(m.fallback)
+    const cls = isBack ? 'back' : x2 < x1 ? 'flowR' : 'flow'
+    const arrCls = isBack ? 'arrBack' : 'arr'
+    edges.push({
+      index: idx,
+      from,
+      to,
+      label,
+      fallback: isBack,
+      highlight: Boolean(m.highlight),
+      description: m.description != null ? String(m.description) : undefined,
+      code: m.code != null ? String(m.code) : undefined,
+    })
+
+    if (fi === ti) {
+      const loopW = 40
+      const leftSide = x1 + loopW + 80 > W - PAD
+      const sign = leftSide ? -1 : 1
+      const d = `M${r1(x1)} ${y - 8} H${r1(x1 + sign * loopW)} V${y + 12} H${r1(x1 + sign * 6)}`
+      shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
+      shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
+      shapes.push({ kind: 'polygon', points: `${r1(x1)},${y + 12} ${r1(x1 + sign * 7)},${y + 8} ${r1(x1 + sign * 7)},${y + 16}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      if (label) {
+        const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
+        const avail = leftSide ? x1 - loopW - 8 - PAD : W - PAD - (x1 + loopW + 8)
+        const lpx = shrink(textLbl, Math.max(avail, 40), 12, true)
+        shapes.push({ kind: 'text', x: r1(x1 + sign * (loopW + 8)), y: y + 4, text: textLbl, cls: 'mono', anchor: leftSide ? 'end' : 'start', fontSize: lpx !== 12 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
+      }
+    } else {
+      const right = x2 > x1
+      const sx = x1 + (right ? 6 : -6)
+      const ex = x2 + (right ? -8 : 8)
+      const d = `M${r1(sx)} ${y} H${r1(ex)}`
+      shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
+      shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
+      const tip = x2 + (right ? -2 : 2)
+      const base = tip + (right ? -7 : 7)
+      shapes.push({ kind: 'polygon', points: `${r1(tip)},${y} ${r1(base)},${y - 4} ${r1(base)},${y + 4}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      if (label) {
+        const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
+        const lpx = shrink(textLbl, Math.abs(x2 - x1) - 16, 12, true)
+        shapes.push({ kind: 'text', x: r1((x1 + x2) / 2), y: y - 9, text: textLbl, cls: 'mono', anchor: 'middle', fontSize: lpx !== 12 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
+      }
+    }
+  })
+
+  finalizeConnections(nodes, edges)
+  return { type: 'sequence', width: W, height: Math.round(bottom + PAD), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'edges', theme: spec.theme }
+}
+
+// ── layouts/index.js
+
+
+
+
+
+
+
+
+
+/** Register all 8 built-in praisonai-visual layouts in the modular registry. */
+function registerBuiltinLayouts() {
+  registerLayout('flow', compileFlow)
+  registerLayout('fan', compileFan)
+  registerLayout('loop', compileLoop)
+  registerLayout('stack', compileStack)
+  registerLayout('timeline', compileTimeline)
+  registerLayout('map', compileMap)
+  registerLayout('graph', compileGraph)
+  registerLayout('sequence', compileSequence)
+}
+
+registerBuiltinLayouts()
+
+// ── styles.js
+/**
+ * Scoped Shadow DOM styles for <praisonai-visual>.
+ * Uses semantic --v-* CSS tokens driven by light/dark + accent preset, with
+ * reduced-motion support and responsive layout down to 390px phone width.
+ */
+const ELEMENT_CSS = `
+:host {
+  display: block;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+
+.pv-root {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-card);
+  color: var(--v-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.pv-root[data-fullscreen='true'] {
+  position: fixed;
+  inset: 1rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+.pv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.pv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--v-line) 60%, transparent);
+  background: var(--v-soft);
+  font-size: 12px;
+}
+
+.pv-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pv-kind {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--v-hi);
+  color: var(--v-acc);
+  flex-shrink: 0;
+}
+
+.pv-label {
+  color: var(--v-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+
+.pv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pv-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: color-mix(in srgb, var(--v-line) 60%, transparent);
+}
+
+.pv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v-body);
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.pv-btn:hover {
+  background: color-mix(in srgb, var(--v-ink) 8%, transparent);
+  color: var(--v-ink);
+}
+
+.pv-btn[aria-pressed='true'] {
+  background: var(--v-hi);
+  border-color: color-mix(in srgb, var(--v-acc) 45%, transparent);
+  color: var(--v-acc);
+}
+
+.pv-btn:focus-visible {
+  outline: 2px solid var(--v-acc);
+  outline-offset: 1px;
+}
+
+.pv-counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--v-muted);
+  padding: 0 5px;
+}
+
+.pv-stage {
+  position: relative;
+  overflow: auto;
+  padding: 12px;
+  background: var(--v-bg);
+  cursor: grab;
+}
+.pv-stage[data-panning='true'] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.pv-svg .pv-packet {
+  fill: var(--v-acc);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.pv-svg .pv-packet.back {
+  fill: var(--v-back);
+}
+.pv-svg [data-state='active'] .pv-packet,
+.pv-root[data-playing='true'] .pv-svg [data-state='active'] .pv-packet,
+.pv-svg:not([data-has-focus='true']) .pv-packet {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-svg .pv-packet { display: none; }
+}
+
+.pv-root[data-fullscreen='true'] .pv-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pv-canvas {
+  margin: 0 auto;
+  transform-origin: top center;
+}
+
+.pv-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* SVG token styling */
+.pv-svg .eb { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-muted); letter-spacing: 0.12em; }
+.pv-svg .ebA { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); letter-spacing: 0.12em; }
+.pv-svg .h1 { font: 650 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .h2 { font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .tx { font: 400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-body); }
+.pv-svg .sm { font: 400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
+.pv-svg .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); }
+.pv-svg .lab { font: 650 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); letter-spacing: 0.06em; }
+.pv-svg .q { font: italic 400 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
+.pv-svg .p { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
+.pv-svg .bt { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-back); letter-spacing: 0.08em; }
+.pv-svg .num { font: 650 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
+
+.pv-svg .pill { fill: var(--v-card); stroke: var(--v-line); stroke-width: 1; }
+.pv-svg .pillHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.2; }
+.pv-svg .card { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
+.pv-svg .soft { fill: var(--v-soft); stroke: var(--v-line); stroke-width: 1; }
+.pv-svg .dash { fill: none; stroke: var(--v-acc); stroke-width: 1.4; stroke-dasharray: 6 6; }
+.pv-svg .box { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
+.pv-svg .boxHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.6; }
+.pv-svg .boxBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.pv-svg .node { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
+.pv-svg .nodeHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.6; }
+.pv-svg .nodeBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.pv-svg .ring { fill: transparent; stroke: var(--v-ink); stroke-width: 1.3; }
+.pv-svg .ring.m { stroke-dasharray: 7 6; stroke: var(--v-acc); animation: pv-flow 2.4s linear infinite; }
+.pv-svg .inner { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.4; }
+.pv-svg .edgeTag { fill: var(--v-card); stroke: var(--v-line); stroke-width: 1; }
+.pv-svg .noteBox { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.pv-svg .noteTx { font: 500 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .okb { fill: var(--v-okbg); }
+.pv-svg .okt { font: 600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ok); }
+.pv-svg .dot { fill: var(--v-acc); }
+.pv-svg .arr { fill: var(--v-acc); }
+.pv-svg .arrBack { fill: var(--v-back); }
+
+.pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
+.pv-svg .life { fill: none; stroke: var(--v-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.pv-svg .orbit { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
+.pv-svg .orbitF { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 3 12; animation: pv-flow 1.8s linear infinite; }
+.pv-svg .flow { fill: none; stroke: var(--v-acc); stroke-width: 1.8; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
+.pv-svg .flowR { fill: none; stroke: var(--v-acc); stroke-width: 1.8; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 1.8; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .hl { fill: none; stroke: var(--v-acc); stroke-width: 2.6; opacity: 0; animation: pv-glow 9s infinite; pointer-events: none; }
+.pv-svg .pv-spin { animation: pv-spin 10s linear infinite; }
+
+/* Interactive states */
+.pv-svg [data-interactive='true'] {
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+.pv-svg [data-interactive='true']:focus-visible {
+  outline: 2px solid var(--v-acc);
+  outline-offset: 2px;
+}
+.pv-svg [data-state='dim'] {
+  opacity: 0.28;
+}
+.pv-svg [data-state='active'] .box,
+.pv-svg [data-state='active'] .boxHi,
+.pv-svg [data-state='active'] .boxBack,
+.pv-svg [data-state='active'] .card,
+.pv-svg [data-state='active'] .pill,
+.pv-svg [data-state='active'] .pillHi,
+.pv-svg [data-state='active'] .node,
+.pv-svg [data-state='active'] .nodeHi,
+.pv-svg [data-state='active'] .ring,
+.pv-svg [data-state='active'] .inner,
+.pv-svg [data-state='active'] .noteBox {
+  stroke: var(--v-acc);
+  stroke-width: 2.5;
+}
+.pv-svg [data-state='active'] .flow,
+.pv-svg [data-state='active'] .flowR,
+.pv-svg [data-state='active'] .back {
+  stroke-width: 2.8;
+}
+
+@keyframes pv-flow { to { stroke-dashoffset: -28; } }
+@keyframes pv-flowR { to { stroke-dashoffset: 28; } }
+@keyframes pv-glow {
+  0% { opacity: 0; }
+  3%, 13% { opacity: 1; }
+  17%, 100% { opacity: 0; }
+}
+@keyframes pv-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-svg *,
+  .pv-svg .pv-spin {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.pv-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--v-line) 60%, transparent);
+  background: var(--v-soft);
+  font-size: 13px;
+}
+
+.pv-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pv-inspector-title {
+  font-weight: 600;
+  color: var(--v-ink);
+}
+
+.pv-inspector-desc {
+  margin: 0;
+  color: var(--v-body);
+  line-height: 1.5;
+}
+
+.pv-code {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--v-line) 70%, transparent);
+  border-radius: 8px;
+  background: var(--v-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.pv-code pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pv-link {
+  color: var(--v-acc);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  width: fit-content;
+}
+
+.pv-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--v-line) 50%, transparent);
+  font-size: 12px;
+  color: var(--v-muted);
+}
+
+.pv-error {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--v-back);
+  background: var(--v-card);
+  color: var(--v-ink);
+  font-size: 13px;
+}
+
+.pv-error-title {
+  font-weight: 600;
+  color: var(--v-back);
+  margin: 0 0 4px;
+}
+
+.pv-fallback-source {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font: 400 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+@media (max-width: 639.98px) {
+  .pv-label { display: none; }
+  .pv-bar { padding: 7px 8px; }
+}
+`
+
+// ── element.js
+/**
+ * Standalone Shadow-DOM Web Component: <praisonai-diagram>
+ * (with compatibility aliases <ai-diagram> and <praisonai-visual>).
+ *
+ * Works in any HTML page, static docs site, or framework (React/Vue/Astro) with
+ * zero dependencies. Renders interactive animated diagrams using pure DOM APIs
+ * (zero innerHTML for untrusted content).
+ *
+ * Attributes:
+ *   theme="light | dark | auto"
+ *   accent="amber | indigo | teal | rose"
+ *
+ * Properties:
+ *   el.spec = yamlOrMermaidStringOrObject
+ *
+ * Events:
+ *   diagram:select   (detail: { node, edge, stepIndex })
+ *   visual:select    (legacy alias, same detail)
+ *   diagram:fallback (detail: { reason, source, message })
+ */
+
+
+
+
+
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+const PLAY_INTERVAL_MS = 2200
+
+const ICONS = {
+  play: 'M6 4l14 8-14 8V4z',
+  pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
+  prev: 'M15 18l-6-6 6-6',
+  next: 'M9 18l6-6-6-6',
+  reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+  copy: 'M9 9h10v10H9zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
+  check: 'M20 6L9 17l-5-5',
+  download: 'M12 3v12m0 0l-4-4m4 4l4-4M4 19h16',
+  expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  close: 'M18 6L6 18M6 6l12 12',
+}
+
+function el(tag, attrs = {}, text = undefined) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) node.setAttribute(k, String(v))
+  }
+  if (text !== undefined) node.textContent = text
+  return node
+}
+
+function svgEl(tag, attrs = {}, text = undefined) {
+  const node = document.createElementNS(SVG_NS, tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) node.setAttribute(k, String(v))
+  }
+  if (text !== undefined) node.textContent = text
+  return node
+}
+
+function iconSvg(pathD) {
+  const s = svgEl('svg', {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': 2,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+  })
+  s.appendChild(svgEl('path', { d: pathD }))
+  return s
+}
+
+function downloadFile(filename, text, mime) {
+  const blob = new Blob([text], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const a = el('a', { href: url, download: filename })
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 500)
+}
+
+function downloadPngFromSvg(filename, svgString, width, height) {
+  const img = new Image()
+  const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' })
+  const url = URL.createObjectURL(svgBlob)
+  img.onload = () => {
+    const scale = 2
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(width * scale)
+    canvas.height = Math.round(height * scale)
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      ctx.scale(scale, scale)
+      ctx.drawImage(img, 0, 0, width, height)
+      canvas.toBlob((blob) => {
+        if (!blob) return
+        const pngUrl = URL.createObjectURL(blob)
+        const a = el('a', { href: pngUrl, download: filename })
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(pngUrl), 500)
+      }, 'image/png')
+    }
+    URL.revokeObjectURL(url)
+  }
+  img.onerror = () => URL.revokeObjectURL(url)
+  img.src = url
+}
+
+function buildPacket(d, cls, keyPoints, begin = '0s') {
+  const dot = svgEl('circle', { r: 3.2, class: cls === 'back' ? 'pv-packet back' : 'pv-packet' })
+  const motion = svgEl('animateMotion', {
+    dur: cls === 'back' ? '2.2s' : '1.7s',
+    begin,
+    repeatCount: 'indefinite',
+    path: d,
+    keyPoints,
+    keyTimes: '0;1',
+    calcMode: 'linear',
+  })
+  dot.appendChild(motion)
+  return dot
+}
+
+function buildShapeDom(sh, glowCount, spinCenter) {
+  const delay =
+    sh.delayIndex !== undefined && glowCount
+      ? `animation-delay:${((glowCount - 1 - sh.delayIndex) * 9.0 * 0.144).toFixed(1)}s`
+      : undefined
+  if (sh.kind === 'rect') {
+    return svgEl('rect', { class: sh.cls, x: sh.x, y: sh.y, width: sh.w, height: sh.h, rx: sh.rx, style: delay })
+  }
+  if (sh.kind === 'circle') {
+    const c = svgEl('circle', { class: sh.cls, cx: sh.cx, cy: sh.cy, r: sh.r, style: delay })
+    if (sh.spin && spinCenter) {
+      const g = svgEl('g', { class: 'pv-spin', style: `transform-origin:${spinCenter.cx}px ${spinCenter.cy}px` })
+      g.appendChild(c)
+      return g
+    }
+    return c
+  }
+  if (sh.kind === 'path') {
+    const p = svgEl('path', { class: sh.cls, d: sh.d })
+    if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'back') {
+      const wrap = svgEl('g')
+      wrap.appendChild(p)
+      wrap.appendChild(buildPacket(sh.d, sh.cls, sh.cls === 'flowR' ? '1;0' : '0;1'))
+      if (sh.bidirectional) {
+        wrap.appendChild(buildPacket(sh.d, sh.cls, sh.cls === 'flowR' ? '0;1' : '1;0', '-0.85s'))
+      }
+      return wrap
+    }
+    return p
+  }
+  if (sh.kind === 'line') return svgEl('line', { class: sh.cls, x1: sh.x1, y1: sh.y1, x2: sh.x2, y2: sh.y2 })
+  if (sh.kind === 'polygon') {
+    return svgEl('polygon', {
+      class: sh.cls,
+      points: sh.points,
+      'data-arrow': sh.arrow || undefined,
+    })
+  }
+  return svgEl(
+    'text',
+    {
+      class: sh.cls,
+      x: sh.x,
+      y: sh.y,
+      'text-anchor': sh.anchor,
+      style: sh.fontSize ? `font-size:${sh.fontSize}px` : undefined,
+    },
+    sh.text,
+  )
+}
+
+const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : class {}
+class PraisonaiDiagramElement extends BaseElement {
+  static observedAttributes = ['theme', 'accent']
+
+  constructor() {
+    super()
+    this.attachShadow({ mode: 'open' })
+    this._rawSpec = ''
+    this._scene = null
+    this._error = null
+    this._fallbackInfo = null
+    this._selectedIdx = null
+    this._hoverNodeId = null
+    this._playing = false
+    this._playTimer = null
+    this._zoom = 1
+    this._fullscreen = false
+    this._copiedKey = null
+    this._onWindowKey = (e) => {
+      if (e.key === 'Escape' && this._fullscreen) {
+        this._fullscreen = false
+        this._render()
+      }
+    }
+  }
+
+  get spec() {
+    return this._rawSpec
+  }
+
+  set spec(val) {
+    this._rawSpec = typeof val === 'string' ? val : JSON.stringify(val, null, 2)
+    this._stopPlay()
+    this._selectedIdx = null
+    this._hoverNodeId = null
+    this._compile(val)
+    this._render()
+  }
+
+  connectedCallback() {
+    if (!this._scene && !this._error) {
+      const rawInline = this.textContent
+      if (rawInline && rawInline.trim()) {
+        this._rawSpec = rawInline.replace(/^\n+|\n+$/g, '')
+        this._compile(this._rawSpec)
+      }
+    }
+    window.addEventListener('keydown', this._onWindowKey)
+    this._render()
+  }
+
+  disconnectedCallback() {
+    this._stopPlay()
+    window.removeEventListener('keydown', this._onWindowKey)
+  }
+
+  attributeChangedCallback() {
+    if (this.isConnected) this._render()
+  }
+
+  _effectiveMode() {
+    const attr = (this.getAttribute('theme') || 'auto').toLowerCase()
+    if (attr === 'dark' || attr === 'light') return attr
+    if (document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark') {
+      return 'dark'
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+
+  _themeVars(mode) {
+    const accentName = (this.getAttribute('accent') || 'amber').toLowerCase()
+    const preset = ACCENT_PRESETS[accentName]?.[mode] ?? {}
+    const specOver = this._scene?.theme?.[mode] ?? {}
+    return resolveTheme(mode, { ...preset, ...specOver })
+  }
+
+  _compile(input) {
+    const parsed = parseVisualSpec(input)
+    if (!parsed.ok) {
+      this._scene = null
+      this._error = parsed.error
+      this._fallbackInfo = parsed.fallback
+        ? { reason: parsed.reason || 'unsupported', source: parsed.source ?? this._rawSpec, message: parsed.error }
+        : null
+      if (this._fallbackInfo && typeof CustomEvent !== 'undefined') {
+        this.dispatchEvent(new CustomEvent('diagram:fallback', { bubbles: true, composed: true, detail: this._fallbackInfo }))
+      }
+      return
+    }
+    try {
+      this._scene = compileVisual(parsed.spec)
+      this._error = null
+      this._fallbackInfo = null
+    } catch (err) {
+      this._scene = null
+      this._error = err instanceof Error ? err.message : String(err)
+      this._fallbackInfo = null
+    }
+  }
+
+  _totalSteps() {
+    if (!this._scene) return 0
+    return this._scene.stepMode === 'edges' ? this._scene.edges.length : this._scene.nodes.length
+  }
+
+  _stopPlay() {
+    this._playing = false
+    if (this._playTimer) {
+      clearInterval(this._playTimer)
+      this._playTimer = null
+    }
+  }
+
+  _togglePlay() {
+    const total = this._totalSteps()
+    if (total === 0) return
+    if (this._playing) {
+      this._stopPlay()
+      this._render()
+      return
+    }
+    this._playing = true
+    if (this._selectedIdx === null) this._selectedIdx = 0
+    this._playTimer = setInterval(() => {
+      this._selectedIdx = this._selectedIdx === null ? 0 : (this._selectedIdx + 1) % total
+      this._emitSelect()
+      this._render()
+    }, PLAY_INTERVAL_MS)
+    this._emitSelect()
+    this._render()
+  }
+
+  _stepBy(delta) {
+    const total = this._totalSteps()
+    if (total === 0) return
+    this._stopPlay()
+    this._selectedIdx = this._selectedIdx === null ? (delta > 0 ? 0 : total - 1) : (this._selectedIdx + delta + total) % total
+    this._emitSelect()
+    this._render()
+  }
+
+  _emitSelect() {
+    if (!this._scene) return
+    const node = this._scene.stepMode === 'nodes' && this._selectedIdx !== null ? this._scene.nodes[this._selectedIdx] : null
+    const edge = this._scene.stepMode === 'edges' && this._selectedIdx !== null ? this._scene.edges[this._selectedIdx] : null
+    const detail = { node, edge, stepIndex: this._selectedIdx }
+    this.dispatchEvent(new CustomEvent('diagram:select', { bubbles: true, composed: true, detail }))
+    this.dispatchEvent(new CustomEvent('visual:select', { bubbles: true, composed: true, detail }))
+  }
+
+  _computeFocus() {
+    const nodeIds = new Set()
+    const edgeIndices = new Set()
+    if (!this._scene) return { active: false, nodeIds, edgeIndices }
+    const activeEdge = this._scene.stepMode === 'edges' && this._selectedIdx !== null ? this._scene.edges[this._selectedIdx] : null
+    if (activeEdge) {
+      if (Array.isArray(activeEdge.actors)) activeEdge.actors.forEach((id) => nodeIds.add(id))
+      nodeIds.add(activeEdge.from)
+      nodeIds.add(activeEdge.to)
+      edgeIndices.add(activeEdge.index)
+      return { active: true, nodeIds, edgeIndices }
+    }
+    const activeNode =
+      (this._scene.stepMode === 'nodes' && this._selectedIdx !== null ? this._scene.nodes[this._selectedIdx] : null) ??
+      (this._hoverNodeId ? this._scene.nodes.find((n) => n.id === this._hoverNodeId) : null)
+    if (activeNode) {
+      nodeIds.add(activeNode.id)
+      activeNode.connectedNodeIds.forEach((id) => nodeIds.add(id))
+      activeNode.connectedEdgeIndices.forEach((ei) => edgeIndices.add(ei))
+      return { active: true, nodeIds, edgeIndices }
+    }
+    return { active: false, nodeIds, edgeIndices }
+  }
+
+  _applyFocusStates() {
+    const svg = this.shadowRoot.querySelector('.pv-svg')
+    if (!svg) return
+    const focus = this._computeFocus()
+    if (focus.active) svg.setAttribute('data-has-focus', 'true')
+    else svg.removeAttribute('data-has-focus')
+    svg.querySelectorAll('[data-node-id]').forEach((g) => {
+      const id = g.getAttribute('data-node-id')
+      if (!focus.active) g.removeAttribute('data-state')
+      else g.setAttribute('data-state', focus.nodeIds.has(id) ? 'active' : 'dim')
+    })
+    svg.querySelectorAll('[data-edge-index]').forEach((g) => {
+      const idx = Number(g.getAttribute('data-edge-index'))
+      if (!focus.active) g.removeAttribute('data-state')
+      else g.setAttribute('data-state', focus.edgeIndices.has(idx) ? 'active' : 'dim')
+    })
+  }
+
+  _copy(key, text) {
+    navigator.clipboard?.writeText(text).then(() => {
+      this._copiedKey = key
+      this._render()
+      setTimeout(() => {
+        if (this._copiedKey === key) {
+          this._copiedKey = null
+          this._render()
+        }
+      }, 1300)
+    }, () => undefined)
+  }
+
+  _render() {
+    const sr = this.shadowRoot
+    sr.textContent = ''
+    const mode = this._effectiveMode()
+    const tokens = this._themeVars(mode)
+    const styleEl = el('style', {}, ELEMENT_CSS)
+    sr.appendChild(styleEl)
+
+    const tokenStyle = Object.entries(tokens)
+      .map(([k, v]) => `--v-${k}:${v}`)
+      .join(';')
+
+    if (this._error || !this._scene) {
+      const box = el('div', {
+        class: 'pv-error',
+        style: tokenStyle,
+        role: this._fallbackInfo ? 'region' : 'alert',
+        'data-diagram-state': this._fallbackInfo ? 'fallback' : 'error',
+        'aria-label': this._fallbackInfo ? 'Original Mermaid source' : 'Diagram spec error',
+      })
+      const head = el('div', { class: 'pv-inspector-head' })
+      head.appendChild(
+        el(
+          'p',
+          { class: 'pv-error-title' },
+          this._fallbackInfo ? 'Mermaid diagram (standalone source fallback)' : 'Diagram spec error',
+        ),
+      )
+      if (this._rawSpec) {
+        const cBtn = el('button', { type: 'button', class: 'pv-btn', 'aria-label': 'Copy original source' })
+        cBtn.appendChild(iconSvg(this._copiedKey === 'spec' ? ICONS.check : ICONS.copy))
+        cBtn.appendChild(el('span', {}, this._copiedKey === 'spec' ? 'Copied' : 'Copy'))
+        cBtn.addEventListener('click', () => this._copy('spec', this._rawSpec))
+        head.appendChild(cBtn)
+      }
+      box.appendChild(head)
+      box.appendChild(el('div', {}, this._error || 'No diagram spec provided.'))
+      if (this._fallbackInfo && this._fallbackInfo.source) {
+        const pre = el('pre', { class: 'pv-fallback-source' })
+        pre.appendChild(el('code', {}, this._fallbackInfo.source))
+        box.appendChild(pre)
+      }
+      sr.appendChild(box)
+      return
+    }
+
+    const scene = this._scene
+    const total = this._totalSteps()
+
+    if (this._fullscreen) {
+      const scrim = el('div', { class: 'pv-scrim' })
+      scrim.addEventListener('click', () => { this._fullscreen = false; this._render() })
+      sr.appendChild(scrim)
+    }
+
+    const root = el('div', {
+      class: 'pv-root',
+      style: tokenStyle,
+      'data-fullscreen': this._fullscreen ? 'true' : undefined,
+      'data-playing': this._playing ? 'true' : undefined,
+      'data-visual-type': scene.type,
+      'data-diagram-type': scene.type,
+    })
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); this._stepBy(1) }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); this._stepBy(-1) }
+      else if (e.key === 'Home' && total > 0) { e.preventDefault(); this._stopPlay(); this._selectedIdx = 0; this._emitSelect(); this._render() }
+      else if (e.key === 'End' && total > 0) { e.preventDefault(); this._stopPlay(); this._selectedIdx = total - 1; this._emitSelect(); this._render() }
+      else if (e.key === 'Escape' && !this._fullscreen && this._selectedIdx !== null) { this._stopPlay(); this._selectedIdx = null; this._render() }
+    })
+
+    // Toolbar
+    const bar = el('div', { class: 'pv-bar' })
+    const titleWrap = el('div', { class: 'pv-title' })
+    titleWrap.appendChild(el('span', { class: 'pv-kind' }, scene.type))
+    titleWrap.appendChild(el('span', { class: 'pv-label', title: scene.label }, scene.eyebrow || scene.label))
+    bar.appendChild(titleWrap)
+
+    const actions = el('div', { class: 'pv-actions' })
+    const addBtn = (label, iconKey, onClick, extra = {}, textLabel = undefined) => {
+      const b = el('button', { type: 'button', class: 'pv-btn', 'aria-label': label, title: label, ...extra })
+      if (iconKey) b.appendChild(iconSvg(ICONS[iconKey]))
+      if (textLabel) b.appendChild(el('span', {}, textLabel))
+      b.addEventListener('click', onClick)
+      actions.appendChild(b)
+      return b
+    }
+
+    if (total > 1) {
+      addBtn(this._playing ? 'Pause walkthrough' : 'Play walkthrough', this._playing ? 'pause' : 'play', () => this._togglePlay(), { 'aria-pressed': String(this._playing) }, this._playing ? 'Pause' : 'Play')
+      addBtn('Previous step', 'prev', () => this._stepBy(-1))
+      actions.appendChild(el('span', { class: 'pv-counter', 'aria-live': 'polite' }, `${this._selectedIdx !== null ? this._selectedIdx + 1 : 0}/${total}`))
+      addBtn('Next step', 'next', () => this._stepBy(1))
+      if (this._selectedIdx !== null) {
+        addBtn('Reset selection', 'reset', () => { this._stopPlay(); this._selectedIdx = null; this._render() })
+      }
+      actions.appendChild(el('span', { class: 'pv-sep', 'aria-hidden': 'true' }))
+    }
+
+    addBtn('Zoom out', null, () => { this._zoom = Math.max(0.6, Math.round((this._zoom - 0.15) * 100) / 100); this._render() }, {}, '−')
+    addBtn('Reset zoom', null, () => { this._zoom = 1; this._render() }, {}, `${Math.round(this._zoom * 100)}%`)
+    addBtn('Zoom in', null, () => { this._zoom = Math.min(2, Math.round((this._zoom + 0.15) * 100) / 100); this._render() }, {}, '+')
+    actions.appendChild(el('span', { class: 'pv-sep', 'aria-hidden': 'true' }))
+
+    addBtn('Copy source', this._copiedKey === 'spec' ? 'check' : 'copy', () => this._copy('spec', this._rawSpec))
+    addBtn('Download animated SVG', 'download', () => {
+      const slug = (scene.eyebrow || scene.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diagram'
+      downloadFile(`${slug}-${mode}.svg`, sceneToSvg(scene, mode, tokens), 'image/svg+xml')
+    }, {}, 'SVG')
+    addBtn('Download 2x PNG', null, () => {
+      const slug = (scene.eyebrow || scene.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diagram'
+      downloadPngFromSvg(`${slug}-${mode}.png`, sceneToSvg(scene, mode, tokens), scene.width, scene.height)
+    }, {}, 'PNG')
+    addBtn(this._fullscreen ? 'Exit fullscreen' : 'Fullscreen', this._fullscreen ? 'close' : 'expand', () => {
+      this._fullscreen = !this._fullscreen
+      this._render()
+    })
+
+    bar.appendChild(actions)
+    root.appendChild(bar)
+
+    // Stage + SVG (with smooth click-drag panning)
+    const stage = el('div', { class: 'pv-stage' })
+    let panStart = null
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target?.closest?.('[data-interactive="true"]')) return
+      panStart = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop }
+      stage.setAttribute('data-panning', 'true')
+      stage.setPointerCapture?.(e.pointerId)
+    })
+    stage.addEventListener('pointermove', (e) => {
+      if (!panStart) return
+      stage.scrollLeft = panStart.left - (e.clientX - panStart.x)
+      stage.scrollTop = panStart.top - (e.clientY - panStart.y)
+    })
+    const endPan = () => { panStart = null; stage.removeAttribute('data-panning') }
+    stage.addEventListener('pointerup', endPan)
+    stage.addEventListener('pointercancel', endPan)
+    const canvas = el('div', {
+      class: 'pv-canvas',
+      style: `width:${Math.round(this._zoom * 100)}%;${this._zoom === 1 ? `max-width:${scene.width}px;` : ''}`,
+    })
+    const focus = this._computeFocus()
+    const svg = svgEl('svg', {
+      class: 'pv-svg',
+      viewBox: `0 0 ${scene.width} ${scene.height}`,
+      role: 'img',
+      'aria-label': scene.label,
+      'data-has-focus': focus.active ? 'true' : undefined,
+    })
+
+    const bgShapes = []
+    const byEdge = new Map()
+    const byNode = new Map()
+    for (const sh of scene.shapes) {
+      if (sh.edgeIndex !== undefined) {
+        if (!byEdge.has(sh.edgeIndex)) byEdge.set(sh.edgeIndex, [])
+        byEdge.get(sh.edgeIndex).push(sh)
+      } else if (sh.nodeId !== undefined) {
+        if (!byNode.has(sh.nodeId)) byNode.set(sh.nodeId, [])
+        byNode.get(sh.nodeId).push(sh)
+      } else {
+        bgShapes.push(sh)
+      }
+    }
+
+    for (const sh of bgShapes) svg.appendChild(buildShapeDom(sh, scene.glowCount, scene.spinCenter))
+
+    for (const edge of scene.edges) {
+      const shapes = byEdge.get(edge.index)
+      if (!shapes?.length) continue
+      const isStep = scene.stepMode === 'edges'
+      const edgeAria = edge.kind === 'note'
+        ? `Step ${edge.index + 1}: Note ${edge.position === 'over' ? 'over' : `${edge.position} of`} ${(edge.actors || [edge.from]).join(', ')}: ${edge.label ?? ''}`.trim()
+        : `Step ${edge.index + 1}: ${edge.from} ${edge.bidirectional ? 'and' : 'to'} ${edge.to} ${edge.label ?? ''}`.trim()
+      const g = svgEl('g', {
+        'data-edge-index': edge.index,
+        'data-edge-kind': edge.kind || 'edge',
+        'data-bidirectional': edge.bidirectional ? 'true' : undefined,
+        'data-state': focus.active ? (focus.edgeIndices.has(edge.index) ? 'active' : 'dim') : undefined,
+        'data-interactive': isStep ? 'true' : undefined,
+        tabindex: isStep ? 0 : undefined,
+        role: isStep ? 'button' : undefined,
+        'aria-label': isStep ? edgeAria : undefined,
+      })
+      shapes.forEach((sh) => g.appendChild(buildShapeDom(sh, scene.glowCount, scene.spinCenter)))
+      if (isStep) {
+        const select = () => {
+          this._stopPlay()
+          this._selectedIdx = this._selectedIdx === edge.index ? null : edge.index
+          this._emitSelect()
+          this._render()
+        }
+        g.addEventListener('click', select)
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select() } })
+      }
+      svg.appendChild(g)
+    }
+
+    for (const node of scene.nodes) {
+      const shapes = byNode.get(node.id)
+      if (!shapes?.length) continue
+      const g = svgEl('g', {
+        'data-node-id': node.id,
+        'data-state': focus.active ? (focus.nodeIds.has(node.id) ? 'active' : 'dim') : undefined,
+        'data-interactive': 'true',
+        tabindex: 0,
+        role: 'button',
+        'aria-label': `${node.title}${node.note ? `: ${node.note}` : ''}`,
+      })
+      shapes.forEach((sh) => g.appendChild(buildShapeDom(sh, scene.glowCount, scene.spinCenter)))
+      g.addEventListener('mouseenter', () => {
+        this._hoverNodeId = node.id
+        this._applyFocusStates()
+      })
+      g.addEventListener('mouseleave', () => {
+        if (this._hoverNodeId === node.id) {
+          this._hoverNodeId = null
+          this._applyFocusStates()
+        }
+      })
+      const select = () => {
+        this._stopPlay()
+        if (scene.stepMode === 'nodes') {
+          this._selectedIdx = this._selectedIdx === node.index ? null : node.index
+        } else {
+          const first = scene.edges.findIndex((ed) => ed.from === node.id || ed.to === node.id || ed.actors?.includes(node.id))
+          if (first >= 0) this._selectedIdx = first
+        }
+        this._emitSelect()
+        this._render()
+      }
+      g.addEventListener('click', select)
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select() } })
+      svg.appendChild(g)
+    }
+
+    canvas.appendChild(svg)
+    stage.appendChild(canvas)
+    root.appendChild(stage)
+
+    // Inspector or hint
+    const activeNode = scene.stepMode === 'nodes' && this._selectedIdx !== null ? scene.nodes[this._selectedIdx] : null
+    const activeEdge = scene.stepMode === 'edges' && this._selectedIdx !== null ? scene.edges[this._selectedIdx] : null
+
+    if (activeNode || activeEdge) {
+      const insp = el('div', { class: 'pv-inspector', 'data-inspector': 'open' })
+      const head = el('div', { class: 'pv-inspector-head' })
+      let titleText
+      if (activeNode) {
+        titleText = `${String(activeNode.index + 1).padStart(2, '0')} · ${activeNode.title}`
+      } else if (activeEdge.kind === 'note') {
+        const who = (activeEdge.actors || [activeEdge.from]).join(', ')
+        titleText = `Step ${String(activeEdge.index + 1).padStart(2, '0')} · Note ${activeEdge.position === 'over' ? 'over' : `${activeEdge.position} of`} ${who}`
+      } else {
+        const arrowGlyph = activeEdge.bidirectional ? '↔' : '→'
+        titleText = `Step ${String(activeEdge.index + 1).padStart(2, '0')} · ${activeEdge.from} ${arrowGlyph} ${activeEdge.to}${activeEdge.label ? `: ${activeEdge.label}` : ''}`
+      }
+      head.appendChild(el('span', { class: 'pv-inspector-title' }, titleText))
+      const closeBtn = el('button', { type: 'button', class: 'pv-btn', 'aria-label': 'Close inspector' })
+      closeBtn.appendChild(iconSvg(ICONS.close))
+      closeBtn.addEventListener('click', () => { this._stopPlay(); this._selectedIdx = null; this._render() })
+      head.appendChild(closeBtn)
+      insp.appendChild(head)
+
+      const desc = activeNode?.description || activeEdge?.description || activeNode?.note
+      if (desc) insp.appendChild(el('p', { class: 'pv-inspector-desc' }, desc))
+      if (activeNode?.detail) {
+        const p = el('p', { class: 'pv-inspector-desc' })
+        p.appendChild(el('code', {}, activeNode.detail))
+        insp.appendChild(p)
+      }
+      const codeText = activeNode?.code || activeEdge?.code
+      if (codeText) {
+        const codeWrap = el('div', { class: 'pv-code' })
+        const pre = el('pre')
+        pre.appendChild(el('code', {}, codeText))
+        codeWrap.appendChild(pre)
+        const cBtn = el('button', { type: 'button', class: 'pv-btn', 'aria-label': 'Copy snippet' })
+        cBtn.appendChild(iconSvg(this._copiedKey === 'code' ? ICONS.check : ICONS.copy))
+        cBtn.addEventListener('click', () => this._copy('code', codeText))
+        codeWrap.appendChild(cBtn)
+        insp.appendChild(codeWrap)
+      }
+      if (activeNode?.href) {
+        const external = /^https?:\/\//i.test(activeNode.href)
+        const link = el('a', {
+          class: 'pv-link',
+          href: activeNode.href,
+          target: external ? '_blank' : undefined,
+          rel: external ? 'noopener noreferrer nofollow' : undefined,
+        }, 'Open reference →')
+        insp.appendChild(link)
+      }
+      root.appendChild(insp)
+    } else if (total > 0) {
+      const hint = el('div', { class: 'pv-hint' })
+      hint.appendChild(el('span', {}, 'Click any element to inspect · Use Play or ← / → to step through'))
+      hint.appendChild(el('span', {}, `${scene.nodes.length} nodes${scene.edges.length ? ` · ${scene.edges.length} flows` : ''}`))
+      root.appendChild(hint)
+    }
+
+    sr.appendChild(root)
+  }
+}
+
+/** Distinct subclasses so browsers allow registering primary + alias tags in the same document. */
+class AiDiagramElement extends PraisonaiDiagramElement {}
+class PraisonaiVisualElement extends PraisonaiDiagramElement {}
+function defineDiagramElements() {
+  if (typeof customElements === 'undefined') return
+  if (!customElements.get('praisonai-diagram')) {
+    customElements.define('praisonai-diagram', PraisonaiDiagramElement)
+  }
+  if (!customElements.get('ai-diagram')) {
+    customElements.define('ai-diagram', AiDiagramElement)
+  }
+  if (!customElements.get('praisonai-visual')) {
+    customElements.define('praisonai-visual', PraisonaiVisualElement)
+  }
+}
+
+/** Compatibility helper to register a custom tag using a fresh subclass. */
+function defineVisualElement(tagName = 'praisonai-visual') {
+  if (typeof customElements === 'undefined' || customElements.get(tagName)) return
+  if (tagName === 'praisonai-diagram') {
+    customElements.define(tagName, PraisonaiDiagramElement)
+  } else if (tagName === 'ai-diagram') {
+    customElements.define(tagName, AiDiagramElement)
+  } else if (tagName === 'praisonai-visual') {
+    customElements.define(tagName, PraisonaiVisualElement)
+  } else {
+    class CustomDiagramAlias extends PraisonaiDiagramElement {}
+    customElements.define(tagName, CustomDiagramAlias)
+  }
+}
+
+defineDiagramElements()
+
+})();</script>
+<script>document.getElementById('d').spec = "type: flow\nlabel: \"OpenShip turns a feature branch into a reviewed, CI-green draft PR \u2014 on any LLM or local Ollama \u2014 and never merges.\"\neyebrow: OpenShip \u00b7 Powered by PraisonAI\nnumbered: true\nsteps:\n  - title: praisonai ship\n    note: \"Secret guard, AI PR text, draft PR\"\n  - title: Self-Review\n    note: \"Lockfile-filtered diff, typed findings\"\n  - title: PR Steward\n    note: \"Fix CI, conflicts & threads (3-try cap)\"\n    highlight: true\n  - title: Approvals & You Merge\n    note: \".praisonai/approvals.yml; human merges\"\n";</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+/**
+ * Shared geometry, typography fitting, item normalization, and graph connection helpers
+ * used by every modular layout plugin.
+ */
+import { safeHref } from './parser.js'
+
+export const PAD = 20
+
+export const r1 = (n) => Math.round(n * 10) / 10
+export const tw = (s, px, mono = false) => String(s).length * px * (mono ? 0.62 : 0.56)
+
+export function wrap(s, maxPx, px = 12) {
+  const words = String(s).split(/\s+/).filter(Boolean)
+  const lines = []
+  let cur = ''
+  for (const w of words) {
+    const nxt = cur ? `${cur} ${w}` : w
+    if (cur && tw(nxt, px) > maxPx) {
+      lines.push(cur)
+      cur = w
+    } else {
+      cur = nxt
+    }
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
+export function shrink(s, maxPx, px, mono = false, minPx = 9) {
+  let cur = px
+  while (cur >= minPx) {
+    if (tw(s, cur, mono) <= maxPx) return cur
+    cur -= 0.5
+  }
+  return minPx
+}
+
+export function fitLines(s, maxPx, px, mono = false) {
+  const safeMax = Math.max(maxPx, 40)
+  let lines = mono ? [String(s)] : wrap(s, safeMax, px)
+  const widest = lines.reduce((a, b) => (tw(b, px, mono) > tw(a, px, mono) ? b : a), '')
+  const size = shrink(widest, safeMax, px, mono, 9)
+  if (size !== px && !mono) lines = wrap(s, safeMax, size)
+  return { lines, px: size }
+}
+
+export function normItem(raw, fallbackId) {
+  if (typeof raw === 'string' || typeof raw === 'number') {
+    return { id: fallbackId, title: String(raw), link: true }
+  }
+  if (raw && typeof raw === 'object') {
+    const title = raw.title != null ? String(raw.title) : fallbackId
+    return {
+      id: raw.id != null && String(raw.id).trim() ? String(raw.id).trim() : fallbackId,
+      title,
+      note: raw.note != null ? String(raw.note) : undefined,
+      detail: raw.detail != null ? String(raw.detail) : undefined,
+      description: raw.description != null ? String(raw.description) : undefined,
+      code: raw.code != null ? String(raw.code) : undefined,
+      href: safeHref(raw.href),
+      highlight: Boolean(raw.highlight),
+      fallback: Boolean(raw.fallback),
+      link: raw.link !== false,
+    }
+  }
+  return { id: fallbackId, title: fallbackId, link: true }
+}
+
+export function boxCls(it) {
+  return it.highlight ? 'boxHi' : it.fallback ? 'boxBack' : 'box'
+}
+
+export function clampWidth(raw) {
+  const n = Number(raw)
+  if (!Number.isFinite(n)) return 880
+  return Math.max(480, Math.min(1600, Math.round(n)))
+}
+
+export function addEyebrow(shapes, spec, W) {
+  if (!spec.eyebrow) return PAD
+  const txt = String(spec.eyebrow).toUpperCase()
+  const px = shrink(txt, (W - 2 * PAD) / 1.2, 11, true, 8)
+  shapes.push({
+    kind: 'text',
+    x: PAD,
+    y: PAD + 4,
+    text: txt,
+    cls: spec.accent_eyebrow ? 'ebA' : 'eb',
+    fontSize: px !== 11 ? px : undefined,
+  })
+  return PAD + 20
+}
+
+export function addLines(shapes, x, y, lines, cls, anchor, gap, px, basePx, nodeId) {
+  lines.forEach((ln, i) => {
+    shapes.push({
+      kind: 'text',
+      x: r1(x),
+      y: r1(y + i * gap),
+      text: ln,
+      cls,
+      anchor,
+      fontSize: px !== basePx ? px : undefined,
+      nodeId,
+    })
+  })
+}
+
+export function polar(cx, cy, r, deg) {
+  const a = (deg * Math.PI) / 180
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
+}
+
+export function finalizeConnections(nodes, edges) {
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  for (const e of edges) {
+    const a = byId.get(e.from)
+    const b = byId.get(e.to)
+    if (a) {
+      if (!a.connectedNodeIds.includes(e.to)) a.connectedNodeIds.push(e.to)
+      a.connectedEdgeIndices.push(e.index)
+    }
+    if (b) {
+      if (!b.connectedNodeIds.includes(e.from)) b.connectedNodeIds.push(e.from)
+      b.connectedEdgeIndices.push(e.index)
+    }
+  }
+}

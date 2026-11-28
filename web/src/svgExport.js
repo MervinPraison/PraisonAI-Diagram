@@ -1,0 +1,100 @@
+/**
+ * Standalone CSS-animated SVG serializer (GitHub README-ready, works in <img>).
+ * Produces self-contained light or dark SVGs with prefers-reduced-motion support.
+ */
+import { resolveTheme } from './themes.js'
+
+export function escapeXml(s) {
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+
+export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
+  const t = resolveTheme(mode, { ...(scene.theme?.[mode] ?? {}), ...(themeOverride ?? {}) })
+  const sans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+  const mono = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
+
+  let css = [
+    `.bgr{fill:${t.bg}}`,
+    `.eb{font:500 11px ${mono};fill:${t.muted};letter-spacing:.12em}`,
+    `.ebA{font:600 11px ${mono};fill:${t.acc};letter-spacing:.12em}`,
+    `.h1{font:650 22px ${sans};fill:${t.ink}}`,
+    `.h2{font:600 15px ${sans};fill:${t.ink}}`,
+    `.tx{font:400 13px ${sans};fill:${t.body}}`,
+    `.sm{font:400 12px ${sans};fill:${t.muted}}`,
+    `.mono{font:500 12px ${mono};fill:${t.ink}}`,
+    `.pill{fill:${t.card};stroke:${t.line};stroke-width:1}`,
+    `.pillHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.2}`,
+    `.card{fill:${t.card};stroke:${t.ink};stroke-width:1.4}`,
+    `.soft{fill:${t.soft};stroke:${t.line};stroke-width:1}`,
+    `.dash{fill:none;stroke:${t.acc};stroke-width:1.4;stroke-dasharray:6 6}`,
+    `.wire{fill:none;stroke:${t.line};stroke-width:1.4}`,
+    `.life{fill:none;stroke:${t.line};stroke-width:1.2;stroke-dasharray:4 4}`,
+    `.flow{fill:none;stroke:${t.acc};stroke-width:1.6;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}`,
+    `.flowR{fill:none;stroke:${t.acc};stroke-width:1.6;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}`,
+    `.back{fill:none;stroke:${t.back};stroke-width:1.6;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}`,
+    `.box{fill:${t.card};stroke:${t.ink};stroke-width:1.4}`,
+    `.boxHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.6}`,
+    `.boxBack{fill:${t.card};stroke:${t.back};stroke-width:1.6;stroke-dasharray:4 3}`,
+    `.node{fill:${t.card};stroke:${t.ink};stroke-width:1.4}`,
+    `.nodeHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.6}`,
+    `.nodeBack{fill:${t.card};stroke:${t.back};stroke-width:1.6;stroke-dasharray:4 3}`,
+    `.orbit{fill:none;stroke:${t.line};stroke-width:1.4}`,
+    `.orbitF{fill:none;stroke:${t.acc};stroke-width:2;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}`,
+    `.ring{fill:none;stroke:${t.ink};stroke-width:1.3}`,
+    `.ring.m{stroke-dasharray:7 6;stroke:${t.acc};animation:flow 2.4s linear infinite}`,
+    `.inner{fill:${t.hi};stroke:${t.acc};stroke-width:1.4}`,
+    `.lab{font:650 12px ${mono};fill:${t.ink};letter-spacing:.06em}`,
+    `.q{font:italic 400 12.5px ${sans};fill:${t.muted}}`,
+    `.p{font:500 11.5px ${mono};fill:${t.acc}}`,
+    `.edgeTag{fill:${t.card};stroke:${t.line};stroke-width:1}`,
+    `.noteBox{fill:${t.hi};stroke:${t.acc};stroke-width:1.2;stroke-dasharray:4 3}`,
+    `.noteTx{font:500 12px ${sans};fill:${t.ink}}`,
+    `.arr{fill:${t.acc}}`,
+    `.arrBack{fill:${t.back}}`,
+    `.okb{fill:${t.okbg}}.okt{font:600 11px ${sans};fill:${t.ok}}`,
+    `.dot{fill:${t.acc}}`,
+    `.bt{font:600 11px ${mono};fill:${t.back};letter-spacing:.08em}`,
+    `.num{font:650 12px ${mono};fill:${t.acc}}`,
+    `@keyframes flow{to{stroke-dashoffset:-28}}`,
+    `@keyframes flowR{to{stroke-dashoffset:28}}`,
+    `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`,
+  ].join('\n')
+
+  if (scene.glowCount > 0) {
+    const step = 9.0 * 0.144
+    const delays = Array.from({ length: scene.glowCount }, (_, i) =>
+      `.d${i}{animation-delay:${((scene.glowCount - 1 - i) * step).toFixed(1)}s}`,
+    ).join('')
+    css += `\n.hl{fill:none;stroke:${t.acc};stroke-width:2.6;opacity:0;animation:glow 9s infinite}@keyframes glow{0%{opacity:0}3%,13%{opacity:1}17%,100%{opacity:0}}${delays}`
+  }
+  if (scene.spinCenter) {
+    css += `\n.spin{transform-origin:${scene.spinCenter.cx}px ${scene.spinCenter.cy}px;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`
+  }
+
+  const body = [`<rect class="bgr" x="0" y="0" width="${scene.width}" height="${scene.height}" rx="12"/>`]
+  for (const sh of scene.shapes) {
+    const extraCls = sh.delayIndex !== undefined ? ` d${sh.delayIndex}` : ''
+    if (sh.kind === 'rect') {
+      body.push(`<rect class="${sh.cls}${extraCls}" x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" rx="${sh.rx}"/>`)
+    } else if (sh.kind === 'circle') {
+      const c = `<circle class="${sh.cls}${extraCls}" cx="${sh.cx}" cy="${sh.cy}" r="${sh.r}"/>`
+      body.push(sh.spin ? `<g class="spin">${c}</g>` : c)
+    } else if (sh.kind === 'path') {
+      body.push(`<path class="${sh.cls}" d="${sh.d}"/>`)
+    } else if (sh.kind === 'line') {
+      body.push(`<line class="${sh.cls}" x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}"/>`)
+    } else if (sh.kind === 'polygon') {
+      body.push(`<polygon class="${sh.cls}" points="${sh.points}"/>`)
+    } else if (sh.kind === 'text') {
+      const anc = sh.anchor ? ` text-anchor="${sh.anchor}"` : ''
+      const st = sh.fontSize ? ` style="font-size:${sh.fontSize}px"` : ''
+      body.push(`<text class="${sh.cls}" x="${sh.x}" y="${sh.y}"${anc}${st}>${escapeXml(sh.text)}</text>`)
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${scene.width} ${scene.height}" width="${scene.width}" height="${scene.height}" role="img" aria-label="${escapeXml(scene.label)}">\n<style>${css}</style>\n${body.join('\n')}\n</svg>\n`
+}

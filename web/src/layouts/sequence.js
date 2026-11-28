@@ -1,0 +1,189 @@
+import { PAD, addEyebrow, boxCls, clampWidth, finalizeConnections, fitLines, normItem, r1, shrink, tw } from '../geometry.js'
+
+/** Sequence layout: 2-6 actors with lifelines, animated message arrows, self-calls, and participant notes. */
+export function compileSequence(spec) {
+  const W = clampWidth(spec.width)
+  const rawActors = Array.isArray(spec.actors) ? spec.actors : []
+  if (rawActors.length < 2 || rawActors.length > 6) throw new Error("sequence: 'actors' needs 2-6 items")
+  const actors = rawActors.map((a, i) => {
+    const it = normItem(a, `actor-${i + 1}`)
+    if (typeof a === 'string') it.id = a
+    else if (a && typeof a === 'object' && !a.id) it.id = it.title
+    return it
+  })
+  const byId = new Map(actors.map((a, i) => [a.id, i]))
+  const rawMsgs = Array.isArray(spec.messages) ? spec.messages : []
+  if (rawMsgs.length < 1) throw new Error("sequence: 'messages' needs at least 1 message")
+  const msgs = rawMsgs.filter((m) => {
+    if (!m || typeof m !== 'object') return false
+    if (m.kind === 'note') {
+      const list = Array.isArray(m.actors) && m.actors.length ? m.actors.map(String) : [String(m.from || '')]
+      return list.length >= 1 && list.every((id) => byId.has(id))
+    }
+    return byId.has(String(m.from)) && byId.has(String(m.to))
+  })
+  if (msgs.length < 1) throw new Error("sequence: 'messages' needs at least 1 valid message or note")
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W) + 10
+  const n = actors.length
+  const bw = Math.min(180, (W - 2 * PAD - (n - 1) * 20) / n)
+  const span = (W - 2 * PAD - bw) / Math.max(n - 1, 1)
+  const xs = actors.map((_, i) => PAD + bw / 2 + i * span)
+  const bh = actors.some((a) => a.note) ? 52 : 38
+  const msgTop = top + bh + 34
+
+  // Pre-compute row layout so multi-line notes never overlap adjacent rows.
+  const rowMetrics = []
+  let cursorY = msgTop
+  for (const m of msgs) {
+    if (m.kind === 'note') {
+      const label = String(m.label ?? '')
+      const actorList = Array.isArray(m.actors) && m.actors.length ? m.actors.map(String) : [String(m.from)]
+      const position = m.position === 'left' || m.position === 'right' ? m.position : 'over'
+      const maxNoteW = actorList.length === 2
+        ? Math.min(W - 2 * PAD, Math.max(160, Math.abs(xs[byId.get(actorList[1])] - xs[byId.get(actorList[0])]) + 96))
+        : Math.min(280, Math.max(150, W - 2 * PAD))
+      const fitted = fitLines(label, maxNoteW - 24, 12)
+      const textW = Math.max(...fitted.lines.map((ln) => tw(ln, fitted.px)), 60)
+      const noteW = Math.min(maxNoteW, Math.max(120, Math.round(textW + 24)))
+      const noteH = Math.max(30, 14 + fitted.lines.length * 16)
+      const y = cursorY
+      cursorY += noteH + 22
+      rowMetrics.push({ kind: 'note', y, noteW, noteH, fitted, actorList, position })
+    } else {
+      const y = cursorY
+      cursorY += 48
+      rowMetrics.push({ kind: 'message', y })
+    }
+  }
+  const bottom = cursorY + 10
+
+  actors.forEach((a, i) => {
+    shapes.push({ kind: 'line', x1: r1(xs[i]), y1: top + bh, x2: r1(xs[i]), y2: bottom, cls: 'life', nodeId: a.id })
+  })
+
+  const nodes = actors.map((a, i) => {
+    const x = xs[i] - bw / 2
+    shapes.push({ kind: 'rect', x: r1(x), y: top, w: r1(bw), h: bh, rx: 10, cls: boxCls(a), nodeId: a.id })
+    const tpx = shrink(a.title, bw - 16, 14)
+    shapes.push({ kind: 'text', x: r1(xs[i]), y: top + (a.note ? 23 : 24), text: a.title, cls: 'h2', anchor: 'middle', fontSize: tpx !== 14 ? tpx : undefined, nodeId: a.id })
+    if (a.note) {
+      const npx = shrink(a.note, bw - 16, 11)
+      shapes.push({ kind: 'text', x: r1(xs[i]), y: top + 40, text: a.note, cls: 'sm', anchor: 'middle', fontSize: npx !== 11 ? npx : undefined, nodeId: a.id })
+    }
+    return { ...a, index: i, x: r1(x), y: top, w: r1(bw), h: bh, connectedNodeIds: [], connectedEdgeIndices: [] }
+  })
+
+  const edges = []
+  let msgNumber = 0
+  msgs.forEach((m, idx) => {
+    const rm = rowMetrics[idx]
+    if (rm.kind === 'note') {
+      const label = m.label != null ? String(m.label) : ''
+      const from = rm.actorList[0]
+      const to = rm.actorList[rm.actorList.length - 1]
+      const ax1 = xs[byId.get(from)]
+      const ax2 = xs[byId.get(to)]
+      let nx
+      if (rm.actorList.length === 2) {
+        nx = (ax1 + ax2) / 2 - rm.noteW / 2
+      } else if (rm.position === 'left') {
+        nx = ax1 - rm.noteW - 12
+      } else if (rm.position === 'right') {
+        nx = ax1 + 12
+      } else {
+        nx = ax1 - rm.noteW / 2
+      }
+      nx = Math.max(PAD, Math.min(W - PAD - rm.noteW, nx))
+      const ny = rm.y - 12
+
+      edges.push({
+        index: idx,
+        kind: 'note',
+        position: rm.position,
+        actors: rm.actorList,
+        from,
+        to,
+        label,
+        fallback: false,
+        highlight: false,
+        description: `Note ${rm.position === 'over' ? 'over' : `${rm.position} of`} ${rm.actorList.join(', ')}: ${label}`,
+      })
+      shapes.push({ kind: 'rect', x: r1(nx), y: r1(ny), w: r1(rm.noteW), h: r1(rm.noteH), rx: 8, cls: 'noteBox', edgeIndex: idx, fromId: from, toId: to })
+      const baseTextY = ny + (rm.noteH - (rm.fitted.lines.length - 1) * 16) / 2 + 4
+      rm.fitted.lines.forEach((ln, li) => {
+        shapes.push({
+          kind: 'text',
+          x: r1(nx + rm.noteW / 2),
+          y: r1(baseTextY + li * 16),
+          text: ln,
+          cls: 'noteTx',
+          anchor: 'middle',
+          fontSize: rm.fitted.px !== 12 ? rm.fitted.px : undefined,
+          edgeIndex: idx,
+          fromId: from,
+          toId: to,
+        })
+      })
+      return
+    }
+
+    msgNumber++
+    const from = String(m.from)
+    const to = String(m.to)
+    const label = m.label != null ? String(m.label) : ''
+    const fi = byId.get(from)
+    const ti = byId.get(to)
+    const x1 = xs[fi]
+    const x2 = xs[ti]
+    const y = rm.y
+    const isBack = Boolean(m.fallback)
+    const cls = isBack ? 'back' : x2 < x1 ? 'flowR' : 'flow'
+    const arrCls = isBack ? 'arrBack' : 'arr'
+    edges.push({
+      index: idx,
+      from,
+      to,
+      label,
+      fallback: isBack,
+      highlight: Boolean(m.highlight),
+      description: m.description != null ? String(m.description) : undefined,
+      code: m.code != null ? String(m.code) : undefined,
+    })
+
+    if (fi === ti) {
+      const loopW = 40
+      const leftSide = x1 + loopW + 80 > W - PAD
+      const sign = leftSide ? -1 : 1
+      const d = `M${r1(x1)} ${y - 8} H${r1(x1 + sign * loopW)} V${y + 12} H${r1(x1 + sign * 6)}`
+      shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
+      shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
+      shapes.push({ kind: 'polygon', points: `${r1(x1)},${y + 12} ${r1(x1 + sign * 7)},${y + 8} ${r1(x1 + sign * 7)},${y + 16}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      if (label) {
+        const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
+        const avail = leftSide ? x1 - loopW - 8 - PAD : W - PAD - (x1 + loopW + 8)
+        const lpx = shrink(textLbl, Math.max(avail, 40), 12, true)
+        shapes.push({ kind: 'text', x: r1(x1 + sign * (loopW + 8)), y: y + 4, text: textLbl, cls: 'mono', anchor: leftSide ? 'end' : 'start', fontSize: lpx !== 12 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
+      }
+    } else {
+      const right = x2 > x1
+      const sx = x1 + (right ? 6 : -6)
+      const ex = x2 + (right ? -8 : 8)
+      const d = `M${r1(sx)} ${y} H${r1(ex)}`
+      shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
+      shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
+      const tip = x2 + (right ? -2 : 2)
+      const base = tip + (right ? -7 : 7)
+      shapes.push({ kind: 'polygon', points: `${r1(tip)},${y} ${r1(base)},${y - 4} ${r1(base)},${y + 4}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      if (label) {
+        const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
+        const lpx = shrink(textLbl, Math.abs(x2 - x1) - 16, 12, true)
+        shapes.push({ kind: 'text', x: r1((x1 + x2) / 2), y: y - 9, text: textLbl, cls: 'mono', anchor: 'middle', fontSize: lpx !== 12 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
+      }
+    }
+  })
+
+  finalizeConnections(nodes, edges)
+  return { type: 'sequence', width: W, height: Math.round(bottom + PAD), label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'edges', theme: spec.theme }
+}
