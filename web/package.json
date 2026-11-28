@@ -5,7 +5,7 @@
   "description": "Turn Mermaid flowcharts and sequence diagrams into interactive, offline-ready animated walkthroughs (zero-dependency Web Component + ESM engine).",
   "author": "PraisonAI",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/MervinPraison/praisonai-diagram#readme",
+  "homepage": "https://diagram.praison.ai",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MervinPraison/praisonai-diagram.git",

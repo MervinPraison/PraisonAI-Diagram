@@ -15,7 +15,8 @@ keywords = ["mermaid", "diagram", "flowchart", "sequence-diagram", "svg", "inter
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/MervinPraison/praisonai-diagram"
+Homepage = "https://diagram.praison.ai"
+Documentation = "https://diagram.praison.ai"
 Repository = "https://github.com/MervinPraison/praisonai-diagram"
 Issues = "https://github.com/MervinPraison/praisonai-diagram/issues"
 

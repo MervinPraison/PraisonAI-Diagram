@@ -1,78 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256" role="img" aria-label="Diagram with 4 nodes and 3 connections.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 263" width="680" height="263" role="img" aria-label="Diagram with 4 nodes and 3 connections.">
 <style>.bgr{fill:#0d1117}
-.eb{font:500 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9198a1;letter-spacing:.12em}
-.ebA{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a;letter-spacing:.12em}
+.eb{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9198a1;letter-spacing:.1em}
+.ebA{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a;letter-spacing:.1em}
 .h1{font:650 22px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
-.h2{font:600 15px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
-.tx{font:400 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#c9d1d9}
-.sm{font:400 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
-.mono{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3}
-.pill{fill:#161b22;stroke:#3d444d;stroke-width:1}
-.pillHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.2}
-.card{fill:#161b22;stroke:#e6edf3;stroke-width:1.4}
-.soft{fill:#1c2128;stroke:#3d444d;stroke-width:1}
-.dash{fill:none;stroke:#e0b25a;stroke-width:1.4;stroke-dasharray:6 6}
-.wire{fill:none;stroke:#3d444d;stroke-width:1.4}
+.h2{font:600 16px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
+.tx{font:500 14.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#c9d1d9}
+.sm{font:400 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
+.mono{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3}
+.pill{fill:#161b22;stroke:#3d444d;stroke-width:1.2}
+.pillHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.4}
+.card{fill:#161b22;stroke:#e6edf3;stroke-width:1.5}
+.soft{fill:#1c2128;stroke:#3d444d;stroke-width:1.1}
+.dash{fill:none;stroke:#e0b25a;stroke-width:1.5;stroke-dasharray:6 6}
+.wire{fill:none;stroke:#3d444d;stroke-width:1.5}
 .life{fill:none;stroke:#3d444d;stroke-width:1.2;stroke-dasharray:4 4}
-.flow{fill:none;stroke:#e0b25a;stroke-width:1.6;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
-.flowR{fill:none;stroke:#e0b25a;stroke-width:1.6;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
-.back{fill:none;stroke:#e38d7f;stroke-width:1.6;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
-.box{fill:#161b22;stroke:#e6edf3;stroke-width:1.4}
-.boxHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.6}
-.boxBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.6;stroke-dasharray:4 3}
-.node{fill:#161b22;stroke:#e6edf3;stroke-width:1.4}
-.nodeHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.6}
-.nodeBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.6;stroke-dasharray:4 3}
-.orbit{fill:none;stroke:#3d444d;stroke-width:1.4}
-.orbitF{fill:none;stroke:#e0b25a;stroke-width:2;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
-.ring{fill:none;stroke:#e6edf3;stroke-width:1.3}
+.flow{fill:none;stroke:#e0b25a;stroke-width:1.9;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
+.flowR{fill:none;stroke:#e0b25a;stroke-width:1.9;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
+.back{fill:none;stroke:#e38d7f;stroke-width:1.9;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
+.box{fill:#161b22;stroke:#e6edf3;stroke-width:1.5}
+.boxHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.7}
+.boxBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.7;stroke-dasharray:4 3}
+.node{fill:#161b22;stroke:#e6edf3;stroke-width:1.5}
+.nodeHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.7}
+.nodeBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.7;stroke-dasharray:4 3}
+.orbit{fill:none;stroke:#3d444d;stroke-width:1.5}
+.orbitF{fill:none;stroke:#e0b25a;stroke-width:2.1;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
+.ring{fill:none;stroke:#e6edf3;stroke-width:1.4}
 .ring.m{stroke-dasharray:7 6;stroke:#e0b25a;animation:flow 2.4s linear infinite}
-.inner{fill:#2d2716;stroke:#e0b25a;stroke-width:1.4}
-.lab{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3;letter-spacing:.06em}
-.q{font:italic 400 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
-.p{font:500 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
-.edgeTag{fill:#161b22;stroke:#3d444d;stroke-width:1}
-.noteBox{fill:#2d2716;stroke:#e0b25a;stroke-width:1.2;stroke-dasharray:4 3}
-.noteTx{font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
+.inner{fill:#2d2716;stroke:#e0b25a;stroke-width:1.5}
+.lab{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3;letter-spacing:.05em}
+.q{font:italic 400 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
+.p{font:500 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
+.edgeTag{fill:#161b22;stroke:#3d444d;stroke-width:1.1}
+.noteBox{fill:#2d2716;stroke:#e0b25a;stroke-width:1.3;stroke-dasharray:4 3}
+.noteTx{font:500 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
 .arr{fill:#e0b25a}
 .arrBack{fill:#e38d7f}
-.okb{fill:#1f3326}.okt{font:600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#8fc39b}
+.okb{fill:#1f3326}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#8fc39b}
 .dot{fill:#e0b25a}
-.bt{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e38d7f;letter-spacing:.08em}
-.num{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
+.bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e38d7f;letter-spacing:.08em}
+.num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
-<rect class="bgr" x="0" y="0" width="880" height="256" rx="12"/>
-<rect class="soft" x="8" y="80" width="258.7" height="106" rx="12"/>
+<rect class="bgr" x="0" y="0" width="680" height="263" rx="12"/>
+<rect class="soft" x="8" y="80" width="204.7" height="105" rx="12"/>
 <text class="eb" x="20" y="96">1. WRITE ANYWHERE</text>
-<rect class="soft" x="310.7" y="80" width="258.7" height="106" rx="12"/>
-<text class="eb" x="322.7" y="96">2. PRAISONAI DIAGRAM</text>
-<rect class="soft" x="613.3" y="32" width="258.7" height="202" rx="12"/>
-<text class="eb" x="625.3" y="48">3. OUTPUT</text>
-<path class="wire" d="M254.7 139 C 283.9 139, 286.4 139, 315.7 139"/>
-<path class="flow" d="M254.7 139 C 283.9 139, 286.4 139, 315.7 139"/>
-<polygon class="arr" points="321.7,139 313.7,143.2 313.7,134.8"/>
-<path class="wire" d="M557.3 139 C 586.6 139, 589.1 91, 618.3 91"/>
-<path class="flow" d="M557.3 139 C 586.6 139, 589.1 91, 618.3 91"/>
-<polygon class="arr" points="624.3,91 616.3,95.2 616.3,86.8"/>
-<rect class="edgeTag" x="553.1" y="105" width="69.4" height="20" rx="10"/>
-<text class="sm" x="587.8" y="118.5" text-anchor="middle">8 layouts</text>
-<path class="wire" d="M557.3 139 C 586.6 139, 589.1 187, 618.3 187"/>
-<path class="back" d="M557.3 139 C 586.6 139, 589.1 187, 618.3 187"/>
-<polygon class="arrBack" points="624.3,187 616.3,191.2 616.3,182.8"/>
-<rect class="edgeTag" x="528.5" y="153" width="118.7" height="20" rx="10"/>
-<text class="sm" x="587.8" y="166.5" text-anchor="middle">unsupported / off</text>
-<rect class="box" x="20" y="104" width="234.7" height="70" rx="10"/>
-<text class="h2" x="137.3" y="128" text-anchor="middle">Mermaid Markdown</text>
-<text class="sm" x="137.3" y="149" text-anchor="middle">or YAML Spec</text>
-<rect class="boxHi" x="322.7" y="104" width="234.7" height="70" rx="10"/>
-<text class="h2" x="440" y="128" text-anchor="middle">Fidelity Importer</text>
-<text class="sm" x="440" y="149" text-anchor="middle">Zero silent loss</text>
-<rect class="box" x="625.3" y="56" width="234.7" height="70" rx="10"/>
-<text class="h2" x="742.7" y="80" text-anchor="middle">Interactive View</text>
-<text class="sm" x="742.7" y="101" text-anchor="middle">Play · Pan · Export</text>
-<rect class="box" x="625.3" y="152" width="234.7" height="70" rx="10"/>
-<text class="h2" x="742.7" y="176" text-anchor="middle">Mermaid.js Fallback</text>
-<text class="sm" x="742.7" y="197" text-anchor="middle">Source preserved</text>
+<rect class="soft" x="236.7" y="80" width="206.7" height="105" rx="12"/>
+<text class="eb" x="248.7" y="96">2. PRAISONAI DIAGRAM</text>
+<rect class="soft" x="467.3" y="22" width="204.7" height="221" rx="12"/>
+<text class="eb" x="479.3" y="38">3. OUTPUT</text>
+<path class="wire" d="M200.7 138.5 C 224.7 138.5, 217.7 138.5, 241.7 138.5"/>
+<path class="flow" d="M200.7 138.5 C 224.7 138.5, 217.7 138.5, 241.7 138.5"/>
+<polygon class="arr" points="247.7,138.5 238.7,143.1 238.7,133.9"/>
+<path class="wire" d="M431.3 138.5 C 455.3 138.5, 448.3 80.5, 472.3 80.5"/>
+<path class="flow" d="M431.3 138.5 C 455.3 138.5, 448.3 80.5, 472.3 80.5"/>
+<polygon class="arr" points="478.3,80.5 469.3,85.1 469.3,75.9"/>
+<rect class="edgeTag" x="409.8" y="97.5" width="84" height="24" rx="12"/>
+<text class="sm" x="451.8" y="114" text-anchor="middle">8 layouts</text>
+<path class="wire" d="M431.3 138.5 C 455.3 138.5, 448.3 186, 472.3 186"/>
+<path class="back" d="M431.3 138.5 C 455.3 138.5, 448.3 186, 472.3 186"/>
+<polygon class="arrBack" points="478.3,186 469.3,190.6 469.3,181.4"/>
+<rect class="edgeTag" x="379.6" y="150.3" width="144.5" height="24" rx="12"/>
+<text class="sm" x="451.8" y="166.8" text-anchor="middle">unsupported / off</text>
+<rect class="box" x="18" y="104" width="182.7" height="69" rx="10"/>
+<text class="h2" x="109.3" y="132.5" text-anchor="middle">Mermaid Markdown</text>
+<text class="sm" x="109.3" y="156.5" text-anchor="middle">or YAML Spec</text>
+<rect class="boxHi" x="248.7" y="104" width="182.7" height="69" rx="10"/>
+<text class="h2" x="340" y="132.5" text-anchor="middle">Fidelity Importer</text>
+<text class="sm" x="340" y="156.5" text-anchor="middle">Zero silent loss</text>
+<rect class="box" x="479.3" y="46" width="182.7" height="69" rx="10"/>
+<text class="h2" x="570.7" y="74.5" text-anchor="middle">Interactive View</text>
+<text class="sm" x="570.7" y="98.5" text-anchor="middle">Play · Pan · Export</text>
+<rect class="box" x="479.3" y="141" width="182.7" height="90" rx="10"/>
+<text class="h2" x="570.7" y="169.5" text-anchor="middle">Mermaid.js</text>
+<text class="h2" x="570.7" y="190.5" text-anchor="middle">Fallback</text>
+<text class="sm" x="570.7" y="214.5" text-anchor="middle">Source preserved</text>
 </svg>

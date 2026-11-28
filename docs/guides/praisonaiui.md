@@ -70,6 +70,9 @@ aiui build --output aiui-output/
 aiui serve --output aiui-output/ --port 8000
 ```
 
-## Step 4: Opt Out Per Block
+## Step 4: Customize Frame Mode or Opt Out Per Block
 
-Place `%% diagram: off` (or `%% visual: off`) at the top of any `mermaid` fence to keep it on classic Mermaid.js permanently.
+- **Frameless hover toolbar:** add `%% diagram: frame=minimal` to a `mermaid` fence (or `frame: minimal` in a `diagram` YAML fence).
+- **Pure frameless SVG:** add `%% diagram: frame=none` (or `frame: none` in YAML).
+- **Hide attribution link:** add `%% diagram: attribution=false` (or `attribution: false` in YAML).
+- **Keep classic Mermaid.js permanently:** place `%% diagram: off` (or `%% visual: off`) at the top of any `mermaid` fence.

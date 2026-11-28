@@ -77,7 +77,13 @@ spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")
 
 1. **Keep writing standard ```` ```mermaid ```` fences** — supported flowcharts and sequence diagrams upgrade automatically with a 1-click **Classic** toggle.
 2. **Use ```` ```diagram ```` fences** for the 8 native layouts with descriptions, CLI code snippets, and clickable links.
-3. **Opt out per diagram** with `%% diagram: off` (or `%% visual: off`) on line 1.
+3. **Customize frame chrome or opt out per block** using comments or YAML fields:
+   - `%% diagram: frame=minimal` — frameless stage with floating hover toolbar (no heavy border)
+   - `%% diagram: frame=none` — pure frameless interactive SVG
+   - `%% diagram: attribution=false` — hide the subtle `PraisonAI Diagram` link
+   - `%% diagram: off` — keep on classic Mermaid.js permanently
+
+> **Live Interactive Docs & Gallery:** https://diagram.praison.ai
 
 ---
 

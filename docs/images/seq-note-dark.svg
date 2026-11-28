@@ -1,63 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" width="880" height="280" role="img" aria-label="Sequence across Author, Reviewer.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 288" width="580" height="288" role="img" aria-label="Sequence across Author, Reviewer.">
 <style>.bgr{fill:#0d1117}
-.eb{font:500 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9198a1;letter-spacing:.12em}
-.ebA{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a;letter-spacing:.12em}
+.eb{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9198a1;letter-spacing:.1em}
+.ebA{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a;letter-spacing:.1em}
 .h1{font:650 22px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
-.h2{font:600 15px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
-.tx{font:400 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#c9d1d9}
-.sm{font:400 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
-.mono{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3}
-.pill{fill:#161b22;stroke:#3d444d;stroke-width:1}
-.pillHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.2}
-.card{fill:#161b22;stroke:#e6edf3;stroke-width:1.4}
-.soft{fill:#1c2128;stroke:#3d444d;stroke-width:1}
-.dash{fill:none;stroke:#e0b25a;stroke-width:1.4;stroke-dasharray:6 6}
-.wire{fill:none;stroke:#3d444d;stroke-width:1.4}
+.h2{font:600 16px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
+.tx{font:500 14.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#c9d1d9}
+.sm{font:400 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
+.mono{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3}
+.pill{fill:#161b22;stroke:#3d444d;stroke-width:1.2}
+.pillHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.4}
+.card{fill:#161b22;stroke:#e6edf3;stroke-width:1.5}
+.soft{fill:#1c2128;stroke:#3d444d;stroke-width:1.1}
+.dash{fill:none;stroke:#e0b25a;stroke-width:1.5;stroke-dasharray:6 6}
+.wire{fill:none;stroke:#3d444d;stroke-width:1.5}
 .life{fill:none;stroke:#3d444d;stroke-width:1.2;stroke-dasharray:4 4}
-.flow{fill:none;stroke:#e0b25a;stroke-width:1.6;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
-.flowR{fill:none;stroke:#e0b25a;stroke-width:1.6;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
-.back{fill:none;stroke:#e38d7f;stroke-width:1.6;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
-.box{fill:#161b22;stroke:#e6edf3;stroke-width:1.4}
-.boxHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.6}
-.boxBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.6;stroke-dasharray:4 3}
-.node{fill:#161b22;stroke:#e6edf3;stroke-width:1.4}
-.nodeHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.6}
-.nodeBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.6;stroke-dasharray:4 3}
-.orbit{fill:none;stroke:#3d444d;stroke-width:1.4}
-.orbitF{fill:none;stroke:#e0b25a;stroke-width:2;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
-.ring{fill:none;stroke:#e6edf3;stroke-width:1.3}
+.flow{fill:none;stroke:#e0b25a;stroke-width:1.9;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
+.flowR{fill:none;stroke:#e0b25a;stroke-width:1.9;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
+.back{fill:none;stroke:#e38d7f;stroke-width:1.9;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
+.box{fill:#161b22;stroke:#e6edf3;stroke-width:1.5}
+.boxHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.7}
+.boxBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.7;stroke-dasharray:4 3}
+.node{fill:#161b22;stroke:#e6edf3;stroke-width:1.5}
+.nodeHi{fill:#2d2716;stroke:#e0b25a;stroke-width:1.7}
+.nodeBack{fill:#161b22;stroke:#e38d7f;stroke-width:1.7;stroke-dasharray:4 3}
+.orbit{fill:none;stroke:#3d444d;stroke-width:1.5}
+.orbitF{fill:none;stroke:#e0b25a;stroke-width:2.1;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
+.ring{fill:none;stroke:#e6edf3;stroke-width:1.4}
 .ring.m{stroke-dasharray:7 6;stroke:#e0b25a;animation:flow 2.4s linear infinite}
-.inner{fill:#2d2716;stroke:#e0b25a;stroke-width:1.4}
-.lab{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3;letter-spacing:.06em}
-.q{font:italic 400 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
-.p{font:500 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
-.edgeTag{fill:#161b22;stroke:#3d444d;stroke-width:1}
-.noteBox{fill:#2d2716;stroke:#e0b25a;stroke-width:1.2;stroke-dasharray:4 3}
-.noteTx{font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
+.inner{fill:#2d2716;stroke:#e0b25a;stroke-width:1.5}
+.lab{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3;letter-spacing:.05em}
+.q{font:italic 400 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#9198a1}
+.p{font:500 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
+.edgeTag{fill:#161b22;stroke:#3d444d;stroke-width:1.1}
+.noteBox{fill:#2d2716;stroke:#e0b25a;stroke-width:1.3;stroke-dasharray:4 3}
+.noteTx{font:500 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6edf3}
 .arr{fill:#e0b25a}
 .arrBack{fill:#e38d7f}
-.okb{fill:#1f3326}.okt{font:600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#8fc39b}
+.okb{fill:#1f3326}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#8fc39b}
 .dot{fill:#e0b25a}
-.bt{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e38d7f;letter-spacing:.08em}
-.num{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
+.bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e38d7f;letter-spacing:.08em}
+.num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
-<rect class="bgr" x="0" y="0" width="880" height="280" rx="12"/>
-<line class="life" x1="110" y1="68" x2="110" y2="260"/>
-<line class="life" x1="770" y1="68" x2="770" y2="260"/>
-<rect class="box" x="20" y="30" width="180" height="38" rx="10"/>
-<text class="h2" x="110" y="54" text-anchor="middle">Author</text>
-<rect class="boxHi" x="680" y="30" width="180" height="38" rx="10"/>
-<text class="h2" x="770" y="54" text-anchor="middle">Reviewer</text>
-<path class="wire" d="M116 102 H762"/>
-<path class="flow" d="M116 102 H762"/>
-<polygon class="arr" points="768,102 761,98 761,106"/>
-<text class="mono" x="440" y="93" text-anchor="middle">01 Open pull request</text>
-<rect class="noteBox" x="675" y="138" width="185" height="30" rx="8"/>
-<text class="noteTx" x="767.5" y="157" text-anchor="middle">Manual approval required</text>
-<path class="wire" d="M764 202 H118"/>
-<path class="back" d="M764 202 H118"/>
-<polygon class="arrBack" points="112,202 119,198 119,206"/>
-<text class="mono" x="440" y="193" text-anchor="middle">02 Approved &amp; ready</text>
+<rect class="bgr" x="0" y="0" width="580" height="288" rx="12"/>
+<line class="life" x1="110" y1="62" x2="110" y2="270"/>
+<line class="life" x1="470" y1="62" x2="470" y2="270"/>
+<rect class="box" x="18" y="18" width="184" height="44" rx="10"/>
+<text class="h2" x="110" y="45.5" text-anchor="middle">Author</text>
+<rect class="boxHi" x="378" y="18" width="184" height="44" rx="10"/>
+<text class="h2" x="470" y="45.5" text-anchor="middle">Reviewer</text>
+<path class="wire" d="M116 100 H462"/>
+<path class="flow" d="M116 100 H462"/>
+<polygon class="arr" points="468,100 460,95.5 460,104.5"/>
+<text class="mono" x="290" y="90" text-anchor="middle">01 Open pull request</text>
+<rect class="noteBox" x="355" y="140" width="207" height="34" rx="8"/>
+<text class="noteTx" x="458.5" y="161.5" text-anchor="middle">Manual approval required</text>
+<path class="wire" d="M464 210 H118"/>
+<path class="back" d="M464 210 H118"/>
+<polygon class="arrBack" points="112,210 120,205.5 120,214.5"/>
+<text class="mono" x="290" y="200" text-anchor="middle">02 Approved &amp; ready</text>
 </svg>

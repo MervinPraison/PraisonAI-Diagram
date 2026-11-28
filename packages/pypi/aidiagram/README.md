@@ -2,6 +2,9 @@
 
 Turn supported Mermaid flowcharts and sequence diagrams into self-contained, interactive, offline-ready HTML walkthroughs — with zero external dependencies and no CDN requests.
 
+> **Live Docs & Interactive Gallery:** https://diagram.praison.ai  
+> **JavaScript / Browser users:** install [`aidiagram-js`](https://www.npmjs.com/package/aidiagram-js) from npm.
+
 ## Install
 
 ```bash
@@ -12,7 +15,8 @@ python -m pip install aidiagram
 
 ```bash
 aidiagram html workflow.mmd --out workflow.html
-aidiagram html workflow.mmd --out workflow.html --theme light --accent indigo
+aidiagram html workflow.mmd --out workflow.html --theme light --accent indigo --frame minimal
+aidiagram html workflow.mmd --out workflow.html --frame none --no-attribution
 aidiagram convert workflow.mmd --out workflow.json
 aidiagram info
 ```

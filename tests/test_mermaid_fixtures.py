@@ -4,6 +4,7 @@ import json
 import pathlib
 
 from aidiagram import mermaid_to_diagram, render_interactive_html, runtime_info
+from aidiagram.cli import main as cli_main
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIXTURES = json.loads((ROOT / "web" / "test" / "mermaid-fixtures.json").read_text(encoding="utf-8"))
@@ -42,3 +43,26 @@ def test_offline_html_embeds_accessible_apache_2_0_license_and_notice():
     assert '<footer class="aidiagram-legal"' in out
     assert _html.escape(OFFICIAL_LICENSE, quote=False) in out
     assert "Copyright 2026 PraisonAI" in out
+
+
+def test_frame_modes_attribution_directives_and_cli(tmp_path):
+    spec = mermaid_to_diagram("%% diagram: frame=minimal, attribution=false\nflowchart LR\n  A[One] --> B[Two]\n")
+    assert spec is not None
+    assert spec["frame"] == "minimal"
+    assert spec["attribution"] is False
+
+    none_spec = mermaid_to_diagram("%% visual: chrome=none\nflowchart LR\n  A[One] --> B[Two]\n")
+    assert none_spec is not None
+    assert none_spec["frame"] == "none"
+
+    html_out = render_interactive_html("flowchart LR\n  A --> B\n", frame="minimal", attribution=False)
+    assert 'frame="minimal"' in html_out
+    assert 'attribution="false"' in html_out
+
+    mmd = tmp_path / "flow.mmd"
+    out_html = tmp_path / "flow.html"
+    mmd.write_text("flowchart LR\n  A[Build] --> B[Ship]\n", encoding="utf-8")
+    cli_main(["html", str(mmd), "--out", str(out_html), "--frame", "none", "--no-attribution"])
+    rendered = out_html.read_text(encoding="utf-8")
+    assert 'frame="none"' in rendered
+    assert 'attribution="false"' in rendered

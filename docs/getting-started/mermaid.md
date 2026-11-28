@@ -58,16 +58,23 @@ flowchart LR
   style G fill:#e0b25a
 ```
 
-## Step 5: Opt Out or Fall Back Safely
+## Step 5: Customize Frame Chrome, Attribution, or Opt Out
 
-1. **Force classic Mermaid on any diagram** by placing `%% diagram: off` (or `%% visual: off`) at the top of your `mermaid` fence:
+1. **Remove the outer frame or link per diagram** using Mermaid comments (ignored by standard Mermaid.js):
+   ```text
+   %% diagram: frame=minimal, attribution=false
+   flowchart LR
+     A --> B
+   ```
+   Supported values: `frame=card` *(default)*, `frame=minimal` *(frameless + hover toolbar)*, `frame=none` *(pure frameless SVG)*, and `attribution=true|false`.
+2. **Force classic Mermaid on any diagram** by placing `%% diagram: off` (or `%% visual: off`) at the top of your `mermaid` fence:
    ```text
    %% diagram: off
    flowchart LR
      A --> B
    ```
-2. **Switch views at runtime:** Every upgraded Mermaid block in PraisonAIUI includes a **Classic** button in its toolbar.
-3. **Zero silent partial conversion:** Unsupported syntax always returns `null` from `mermaidToDiagram()` so the host hands the exact original text (comments intact) to Mermaid.js.
+3. **Switch views at runtime:** Every upgraded Mermaid block in PraisonAIUI includes a **Classic** button in its toolbar.
+4. **Zero silent partial conversion:** Unsupported syntax always returns `null` from `mermaidToDiagram()` so the host hands the exact original text (comments intact) to Mermaid.js.
 
 ### Supported vs. Fallback Matrix
 

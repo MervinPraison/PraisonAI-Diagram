@@ -4,7 +4,8 @@ Turn supported Mermaid flowcharts and sequence diagrams into interactive, offlin
 
 Authors keep writing ordinary Mermaid Markdown. Integrated sites render an interactive walkthrough (keyboard stepping, Play/Pause, hover path focus, pan/zoom, fullscreen, source copy, and animated SVG & 2x PNG export) when the full diagram can be faithfully preserved, and fall back to classic Mermaid without losing a single arrow, note, or comment.
 
-> Python users: install the companion package [`aidiagram`](https://pypi.org/project/aidiagram/) from PyPI (`pip install aidiagram`).
+> **Live Docs & Interactive Gallery:** https://diagram.praison.ai  
+> **Python users:** install the companion package [`aidiagram`](https://pypi.org/project/aidiagram/) from PyPI (`pip install aidiagram`).
 
 ## Install
 
@@ -19,12 +20,21 @@ npm install aidiagram-js
   import 'aidiagram-js'
 </script>
 
-<praisonai-diagram theme="auto" accent="amber">
+<praisonai-diagram theme="auto" accent="amber" frame="card">
 flowchart LR
   A[Open pull request] --> B[Review changes]
   B --> C[Maintainer decides whether to merge]
 </praisonai-diagram>
 ```
+
+### Frame Modes & Attribution Link
+
+Control the outer chrome and subtle link via HTML attributes, YAML fields, or Mermaid `%% diagram:` directives:
+
+- **`frame="card"`** *(default)*: full rounded card + top toolbar + subtle `PraisonAI Diagram` footer link.
+- **`frame="minimal"`**: frameless stage with a compact hover/focus toolbar above the diagram + subtle corner link.
+- **`frame="none"`**: pure frameless interactive SVG (zero toolbar, link hidden by default).
+- **`attribution="false"`**: hides the `PraisonAI Diagram` link cleanly (`%% diagram: frame=minimal, attribution=false` in Mermaid).
 
 The Web Component registers `<praisonai-diagram>` (primary), `<ai-diagram>`, and `<praisonai-visual>` (legacy alias) using distinct constructors so multiple tags can coexist in the same document.
 

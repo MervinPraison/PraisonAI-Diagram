@@ -1,119 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 392" width="880" height="392" role="img" aria-label="Chat apps and developer tools feed PraisonAI, which runs on cloud or local models.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 422" width="820" height="422" role="img" aria-label="Chat apps and developer tools feed PraisonAI, which runs on cloud or local models.">
 <style>.bgr{fill:#ffffff}
-.eb{font:500 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#74756e;letter-spacing:.12em}
-.ebA{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12;letter-spacing:.12em}
+.eb{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#74756e;letter-spacing:.1em}
+.ebA{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12;letter-spacing:.1em}
 .h1{font:650 22px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
-.h2{font:600 15px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
-.tx{font:400 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#3c3d38}
-.sm{font:400 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#74756e}
-.mono{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#20211e}
-.pill{fill:#fffef8;stroke:#b8b7ab;stroke-width:1}
-.pillHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.2}
-.card{fill:#fffef8;stroke:#20211e;stroke-width:1.4}
-.soft{fill:#f3f0e6;stroke:#b8b7ab;stroke-width:1}
-.dash{fill:none;stroke:#9a6a12;stroke-width:1.4;stroke-dasharray:6 6}
-.wire{fill:none;stroke:#b8b7ab;stroke-width:1.4}
+.h2{font:600 16px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
+.tx{font:500 14.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#3c3d38}
+.sm{font:400 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#74756e}
+.mono{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#20211e}
+.pill{fill:#fffef8;stroke:#b8b7ab;stroke-width:1.2}
+.pillHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.4}
+.card{fill:#fffef8;stroke:#20211e;stroke-width:1.5}
+.soft{fill:#f3f0e6;stroke:#b8b7ab;stroke-width:1.1}
+.dash{fill:none;stroke:#9a6a12;stroke-width:1.5;stroke-dasharray:6 6}
+.wire{fill:none;stroke:#b8b7ab;stroke-width:1.5}
 .life{fill:none;stroke:#b8b7ab;stroke-width:1.2;stroke-dasharray:4 4}
-.flow{fill:none;stroke:#9a6a12;stroke-width:1.6;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
-.flowR{fill:none;stroke:#9a6a12;stroke-width:1.6;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
-.back{fill:none;stroke:#9b3b2e;stroke-width:1.6;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
-.box{fill:#fffef8;stroke:#20211e;stroke-width:1.4}
-.boxHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.6}
-.boxBack{fill:#fffef8;stroke:#9b3b2e;stroke-width:1.6;stroke-dasharray:4 3}
-.node{fill:#fffef8;stroke:#20211e;stroke-width:1.4}
-.nodeHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.6}
-.nodeBack{fill:#fffef8;stroke:#9b3b2e;stroke-width:1.6;stroke-dasharray:4 3}
-.orbit{fill:none;stroke:#b8b7ab;stroke-width:1.4}
-.orbitF{fill:none;stroke:#9a6a12;stroke-width:2;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
-.ring{fill:none;stroke:#20211e;stroke-width:1.3}
+.flow{fill:none;stroke:#9a6a12;stroke-width:1.9;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
+.flowR{fill:none;stroke:#9a6a12;stroke-width:1.9;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
+.back{fill:none;stroke:#9b3b2e;stroke-width:1.9;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
+.box{fill:#fffef8;stroke:#20211e;stroke-width:1.5}
+.boxHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.7}
+.boxBack{fill:#fffef8;stroke:#9b3b2e;stroke-width:1.7;stroke-dasharray:4 3}
+.node{fill:#fffef8;stroke:#20211e;stroke-width:1.5}
+.nodeHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.7}
+.nodeBack{fill:#fffef8;stroke:#9b3b2e;stroke-width:1.7;stroke-dasharray:4 3}
+.orbit{fill:none;stroke:#b8b7ab;stroke-width:1.5}
+.orbitF{fill:none;stroke:#9a6a12;stroke-width:2.1;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
+.ring{fill:none;stroke:#20211e;stroke-width:1.4}
 .ring.m{stroke-dasharray:7 6;stroke:#9a6a12;animation:flow 2.4s linear infinite}
-.inner{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.4}
-.lab{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#20211e;letter-spacing:.06em}
-.q{font:italic 400 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#74756e}
-.p{font:500 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
-.edgeTag{fill:#fffef8;stroke:#b8b7ab;stroke-width:1}
-.noteBox{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.2;stroke-dasharray:4 3}
-.noteTx{font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
+.inner{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.5}
+.lab{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#20211e;letter-spacing:.05em}
+.q{font:italic 400 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#74756e}
+.p{font:500 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
+.edgeTag{fill:#fffef8;stroke:#b8b7ab;stroke-width:1.1}
+.noteBox{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.3;stroke-dasharray:4 3}
+.noteTx{font:500 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
 .arr{fill:#9a6a12}
 .arrBack{fill:#9b3b2e}
-.okb{fill:#e1eedf}.okt{font:600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#2f6b45}
+.okb{fill:#e1eedf}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#2f6b45}
 .dot{fill:#9a6a12}
-.bt{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9b3b2e;letter-spacing:.08em}
-.num{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
+.bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9b3b2e;letter-spacing:.08em}
+.num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
-<rect class="bgr" x="0" y="0" width="880" height="392" rx="12"/>
-<text class="eb" x="20" y="22">WHERE YOU USE IT</text>
-<text class="eb" x="246" y="22">CORE PLATFORM</text>
-<text class="eb" x="664" y="22">MODELS</text>
-<text class="eb" x="20" y="48">CHAT APPS</text>
-<rect class="pill" x="20" y="58" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="76.5" text-anchor="middle">Telegram</text>
-<rect class="pill" x="20" y="94" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="112.5" text-anchor="middle">Discord</text>
-<rect class="pill" x="20" y="130" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="148.5" text-anchor="middle">Slack</text>
-<rect class="pill" x="20" y="166" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="184.5" text-anchor="middle">WhatsApp</text>
-<text class="eb" x="20" y="222">DEV TOOLS</text>
-<rect class="pill" x="20" y="232" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="250.5" text-anchor="middle">Terminal</text>
-<rect class="pill" x="20" y="268" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="286.5" text-anchor="middle">Cursor</text>
-<rect class="pill" x="20" y="304" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="322.5" text-anchor="middle">Dashboard</text>
-<rect class="pill" x="20" y="340" width="170" height="28" rx="14"/>
-<text class="tx" x="105" y="358.5" text-anchor="middle">Python SDK</text>
-<text class="eb" x="674" y="48">CLOUD APIS</text>
-<rect class="pill" x="674" y="58" width="186" height="28" rx="14"/>
-<text class="tx" x="767" y="76.5" text-anchor="middle">OpenAI</text>
-<rect class="pill" x="674" y="94" width="186" height="28" rx="14"/>
-<text class="tx" x="767" y="112.5" text-anchor="middle">Anthropic</text>
-<rect class="pill" x="674" y="130" width="186" height="28" rx="14"/>
-<text class="tx" x="767" y="148.5" text-anchor="middle">Gemini</text>
-<text class="ebA" x="674" y="186">LOCAL &amp; OPEN</text>
-<rect class="pillHi" x="674" y="196" width="186" height="28" rx="14"/>
-<text class="tx" x="767" y="214.5" text-anchor="middle">Ollama</text>
-<rect class="pillHi" x="674" y="232" width="186" height="28" rx="14"/>
-<text class="tx" x="767" y="250.5" text-anchor="middle">vLLM</text>
-<rect class="pillHi" x="674" y="268" width="186" height="28" rx="14"/>
-<text class="tx" x="767" y="286.5" text-anchor="middle">LM Studio</text>
-<rect class="card" x="246" y="38" width="372" height="336" rx="14"/>
-<text class="h1" x="268" y="72">PraisonAI</text>
-<rect class="okb" x="392.9" y="57" width="78" height="20" rx="10"/>
-<circle class="okt" cx="402.9" cy="67" r="2.6"/>
-<text class="okt" x="409.9" y="71">Apache-2.0</text>
-<rect class="soft" x="266" y="92" width="332" height="104" rx="10"/>
-<text class="h2" x="282" y="118">Agents</text>
-<text class="sm" x="342.4" y="118">core framework</text>
-<circle class="dot" cx="288" cy="138" r="2.6"/>
-<text class="tx" x="298" y="142">Multi-agent teams &amp; workflows</text>
-<circle class="dot" cx="288" cy="160" r="2.6"/>
-<text class="tx" x="298" y="164">Memory knowledge &amp; RAG</text>
-<circle class="dot" cx="288" cy="182" r="2.6"/>
-<text class="tx" x="298" y="186">Tools MCP &amp; guardrails</text>
-<rect class="soft" x="266" y="208" width="105.3" height="50" rx="9"/>
-<text class="h2" x="278" y="230">Bot</text>
-<text class="sm" x="278" y="248">chat apps</text>
-<rect class="soft" x="379.3" y="208" width="105.3" height="50" rx="9"/>
-<text class="h2" x="391.3" y="230">Code</text>
-<text class="sm" x="391.3" y="248">terminal</text>
-<rect class="soft" x="492.7" y="208" width="105.3" height="50" rx="9"/>
-<text class="h2" x="504.7" y="230">MCP</text>
-<text class="sm" x="504.7" y="248">editors</text>
-<path class="wire" d="M190 72 H206 V354 H190"/>
-<path class="wire" d="M190 108 H206"/>
-<path class="wire" d="M190 144 H206"/>
-<path class="wire" d="M190 180 H206"/>
-<path class="wire" d="M190 246 H206"/>
-<path class="wire" d="M190 282 H206"/>
-<path class="wire" d="M190 318 H206"/>
-<path class="flow" d="M206 206 H246"/>
-<path class="wire" d="M674 72 H660 V282 H674"/>
-<path class="wire" d="M674 108 H660"/>
-<path class="wire" d="M674 144 H660"/>
-<path class="wire" d="M674 210 H660"/>
-<path class="wire" d="M674 246 H660"/>
-<path class="flowR" d="M618 206 H660"/>
+<rect class="bgr" x="0" y="0" width="820" height="422" rx="12"/>
+<text class="eb" x="18" y="20">WHERE YOU USE IT</text>
+<text class="eb" x="232" y="20">CORE PLATFORM</text>
+<text class="eb" x="612" y="20">MODELS</text>
+<text class="eb" x="18" y="46">CHAT APPS</text>
+<rect class="pill" x="18" y="56" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="77" text-anchor="middle">Telegram</text>
+<rect class="pill" x="18" y="96" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="117" text-anchor="middle">Discord</text>
+<rect class="pill" x="18" y="136" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="157" text-anchor="middle">Slack</text>
+<rect class="pill" x="18" y="176" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="197" text-anchor="middle">WhatsApp</text>
+<text class="eb" x="18" y="236">DEV TOOLS</text>
+<rect class="pill" x="18" y="246" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="267" text-anchor="middle">Terminal</text>
+<rect class="pill" x="18" y="286" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="307" text-anchor="middle">Cursor</text>
+<rect class="pill" x="18" y="326" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="347" text-anchor="middle">Dashboard</text>
+<rect class="pill" x="18" y="366" width="166" height="32" rx="16"/>
+<text class="tx" x="101" y="387" text-anchor="middle">Python SDK</text>
+<text class="eb" x="622" y="46">CLOUD APIS</text>
+<rect class="pill" x="622" y="56" width="180" height="32" rx="16"/>
+<text class="tx" x="712" y="77" text-anchor="middle">OpenAI</text>
+<rect class="pill" x="622" y="96" width="180" height="32" rx="16"/>
+<text class="tx" x="712" y="117" text-anchor="middle">Anthropic</text>
+<rect class="pill" x="622" y="136" width="180" height="32" rx="16"/>
+<text class="tx" x="712" y="157" text-anchor="middle">Gemini</text>
+<text class="ebA" x="622" y="196">LOCAL &amp; OPEN</text>
+<rect class="pillHi" x="622" y="206" width="180" height="32" rx="16"/>
+<text class="tx" x="712" y="227" text-anchor="middle">Ollama</text>
+<rect class="pillHi" x="622" y="246" width="180" height="32" rx="16"/>
+<text class="tx" x="712" y="267" text-anchor="middle">vLLM</text>
+<rect class="pillHi" x="622" y="286" width="180" height="32" rx="16"/>
+<text class="tx" x="712" y="307" text-anchor="middle">LM Studio</text>
+<rect class="card" x="232" y="36" width="342" height="366" rx="14"/>
+<text class="h1" x="254" y="70">PraisonAI</text>
+<rect class="okb" x="378.9" y="55" width="78" height="20" rx="10"/>
+<circle class="okt" cx="388.9" cy="65" r="2.6"/>
+<text class="okt" x="395.9" y="69">Apache-2.0</text>
+<rect class="soft" x="252" y="90" width="302" height="104" rx="10"/>
+<text class="h2" x="268" y="116">Agents</text>
+<text class="sm" x="328.4" y="116">core framework</text>
+<circle class="dot" cx="274" cy="136" r="2.6"/>
+<text class="tx" x="284" y="140">Multi-agent teams &amp; workflows</text>
+<circle class="dot" cx="274" cy="158" r="2.6"/>
+<text class="tx" x="284" y="162">Memory knowledge &amp; RAG</text>
+<circle class="dot" cx="274" cy="180" r="2.6"/>
+<text class="tx" x="284" y="184">Tools MCP &amp; guardrails</text>
+<rect class="soft" x="252" y="206" width="95.3" height="50" rx="9"/>
+<text class="h2" x="264" y="228">Bot</text>
+<text class="sm" x="264" y="246">chat apps</text>
+<rect class="soft" x="355.3" y="206" width="95.3" height="50" rx="9"/>
+<text class="h2" x="367.3" y="228">Code</text>
+<text class="sm" x="367.3" y="246">terminal</text>
+<rect class="soft" x="458.7" y="206" width="95.3" height="50" rx="9"/>
+<text class="h2" x="470.7" y="228">MCP</text>
+<text class="sm" x="470.7" y="246">editors</text>
+<path class="wire" d="M184 72 H200 V382 H184"/>
+<path class="wire" d="M184 112 H200"/>
+<path class="wire" d="M184 152 H200"/>
+<path class="wire" d="M184 192 H200"/>
+<path class="wire" d="M184 262 H200"/>
+<path class="wire" d="M184 302 H200"/>
+<path class="wire" d="M184 342 H200"/>
+<path class="flow" d="M200 219 H232"/>
+<path class="wire" d="M622 72 H608 V302 H622"/>
+<path class="wire" d="M622 112 H608"/>
+<path class="wire" d="M622 152 H608"/>
+<path class="wire" d="M622 222 H608"/>
+<path class="wire" d="M622 262 H608"/>
+<path class="flowR" d="M574 219 H608"/>
 </svg>

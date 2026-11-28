@@ -115,6 +115,10 @@
   </div>
   <div class="controls">
     <button type="button" class="pill-btn" id="theme-toggle">Switch to Light</button>
+    <button type="button" class="pill-btn frame-btn" data-frame="card" aria-pressed="true">Card</button>
+    <button type="button" class="pill-btn frame-btn" data-frame="minimal" aria-pressed="false">Minimal</button>
+    <button type="button" class="pill-btn frame-btn" data-frame="none" aria-pressed="false">Frameless</button>
+    <button type="button" class="pill-btn" id="attr-toggle" aria-pressed="true">Link: On</button>
     <button type="button" class="pill-btn accent-btn" data-accent="amber" aria-pressed="true">Amber</button>
     <button type="button" class="pill-btn accent-btn" data-accent="indigo" aria-pressed="false">Indigo</button>
     <button type="button" class="pill-btn accent-btn" data-accent="teal" aria-pressed="false">Teal</button>
@@ -393,6 +397,8 @@ right:
 
   let currentTheme = 'dark'
   let currentAccent = 'amber'
+  let currentFrame = 'card'
+  let currentAttribution = true
 
   const editor = document.getElementById('yaml-editor')
   const live = document.getElementById('live-preview')
@@ -438,14 +444,32 @@ right:
   function syncAll() {
     document.documentElement.dataset.theme = currentTheme
     document.getElementById('theme-toggle').textContent = currentTheme === 'dark' ? 'Switch to Light' : 'Switch to Dark'
+    const attrBtn = document.getElementById('attr-toggle')
+    attrBtn.textContent = currentAttribution ? 'Link: On' : 'Link: Off'
+    attrBtn.setAttribute('aria-pressed', String(currentAttribution))
     document.querySelectorAll('praisonai-diagram, ai-diagram, praisonai-visual').forEach((el) => {
       el.setAttribute('theme', currentTheme)
       el.setAttribute('accent', currentAccent)
+      el.setAttribute('frame', currentFrame)
+      el.setAttribute('attribution', String(currentAttribution))
     })
   }
 
   document.getElementById('theme-toggle').addEventListener('click', () => {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark'
+    syncAll()
+  })
+
+  document.querySelectorAll('.frame-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentFrame = btn.dataset.frame
+      document.querySelectorAll('.frame-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+      syncAll()
+    })
+  })
+
+  document.getElementById('attr-toggle').addEventListener('click', () => {
+    currentAttribution = !currentAttribution
     syncAll()
   })
 
