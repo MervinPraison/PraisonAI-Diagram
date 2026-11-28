@@ -2,6 +2,7 @@
 
 **Turn Mermaid flowcharts, sequence diagrams, and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
 
+[![Docs](https://img.shields.io/badge/Docs-diagram.praison.ai-blue)](https://diagram.praison.ai)
 [![PyPI](https://img.shields.io/pypi/v/aidiagram?label=PyPI%20aidiagram)](https://pypi.org/project/aidiagram/)
 [![npm](https://img.shields.io/npm/v/aidiagram-js?label=npm%20aidiagram-js)](https://www.npmjs.com/package/aidiagram-js)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)

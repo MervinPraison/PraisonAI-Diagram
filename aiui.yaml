@@ -11,7 +11,7 @@ site:
     mode: "system"
 
 seo:
-  siteUrl: "https://mervinpraison.github.io/praisonai-diagram"
+  siteUrl: "https://diagram.praison.ai"
   titleTemplate: "%s | %s"
   defaultImage: "/icon.svg"
   robots:
