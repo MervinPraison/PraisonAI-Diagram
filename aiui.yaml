@@ -34,6 +34,7 @@ navigation:
             - guides/python-cli
             - guides/web-component
             - guides/praisonaiui
+            - guides/github-readme
             - reference/spec
     - tab: "Layouts"
       groups:

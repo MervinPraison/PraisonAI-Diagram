@@ -3,15 +3,20 @@
 **Turn Mermaid flowcharts, sequence diagrams, and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
 
 [![Docs](https://img.shields.io/badge/Docs-diagram.praison.ai-blue)](https://diagram.praison.ai)
+[![Playground](https://img.shields.io/badge/Playground-Try%20Live-amber)](https://diagram.praison.ai/play/)
 [![PyPI](https://img.shields.io/pypi/v/aidiagram?label=PyPI%20aidiagram)](https://pypi.org/project/aidiagram/)
 [![npm](https://img.shields.io/npm/v/aidiagram-js?label=npm%20aidiagram-js)](https://www.npmjs.com/package/aidiagram-js)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 
+<a href="https://diagram.praison.ai/" title="Open interactive walkthrough on diagram.praison.ai">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./docs/images/hero-light.svg" />
-  <img alt="PraisonAI Diagram turns Mermaid Markdown or YAML specs into interactive animated walkthroughs or preserves Mermaid.js fallback verbatim" src="./docs/images/hero-light.svg" width="880" />
+  <img alt="PraisonAI Diagram turns Mermaid Markdown or YAML specs into interactive animated walkthroughs or preserves Mermaid.js fallback verbatim" src="./docs/images/hero-light.svg" width="680" />
 </picture>
+</a>
+
+<sub>▶ <a href="https://diagram.praison.ai/">Open interactive walkthrough</a> · <a href="https://diagram.praison.ai/play/">Launch live playground</a> · <a href="https://diagram.praison.ai/docs/guides/github-readme">Add animated diagrams to your own GitHub README</a></sub>
 
 Keep writing ordinary **Mermaid** Markdown or pick from **8 built-in interactive layouts**. Readers get **Play/Pause walkthroughs**, **keyboard stepping (`←` / `→`)**, **hover path focus**, **click-to-inspect details**, **drag-pan & zoom**, **fullscreen**, and **1-click animated SVG + 2x PNG export** — with **strict semantic fidelity** (unsupported diagrams never convert partially).
 
@@ -275,6 +280,7 @@ edges:
 - [Web Component & Custom Plugins](./docs/guides/web-component.md)
 - [Python CLI & API](./docs/guides/python-cli.md)
 - [PraisonAIUI Integration](./docs/guides/praisonaiui.md)
+- [GitHub README.md Animated Diagrams & Action](./docs/guides/github-readme.md)
 - [Spec, Tokens & Security Reference](./docs/reference/spec.md)
 
 ## License

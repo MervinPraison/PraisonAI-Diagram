@@ -38,40 +38,48 @@
 .arrBack{fill:#e38d7f}
 .okb{fill:#1f3326}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#8fc39b}
 .dot{fill:#e0b25a}
+.pkt{fill:#e0b25a;opacity:.9}
+.pktB{fill:#e38d7f;opacity:.9}
 .bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e38d7f;letter-spacing:.08em}
 .num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}}</style>
 <rect class="bgr" x="0" y="0" width="780" height="258" rx="12"/>
 <text class="eb" x="18" y="24">GRAPH · MULTI-AGENT DAG</text>
 <path class="wire" d="M171 126 C 195 126, 184 126, 208 126"/>
 <path class="flow" d="M171 126 C 195 126, 184 126, 208 126"/>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" repeatCount="indefinite" path="M171 126 C 195 126, 184 126, 208 126" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arr" points="214,126 205,130.6 205,121.4"/>
 <rect class="edgeTag" x="158.8" y="114" width="61.4" height="24" rx="12"/>
 <text class="sm" x="189.5" y="130.5" text-anchor="middle">prompt</text>
 <path class="wire" d="M368 126 C 392 126, 381 82.5, 405 82.5"/>
 <path class="flow" d="M368 126 C 392 126, 381 82.5, 405 82.5"/>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" repeatCount="indefinite" path="M368 126 C 392 126, 381 82.5, 405 82.5" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arr" points="411,82.5 402,87.1 402,77.9"/>
 <rect class="edgeTag" x="363.4" y="92.3" width="46.2" height="24" rx="12"/>
 <text class="sm" x="386.5" y="108.8" text-anchor="middle">code</text>
 <path class="wire" d="M368 126 C 392 126, 381 169.5, 405 169.5"/>
 <path class="flow" d="M368 126 C 392 126, 381 169.5, 405 169.5"/>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" repeatCount="indefinite" path="M368 126 C 392 126, 381 169.5, 405 169.5" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arr" points="411,169.5 402,174.1 402,164.9"/>
 <rect class="edgeTag" x="355.8" y="135.8" width="61.4" height="24" rx="12"/>
 <text class="sm" x="386.5" y="152.3" text-anchor="middle">lookup</text>
 <path class="wire" d="M565 82.5 C 589 82.5, 578 126, 602 126"/>
 <path class="flow" d="M565 82.5 C 589 82.5, 578 126, 602 126"/>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" repeatCount="indefinite" path="M565 82.5 C 589 82.5, 578 126, 602 126" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arr" points="608,126 599,130.6 599,121.4"/>
 <rect class="edgeTag" x="556.6" y="92.3" width="53.8" height="24" rx="12"/>
 <text class="sm" x="583.5" y="108.8" text-anchor="middle">patch</text>
 <path class="wire" d="M565 169.5 C 589 169.5, 578 126, 602 126"/>
 <path class="flow" d="M565 169.5 C 589 169.5, 578 126, 602 126"/>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" repeatCount="indefinite" path="M565 169.5 C 589 169.5, 578 126, 602 126" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arr" points="608,126 599,130.6 599,121.4"/>
 <rect class="edgeTag" x="541.5" y="135.8" width="84" height="24" rx="12"/>
 <text class="sm" x="583.5" y="152.3" text-anchor="middle">citations</text>
 <path class="wire" d="M685.5 160.5 C 685.5 240, 291.5 240, 291.5 167.5"/>
 <path class="back" d="M685.5 160.5 C 685.5 240, 291.5 240, 291.5 167.5"/>
+<circle r="3.4" class="pktB"><animateMotion dur="2.2s" repeatCount="indefinite" path="M685.5 160.5 C 685.5 240, 291.5 240, 291.5 167.5" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arrBack" points="291.5,161.5 296.1,170.5 286.9,170.5"/>
 <rect class="edgeTag" x="461.6" y="222" width="53.8" height="24" rx="12"/>
 <text class="sm" x="488.5" y="238.5" text-anchor="middle">retry</text>

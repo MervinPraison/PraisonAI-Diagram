@@ -26,7 +26,11 @@
   ],
   "main": "./src/index.js",
   "types": "./types/index.d.ts",
+  "bin": {
+    "aidiagram-js": "./bin/cli.mjs"
+  },
   "files": [
+    "bin/**",
     "src/**",
     "types/**",
     "README.md",

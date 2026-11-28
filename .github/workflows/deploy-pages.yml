@@ -40,6 +40,9 @@ jobs:
         run: |
           aiui validate --strict
           aiui build --output site --base-path / --minify --strict
+          mkdir -p site/play
+          cp -r web/src site/play/src
+          sed "s|'../src/index.js'|'./src/index.js'|g" web/examples/index.html > site/play/index.html
           cp CNAME site/CNAME
           touch site/.nojekyll
 

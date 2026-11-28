@@ -38,14 +38,18 @@
 .arrBack{fill:#9b3b2e}
 .okb{fill:#e1eedf}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#2f6b45}
 .dot{fill:#9a6a12}
+.pkt{fill:#9a6a12;opacity:.9}
+.pktB{fill:#9b3b2e;opacity:.9}
 .bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9b3b2e;letter-spacing:.08em}
 .num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}}</style>
 <rect class="bgr" x="0" y="0" width="540" height="105" rx="12"/>
 <path class="wire" d="M245 52.5 C 269 52.5, 271 52.5, 295 52.5"/>
 <path class="flow" d="M245 52.5 C 269 52.5, 271 52.5, 295 52.5"/>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" repeatCount="indefinite" path="M245 52.5 C 269 52.5, 271 52.5, 295 52.5" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
+<circle r="3.4" class="pkt"><animateMotion dur="1.7s" begin="-0.85s" repeatCount="indefinite" path="M245 52.5 C 269 52.5, 271 52.5, 295 52.5" keyPoints="1;0" keyTimes="0;1" calcMode="linear"/></circle>
 <polygon class="arr" points="301,52.5 292,57.1 292,47.9"/>
 <polygon class="arr" points="239,52.5 248,47.9 248,57.1"/>
 <rect class="edgeTag" x="246.9" y="40.5" width="46.2" height="24" rx="12"/>

@@ -38,11 +38,13 @@
 .arrBack{fill:#9b3b2e}
 .okb{fill:#e1eedf}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#2f6b45}
 .dot{fill:#9a6a12}
+.pkt{fill:#9a6a12;opacity:.9}
+.pktB{fill:#9b3b2e;opacity:.9}
 .bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9b3b2e;letter-spacing:.08em}
 .num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}}
 .hl{fill:none;stroke:#9a6a12;stroke-width:2.6;opacity:0;animation:glow 9s infinite}@keyframes glow{0%{opacity:0}3%,13%{opacity:1}17%,100%{opacity:0}}.d0{animation-delay:2.6s}.d1{animation-delay:1.3s}.d2{animation-delay:0.0s}</style>
 <rect class="bgr" x="0" y="0" width="720" height="232" rx="12"/>
 <rect class="ring m" x="8" y="14" width="704" height="206" rx="12"/>

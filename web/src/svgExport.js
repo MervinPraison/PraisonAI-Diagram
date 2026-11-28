@@ -57,11 +57,13 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     `.arrBack{fill:${t.back}}`,
     `.okb{fill:${t.okbg}}.okt{font:600 12px ${sans};fill:${t.ok}}`,
     `.dot{fill:${t.acc}}`,
+    `.pkt{fill:${t.acc};opacity:.9}`,
+    `.pktB{fill:${t.back};opacity:.9}`,
     `.bt{font:600 12px ${mono};fill:${t.back};letter-spacing:.08em}`,
     `.num{font:650 13.5px ${mono};fill:${t.acc}}`,
     `@keyframes flow{to{stroke-dashoffset:-28}}`,
     `@keyframes flowR{to{stroke-dashoffset:28}}`,
-    `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`,
+    `@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}}`,
   ].join('\n')
 
   if (scene.glowCount > 0) {
@@ -85,6 +87,16 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
       body.push(sh.spin ? `<g class="spin">${c}</g>` : c)
     } else if (sh.kind === 'path') {
       body.push(`<path class="${sh.cls}" d="${sh.d}"/>`)
+      if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'back') {
+        const pktCls = sh.cls === 'back' ? 'pktB' : 'pkt'
+        const dur = sh.cls === 'back' ? '2.2s' : '1.7s'
+        const kp = sh.cls === 'flowR' ? '1;0' : '0;1'
+        body.push(`<circle r="3.4" class="${pktCls}"><animateMotion dur="${dur}" repeatCount="indefinite" path="${sh.d}" keyPoints="${kp}" keyTimes="0;1" calcMode="linear"/></circle>`)
+        if (sh.bidirectional) {
+          const kpRev = sh.cls === 'flowR' ? '0;1' : '1;0'
+          body.push(`<circle r="3.4" class="${pktCls}"><animateMotion dur="${dur}" begin="-0.85s" repeatCount="indefinite" path="${sh.d}" keyPoints="${kpRev}" keyTimes="0;1" calcMode="linear"/></circle>`)
+        }
+      }
     } else if (sh.kind === 'line') {
       body.push(`<line class="${sh.cls}" x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}"/>`)
     } else if (sh.kind === 'polygon') {

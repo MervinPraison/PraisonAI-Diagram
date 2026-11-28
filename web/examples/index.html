@@ -115,6 +115,7 @@
   </div>
   <div class="controls">
     <button type="button" class="pill-btn" id="theme-toggle">Switch to Light</button>
+    <button type="button" class="pill-btn" id="share-btn">Copy Share Link</button>
     <button type="button" class="pill-btn frame-btn" data-frame="card" aria-pressed="true">Card</button>
     <button type="button" class="pill-btn frame-btn" data-frame="minimal" aria-pressed="false">Minimal</button>
     <button type="button" class="pill-btn frame-btn" data-frame="none" aria-pressed="false">Frameless</button>
@@ -421,9 +422,43 @@ right:
     presetBar.appendChild(btn)
   })
 
-  editor.value = EXAMPLES[0].yaml
-  live.spec = EXAMPLES[0].yaml
+  function decodeShareSpec(b64u) {
+    const b64 = b64u.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (b64u.length % 4)) % 4)
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    return new TextDecoder().decode(bytes)
+  }
+
+  function encodeShareSpec(str) {
+    const bytes = new TextEncoder().encode(str)
+    let bin = ''
+    bytes.forEach((b) => { bin += String.fromCharCode(b) })
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  }
+
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  let initialSpec = EXAMPLES[0].yaml
+  if (hashParams.get('spec')) {
+    try {
+      const decoded = decodeShareSpec(hashParams.get('spec'))
+      if (decoded.trim()) initialSpec = decoded
+    } catch {}
+  }
+  if (['light', 'dark'].includes(hashParams.get('theme') || '')) currentTheme = hashParams.get('theme')
+  if (['amber', 'indigo', 'teal', 'rose'].includes(hashParams.get('accent') || '')) currentAccent = hashParams.get('accent')
+  if (['card', 'minimal', 'none'].includes(hashParams.get('frame') || '')) currentFrame = hashParams.get('frame')
+
+  editor.value = initialSpec
+  live.spec = initialSpec
   editor.addEventListener('input', () => { live.spec = editor.value })
+
+  document.getElementById('share-btn').addEventListener('click', () => {
+    const url = `${window.location.origin}${window.location.pathname}#spec=${encodeShareSpec(editor.value.trim())}`
+    navigator.clipboard?.writeText(url).then(() => {
+      const btn = document.getElementById('share-btn')
+      btn.textContent = 'Copied!'
+      setTimeout(() => { btn.textContent = 'Copy Share Link' }, 1400)
+    }, () => { window.location.hash = `spec=${encodeShareSpec(editor.value.trim())}` })
+  })
 
   // Populate full showcase gallery (uses <praisonai-diagram>, plus one <praisonai-visual> alias to prove coexistence)
   EXAMPLES.forEach((ex, i) => {
@@ -453,7 +488,11 @@ right:
       el.setAttribute('frame', currentFrame)
       el.setAttribute('attribution', String(currentAttribution))
     })
+    document.querySelectorAll('.accent-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.accent === currentAccent)))
+    document.querySelectorAll('.frame-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.frame === currentFrame)))
   }
+
+  syncAll()
 
   document.getElementById('theme-toggle').addEventListener('click', () => {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark'

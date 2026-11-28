@@ -259,3 +259,37 @@ test('frame modes (card/minimal/none) and attribution options parse from YAML an
   assert.equal(mmdFrameless.ok, true)
   assert.equal(compileDiagram(mmdFrameless.spec).frame, 'none')
 })
+
+test('sceneToSvg emits reduced-motion-safe SMIL animateMotion dots and README CLI syncs picture blocks', async () => {
+  const { mkdtempSync, readFileSync, rmSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { syncReadmeFile } = await import('../bin/cli.mjs')
+
+  const parsed = parseDiagramSpec('flowchart LR\n  A[Client] <--> B[Server]')
+  assert.equal(parsed.ok, true)
+  const svg = sceneToSvg(compileDiagram(parsed.spec), 'dark')
+  assert.equal((svg.match(/<animateMotion\b/g) || []).length, 2, 'bidirectional edge exports dual SMIL animateMotion packets')
+  assert.ok(svg.includes('.pkt,.pktB{display:none}'), 'SMIL packets hide under prefers-reduced-motion')
+
+  const tmp = mkdtempSync(join(tmpdir(), 'aidiagram-readme-'))
+  try {
+    const md = join(tmp, 'README.md')
+    writeFileSync(
+      md,
+      '<!-- aidiagram:start id="demo" -->\n<details>\n<summary>Source</summary>\n\n```mermaid\nflowchart LR\n  A[Build] --> B[Ship]\n```\n</details>\n<!-- aidiagram:end -->\n',
+      'utf8',
+    )
+    const res = syncReadmeFile(md, { outDir: 'images' })
+    assert.equal(res.updatedCount, 1)
+    assert.equal(res.changed, true)
+    const outMd = readFileSync(md, 'utf8')
+    assert.ok(outMd.includes('<picture>') && outMd.includes('./images/demo-dark.svg') && outMd.includes('https://diagram.praison.ai/play/#spec='))
+    assert.ok(readFileSync(join(tmp, 'images/demo-dark.svg'), 'utf8').includes('<animateMotion'))
+    // Idempotent second run
+    const res2 = syncReadmeFile(md, { outDir: 'images' })
+    assert.equal(res2.changed, false)
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+})

@@ -38,11 +38,13 @@
 .arrBack{fill:#e38d7f}
 .okb{fill:#1f3326}.okt{font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#8fc39b}
 .dot{fill:#e0b25a}
+.pkt{fill:#e0b25a;opacity:.9}
+.pktB{fill:#e38d7f;opacity:.9}
 .bt{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e38d7f;letter-spacing:.08em}
 .num{font:650 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e0b25a}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @keyframes flowR{to{stroke-dashoffset:28}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}}
 .spin{transform-origin:360px 249px;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 <rect class="bgr" x="0" y="0" width="720" height="489" rx="12"/>
 <circle class="orbit" cx="360" cy="249" r="132"/>
