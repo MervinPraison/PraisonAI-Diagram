@@ -14,6 +14,11 @@ authors = [{ name = "PraisonAI" }]
 keywords = ["mermaid", "diagram", "flowchart", "sequence-diagram", "svg", "interactive", "praisonai"]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/MervinPraison/praisonai-diagram"
+Repository = "https://github.com/MervinPraison/praisonai-diagram"
+Issues = "https://github.com/MervinPraison/praisonai-diagram/issues"
+
 [project.optional-dependencies]
 yaml = ["PyYAML>=6"]
 dev = ["pytest>=8", "PyYAML>=6"]

@@ -19,11 +19,15 @@ write_interactive_html("workflow.mmd", "workflow.html", theme="dark", accent="am
 
 Exported HTML pages work completely offline (`file://`), require zero CDN calls, and embed an accessible copy of the Apache-2.0 license and attribution notices.
 
-## Browser / Web Component (`web/`)
+## Browser / JavaScript (`aidiagram-js`)
+
+```bash
+npm install aidiagram-js
+```
 
 ```html
 <script type="module">
-  import './src/index.js'
+  import 'aidiagram-js'
 </script>
 
 <praisonai-diagram theme="auto" accent="amber">

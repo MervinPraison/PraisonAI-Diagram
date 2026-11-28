@@ -1,10 +1,19 @@
 {
-  "name": "aidiagram",
+  "name": "aidiagram-js",
   "version": "0.1.0",
   "type": "module",
   "description": "Turn Mermaid flowcharts and sequence diagrams into interactive, offline-ready animated walkthroughs (zero-dependency Web Component + ESM engine).",
   "author": "PraisonAI",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/MervinPraison/praisonai-diagram#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MervinPraison/praisonai-diagram.git",
+    "directory": "web"
+  },
+  "bugs": {
+    "url": "https://github.com/MervinPraison/praisonai-diagram/issues"
+  },
   "keywords": [
     "mermaid",
     "diagram",

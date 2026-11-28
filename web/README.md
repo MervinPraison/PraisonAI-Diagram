@@ -1,20 +1,22 @@
-# PraisonAI Diagram (`aidiagram`)
+# PraisonAI Diagram (`aidiagram-js`)
 
 Turn supported Mermaid flowcharts and sequence diagrams into interactive, offline-ready, step-by-step animated walkthroughs — with zero runtime dependencies.
 
-Authors keep writing ordinary Mermaid Markdown. Integrated sites render an interactive walkthrough (keyboard stepping, Play/Pause, hover path focus, pan/zoom, fullscreen, SVG & 2x PNG export) when the full diagram can be faithfully preserved, and fall back to classic Mermaid without losing a single arrow, note, or comment.
+Authors keep writing ordinary Mermaid Markdown. Integrated sites render an interactive walkthrough (keyboard stepping, Play/Pause, hover path focus, pan/zoom, fullscreen, source copy, and animated SVG & 2x PNG export) when the full diagram can be faithfully preserved, and fall back to classic Mermaid without losing a single arrow, note, or comment.
+
+> Python users: install the companion package [`aidiagram`](https://pypi.org/project/aidiagram/) from PyPI (`pip install aidiagram`).
 
 ## Install
 
 ```bash
-npm install aidiagram
+npm install aidiagram-js
 ```
 
 ## Quick start (HTML / Web Component)
 
 ```html
 <script type="module">
-  import 'aidiagram'
+  import 'aidiagram-js'
 </script>
 
 <praisonai-diagram theme="auto" accent="amber">
@@ -29,7 +31,7 @@ The Web Component registers `<praisonai-diagram>` (primary), `<ai-diagram>`, and
 ## Programmatic API
 
 ```js
-import { parseDiagramSpec, compileDiagram, mermaidToDiagram, sceneToSvg } from 'aidiagram'
+import { parseDiagramSpec, compileDiagram, mermaidToDiagram, sceneToSvg } from 'aidiagram-js'
 
 const spec = mermaidToDiagram(`
 flowchart LR
@@ -52,7 +54,7 @@ if (spec) {
 
 ### Native interactive layouts
 
-In addition to Mermaid, `aidiagram` supports 8 native YAML/JSON layouts: `flow`, `fan`, `loop`, `stack`, `timeline`, `map`, `graph`, and `sequence`, plus custom plugins via `registerLayout(name, fn)`.
+In addition to Mermaid, `aidiagram-js` supports 8 native YAML/JSON layouts: `flow`, `fan`, `loop`, `stack`, `timeline`, `map`, `graph`, and `sequence`, plus custom plugins via `registerLayout(name, fn)`.
 
 ## License
 
