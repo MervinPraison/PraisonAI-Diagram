@@ -60,13 +60,11 @@ flowchart LR
 
 ## Step 5: Opt Out or Fall Back Safely
 
-1. **Force classic Mermaid on any diagram** by placing `%% diagram: off` (or `%% visual: off`) at the top:
-   ```markdown
-   ```mermaid
+1. **Force classic Mermaid on any diagram** by placing `%% diagram: off` (or `%% visual: off`) at the top of your `mermaid` fence:
+   ```text
    %% diagram: off
    flowchart LR
      A --> B
-   ```
    ```
 2. **Switch views at runtime:** Every upgraded Mermaid block in PraisonAIUI includes a **Classic** button in its toolbar.
 3. **Zero silent partial conversion:** Unsupported syntax always returns `null` from `mermaidToDiagram()` so the host hands the exact original text (comments intact) to Mermaid.js.

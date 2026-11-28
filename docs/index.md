@@ -16,15 +16,13 @@ flowchart LR
   end
   subgraph Engine["2. PraisonAI Diagram"]
     IMP["Fidelity Importer<br/>Zero silent loss"]
-    LAY["8 Layout Engines<br/>Animated SVG + Pulses"]
   end
-  subgraph Output["3. Interactive Output"]
-    WEB["Web Component<br/>Play · Pan · Export"]
+  subgraph Output["3. Output"]
+    WEB["Interactive View<br/>Play · Pan · Export"]
     FB["Mermaid.js Fallback<br/>Source preserved"]
   end
   MD --> IMP
-  IMP -->|"supported"| LAY
-  LAY --> WEB
+  IMP -->|"8 layouts"| WEB
   IMP -.->|"unsupported / off"| FB
   style IMP fill:#e0b25a
 ```
