@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 219" width="880" height="219" role="img" aria-label="Six hook events firing in order across one agent turn.">
+<style>.bgr{fill:#ffffff}
+.eb{font:500 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#74756e;letter-spacing:.12em}
+.ebA{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12;letter-spacing:.12em}
+.h1{font:650 22px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
+.h2{font:600 15px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
+.tx{font:400 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#3c3d38}
+.sm{font:400 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#74756e}
+.mono{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#20211e}
+.pill{fill:#fffef8;stroke:#b8b7ab;stroke-width:1}
+.pillHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.2}
+.card{fill:#fffef8;stroke:#20211e;stroke-width:1.4}
+.soft{fill:#f3f0e6;stroke:#b8b7ab;stroke-width:1}
+.dash{fill:none;stroke:#9a6a12;stroke-width:1.4;stroke-dasharray:6 6}
+.wire{fill:none;stroke:#b8b7ab;stroke-width:1.4}
+.life{fill:none;stroke:#b8b7ab;stroke-width:1.2;stroke-dasharray:4 4}
+.flow{fill:none;stroke:#9a6a12;stroke-width:1.6;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}
+.flowR{fill:none;stroke:#9a6a12;stroke-width:1.6;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}
+.back{fill:none;stroke:#9b3b2e;stroke-width:1.6;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}
+.box{fill:#fffef8;stroke:#20211e;stroke-width:1.4}
+.boxHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.6}
+.boxBack{fill:#fffef8;stroke:#9b3b2e;stroke-width:1.6;stroke-dasharray:4 3}
+.node{fill:#fffef8;stroke:#20211e;stroke-width:1.4}
+.nodeHi{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.6}
+.nodeBack{fill:#fffef8;stroke:#9b3b2e;stroke-width:1.6;stroke-dasharray:4 3}
+.orbit{fill:none;stroke:#b8b7ab;stroke-width:1.4}
+.orbitF{fill:none;stroke:#9a6a12;stroke-width:2;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}
+.ring{fill:none;stroke:#20211e;stroke-width:1.3}
+.ring.m{stroke-dasharray:7 6;stroke:#9a6a12;animation:flow 2.4s linear infinite}
+.inner{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.4}
+.lab{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#20211e;letter-spacing:.06em}
+.q{font:italic 400 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#74756e}
+.p{font:500 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
+.edgeTag{fill:#fffef8;stroke:#b8b7ab;stroke-width:1}
+.noteBox{fill:#efe6cf;stroke:#9a6a12;stroke-width:1.2;stroke-dasharray:4 3}
+.noteTx{font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#20211e}
+.arr{fill:#9a6a12}
+.arrBack{fill:#9b3b2e}
+.okb{fill:#e1eedf}.okt{font:600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#2f6b45}
+.dot{fill:#9a6a12}
+.bt{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9b3b2e;letter-spacing:.08em}
+.num{font:650 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#9a6a12}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes flowR{to{stroke-dashoffset:28}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hl{fill:none;stroke:#9a6a12;stroke-width:2.6;opacity:0;animation:glow 9s infinite}@keyframes glow{0%{opacity:0}3%,13%{opacity:1}17%,100%{opacity:0}}.d0{animation-delay:6.5s}.d1{animation-delay:5.2s}.d2{animation-delay:3.9s}.d3{animation-delay:2.6s}.d4{animation-delay:1.3s}.d5{animation-delay:0.0s}</style>
+<rect class="bgr" x="0" y="0" width="880" height="219" rx="12"/>
+<text class="eb" x="20" y="24">TIMELINE · LIFECYCLE HOOKS</text>
+<path class="wire" d="M20 132 H860"/>
+<path class="flow" d="M20 132 H860"/>
+<circle class="box" cx="135" cy="132" r="8"/>
+<circle class="hl d5" cx="135" cy="132" r="13"/>
+<path class="wire" d="M135 123 V112"/>
+<text class="mono" x="135" y="91" text-anchor="middle">before_agent</text>
+<text class="sm" x="135" y="107" text-anchor="middle">load memory</text>
+<circle class="box" cx="257" cy="132" r="8"/>
+<circle class="hl d4" cx="257" cy="132" r="13"/>
+<path class="wire" d="M257 141 V152"/>
+<text class="mono" x="257" y="168" text-anchor="middle">before_llm</text>
+<text class="sm" x="257" y="184" text-anchor="middle">prompt final</text>
+<circle class="boxHi" cx="379" cy="132" r="8"/>
+<circle class="hl d3" cx="379" cy="132" r="13"/>
+<path class="wire" d="M379 123 V112"/>
+<text class="mono" x="379" y="91" text-anchor="middle">before_tool</text>
+<text class="sm" x="379" y="107" text-anchor="middle">approve / block</text>
+<circle class="box" cx="501" cy="132" r="8"/>
+<circle class="hl d2" cx="501" cy="132" r="13"/>
+<path class="wire" d="M501 141 V152"/>
+<text class="mono" x="501" y="168" text-anchor="middle">after_tool</text>
+<text class="sm" x="501" y="184" text-anchor="middle">audit log</text>
+<circle class="box" cx="623" cy="132" r="8"/>
+<circle class="hl d1" cx="623" cy="132" r="13"/>
+<path class="wire" d="M623 123 V112"/>
+<text class="mono" x="623" y="91" text-anchor="middle">after_llm</text>
+<text class="sm" x="623" y="107" text-anchor="middle">verify schema</text>
+<circle class="box" cx="745" cy="132" r="8"/>
+<circle class="hl d0" cx="745" cy="132" r="13"/>
+<path class="wire" d="M745 141 V152"/>
+<text class="mono" x="745" y="168" text-anchor="middle">after_agent</text>
+<text class="sm" x="745" y="184" text-anchor="middle">reply ready</text>
+</svg>

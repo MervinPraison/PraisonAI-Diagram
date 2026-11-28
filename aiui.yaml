@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=https://ui.praison.ai/aiui.schema.json
+schemaVersion: 1
+
+site:
+  title: "PraisonAI Diagram"
+  description: "Turn Mermaid flowcharts, sequence diagrams, and YAML specs into interactive, offline animated walkthroughs."
+  ui: "shadcn"
+  theme:
+    preset: "paper"
+    radius: "md"
+    mode: "system"
+
+seo:
+  siteUrl: "https://mervinpraison.github.io/praisonai-diagram"
+  titleTemplate: "%s | %s"
+  defaultImage: "/icon.svg"
+  robots:
+    index: true
+    follow: true
+
+navigation:
+  tabs:
+    - tab: "Get Started"
+      groups:
+        - group: "Start Here"
+          icon: rocket
+          pages:
+            - index
+            - getting-started/quickstart
+            - getting-started/mermaid
+        - group: "Guides"
+          icon: book-open
+          pages:
+            - guides/python-cli
+            - guides/web-component
+            - guides/praisonaiui
+            - reference/spec
+    - tab: "Layouts"
+      groups:
+        - group: "Layout Gallery"
+          icon: sparkles
+          pages:
+            - layouts/index
+            - layouts/flow
+            - layouts/graph
+            - layouts/sequence
+            - layouts/loop
+            - layouts/stack
+            - layouts/fan
+            - layouts/timeline
+            - layouts/map
+
+footer:
+  socials:
+    github: "https://github.com/MervinPraison/praisonai-diagram"
+    x: "https://x.com/MervinPraison"
+    youtube: "https://youtube.com/@MervinPraison"
+  links:
+    - header: "Packages"
+      items:
+        - label: "PyPI (aidiagram)"
+          href: "https://pypi.org/project/aidiagram/"
+        - label: "npm (aidiagram-js)"
+          href: "https://www.npmjs.com/package/aidiagram-js"
+        - label: "GitHub"
+          href: "https://github.com/MervinPraison/praisonai-diagram"
+    - header: "PraisonAI"
+      items:
+        - label: "PraisonAIUI"
+          href: "https://github.com/MervinPraison/PraisonAIUI"
+        - label: "PraisonAI Docs"
+          href: "https://docs.praison.ai"
+
+search:
+  enabled: true
+
+content:
+  docs:
+    dir: "./docs"
+    editLink:
+      pattern: "https://github.com/MervinPraison/praisonai-diagram/edit/main/docs/:path"
+    lastUpdated: true
+    feedback:
+      issues: "https://github.com/MervinPraison/praisonai-diagram/issues/new"
+    include:
+      - "**/*.md"
+    nav:
+      mode: manual
+
+templates:
+  docs:
+    layout: "ThreeColumnLayout"
+    slots:
+      header: { ref: "header_main" }
+      left: { ref: "sidebar_docs" }
+      main: { type: "DocContent" }
+      footer: { ref: "footer_main" }
+
+components:
+  header_main:
+    type: "Header"
+    props:
+      logoText: "PraisonAI Diagram"
+
+  footer_main:
+    type: "Footer"
+    props:
+      text: "© 2026 PraisonAI · Apache-2.0"
+
+  sidebar_docs:
+    type: "DocsSidebar"
+    props:
+      source: "docs-nav"
+
+routes:
+  - match: "/docs/**"
+    template: "docs"

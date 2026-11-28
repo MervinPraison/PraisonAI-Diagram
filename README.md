@@ -1,55 +1,274 @@
-# PraisonAI Diagram (`aidiagram`)
+# PraisonAI Diagram
 
-Turn supported Mermaid flowcharts and sequence diagrams into interactive, offline-ready, step-by-step animated walkthroughs — with zero runtime dependencies.
+**Turn Mermaid flowcharts, sequence diagrams, and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
 
-Authors keep writing ordinary Mermaid Markdown. Integrated sites render an interactive walkthrough (keyboard stepping, Play/Pause, hover path highlighting, pan/zoom, fullscreen, source copy, and animated SVG + 2x PNG export) when the entire diagram can be faithfully preserved, and fall back to classic Mermaid without silently dropping arrows, notes, or comments.
+[![PyPI](https://img.shields.io/pypi/v/aidiagram?label=PyPI%20aidiagram)](https://pypi.org/project/aidiagram/)
+[![npm](https://img.shields.io/npm/v/aidiagram-js?label=npm%20aidiagram-js)](https://www.npmjs.com/package/aidiagram-js)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 
-## Python (`aidiagram`)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/hero-light.svg" />
+  <img alt="PraisonAI Diagram turns Mermaid Markdown or YAML specs into interactive animated walkthroughs or preserves Mermaid.js fallback verbatim" src="./docs/images/hero-light.svg" width="880" />
+</picture>
 
-```bash
-python -m pip install aidiagram
-aidiagram html workflow.mmd --out workflow.html
-```
+Keep writing ordinary **Mermaid** Markdown or pick from **8 built-in interactive layouts**. Readers get **Play/Pause walkthroughs**, **keyboard stepping (`←` / `→`)**, **hover path focus**, **click-to-inspect details**, **drag-pan & zoom**, **fullscreen**, and **1-click animated SVG + 2x PNG export** — with **strict semantic fidelity** (unsupported diagrams never convert partially).
 
+---
+
+## Step-by-Step Quick Start
+
+### Option 1 — Python CLI & Offline HTML (`aidiagram`)
+
+1. **Install from PyPI:**
+   ```bash
+   python -m pip install aidiagram
+   ```
+2. **Create a Mermaid file (`workflow.mmd`):**
+   ```mermaid
+   flowchart LR
+     A[Open pull request] --> B[Review changes]
+     B --> C[Maintainer decides whether to merge]
+   ```
+3. **Export a self-contained offline HTML page:**
+   ```bash
+   aidiagram html workflow.mmd --out workflow.html
+   ```
+4. **Open `workflow.html`** directly in any browser (`file://`, zero CDN calls, Apache-2.0 license + notices embedded).
+
+**Python API:**
 ```python
 from aidiagram import write_interactive_html, mermaid_to_diagram
 
 write_interactive_html("workflow.mmd", "workflow.html", theme="dark", accent="amber")
+spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")
 ```
 
-Exported HTML pages work completely offline (`file://`), require zero CDN calls, and embed an accessible copy of the Apache-2.0 license and attribution notices.
+### Option 2 — HTML Web Component / JavaScript (`aidiagram-js`)
 
-## Browser / JavaScript (`aidiagram-js`)
+1. **Install from npm:**
+   ```bash
+   npm install aidiagram-js
+   ```
+2. **Drop `<praisonai-diagram>` onto any page:**
+   ```html
+   <script type="module">
+     import 'aidiagram-js'
+   </script>
 
-```bash
-npm install aidiagram-js
-```
+   <praisonai-diagram theme="auto" accent="amber">
+   flowchart LR
+     A[Open pull request] --> B[Review changes]
+     B --> C[Maintainer decides whether to merge]
+   </praisonai-diagram>
+   ```
+3. **Or compile programmatically in React / Vue / Node:**
+   ```js
+   import { parseDiagramSpec, compileDiagram, sceneToSvg } from 'aidiagram-js'
 
-```html
-<script type="module">
-  import 'aidiagram-js'
-</script>
+   const parsed = parseDiagramSpec('flowchart LR\n  A[Client] <-->|Sync| B[Server]')
+   if (parsed.ok) {
+     const svg = sceneToSvg(compileDiagram(parsed.spec), 'dark')
+   }
+   ```
 
-<praisonai-diagram theme="auto" accent="amber">
+### Option 3 — Docs Sites (`PraisonAIUI`)
+
+1. **Keep writing standard ```` ```mermaid ```` fences** — supported flowcharts and sequence diagrams upgrade automatically with a 1-click **Classic** toggle.
+2. **Use ```` ```diagram ```` fences** for the 8 native layouts with descriptions, CLI code snippets, and clickable links.
+3. **Opt out per diagram** with `%% diagram: off` (or `%% visual: off`) on line 1.
+
+---
+
+## Mermaid Drop-in Examples (Zero Silent Loss)
+
+### Bidirectional Sync (`A <--> B`)
+
+```mermaid
 flowchart LR
-  A[Open pull request] --> B[Review changes]
-  B --> C[Maintainer decides whether to merge]
-</praisonai-diagram>
+  A["Client State<br/>Browser / CLI"] <-->|"Sync"| B["Server State<br/>API / Store"]
 ```
 
-## Supported Mermaid Subset (Strict Semantic Fidelity)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/bidir-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/bidir-light.svg" />
+  <img alt="Bidirectional flowchart preserving arrowheads on both ends of A and B" src="./docs/images/bidir-light.svg" width="880" />
+</picture>
 
-| Input | Behaviour |
+### Sequence Diagram with Participant Notes
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant A as Author
+  participant B as Reviewer
+  A->>B: Open pull request
+  Note over B: Manual approval required
+  B-->>A: Approved & ready
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/seq-note-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/seq-note-light.svg" />
+  <img alt="Sequence diagram showing Note over Reviewer anchored on the lifeline" src="./docs/images/seq-note-light.svg" width="880" />
+</picture>
+
+### Strict Fidelity Contract
+
+| Mermaid Input | Result |
 |---|---|
-| `flowchart` / `graph` (`LR`, `TB`, `TD`, ≤ 14 nodes) | Interactive graph with subgraphs (1 level), chained arrows, `&` fan-in/out, edge labels, solid/dashed/thick, bidirectional (`<-->`, `<==>`, `<-.->`), and undirected (`---`) connectors |
-| `sequenceDiagram` (≤ 6 actors) | Interactive sequence with `participant`/`actor` aliases, solid/dashed arrows, self-calls, `autonumber`, and `Note over / left of / right of` |
-| Unsupported / oversized / opted-out (`gantt`, `erDiagram`, `quadrantChart`, `RL`/`BT`, nested subgraphs, `alt`/`loop`/`rect`/`box`, `click`, `direction`, `o--o`/`x--x`, truncated fences, `%% diagram: off`, `%% visual: off`) | Fails closed (`null`): host passes the verbatim original Mermaid source (including comments) unchanged to Mermaid.js, or displays the preserved source in standalone mode |
+| `flowchart` / `graph` (`LR`, `TB`, `TD`, ≤ 14 nodes), single-level `subgraph`, `<-->` bidirectional, `---` undirected, `-->` / `-.->` / `==>` | Upgraded to interactive walkthrough |
+| `sequenceDiagram` (≤ 6 actors), `autonumber`, self-calls, `Note over / left of / right of` | Upgraded to interactive sequence walkthrough |
+| `gantt`, `erDiagram`, `quadrantChart`, `RL`/`BT`, nested subgraphs, `alt`/`loop`/`rect`/`box`, `click`, `direction`, `o--o`/`x--x`, truncated fences, `%% diagram: off` | Fails closed (`null`) — original source passed unchanged to Mermaid.js (or shown with Copy in standalone mode) |
 
-## Repository Layout
+---
 
-- `packages/pypi/aidiagram/` — Public Python package (`aidiagram` on PyPI) with bundled versioned browser runtime
-- `web/` — Zero-dependency ESM engine, 8 built-in layouts, Mermaid importer, `<praisonai-diagram>` Web Component, TypeScript declarations, tests, and interactive gallery
-- `tests/` — Shared Mermaid fidelity and offline HTML license regression tests
+## All 8 Built-in Interactive Layouts
+
+Every layout supports light & dark themes, 4 accent presets (`amber`, `indigo`, `teal`, `rose`), click-to-inspect `description`/`code`/`href`, keyboard navigation, and animated SVG + 2x PNG export.
+
+| Layout | Best For | Docs Guide |
+|---|---|---|
+| **`flow`** | Sequential steps with optional return/rollback arrow | [docs/layouts/flow.md](./docs/layouts/flow.md) |
+| **`graph`** | Multi-branch DAGs, cycles, subgraphs, bidirectional flows | [docs/layouts/graph.md](./docs/layouts/graph.md) |
+| **`sequence`** | Protocols, API handshakes, self-calls, participant notes | [docs/layouts/sequence.md](./docs/layouts/sequence.md) |
+| **`loop`** | Continuous autonomous cycles (Plan → Act → Observe → Reflect) | [docs/layouts/loop.md](./docs/layouts/loop.md) |
+| **`stack`** | Concentric architecture or control layers | [docs/layouts/stack.md](./docs/layouts/stack.md) |
+| **`fan`** | One source fanning out to 2–10 backends or tools | [docs/layouts/fan.md](./docs/layouts/fan.md) |
+| **`timeline`** | Ordered lifecycle events or hooks along one run | [docs/layouts/timeline.md](./docs/layouts/timeline.md) |
+| **`map`** | 3-column Inputs → Core Platform → Outputs ecosystem map | [docs/layouts/map.md](./docs/layouts/map.md) |
+
+### 1. Flow — Pipeline with Rollback
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/flow-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/flow-light.svg" />
+  <img alt="Flow layout showing a 4-step pipeline with an animated rollback arrow" src="./docs/images/flow-light.svg" width="880" />
+</picture>
+
+<details>
+<summary>View YAML spec</summary>
+
+```yaml
+type: flow
+label: "OpenShip turns a feature branch into a reviewed, CI-green draft PR."
+eyebrow: Flow · 4-step pipeline
+numbered: true
+steps:
+  - {title: praisonai ship, note: "Secret guard, AI PR text, draft PR"}
+  - {title: Self-Review, note: "Lockfile-filtered diff, typed findings"}
+  - {title: PR Steward, note: "Fix CI, conflicts & threads (3-try cap)", highlight: true}
+  - {title: Approvals & Merge, note: ".praisonai/approvals.yml; human merges", fallback: true}
+back: {from: 4, to: 3, label: "changes requested"}
+```
+</details>
+
+### 2. Graph — Layered Multi-Agent DAG
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/graph-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/graph-light.svg" />
+  <img alt="Graph layout showing a layered multi-agent routing DAG with retry arc" src="./docs/images/graph-light.svg" width="880" />
+</picture>
+
+<details>
+<summary>View YAML spec</summary>
+
+```yaml
+type: graph
+label: "Incoming requests route through policy guardrails to specialized agents and a verifier."
+eyebrow: Graph · Multi-Agent DAG
+direction: LR
+nodes:
+  - {id: client, title: Client, note: "Web · CLI · Bot"}
+  - {id: router, title: Router Agent, note: "Intent + policy", highlight: true}
+  - {id: coder, title: Code Agent, note: "Repo + tests"}
+  - {id: docs, title: Research Agent, note: "Docs + RAG"}
+  - {id: verify, title: Verifier, note: "Quality gate"}
+edges:
+  - {from: client, to: router, label: "prompt"}
+  - {from: router, to: coder, label: "code"}
+  - {from: router, to: docs, label: "lookup"}
+  - {from: coder, to: verify, label: "patch"}
+  - {from: docs, to: verify, label: "citations"}
+  - {from: verify, to: router, label: "retry", fallback: true}
+```
+</details>
+
+### 3. Sequence — Streaming Handshake with Notes
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/sequence-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/sequence-light.svg" />
+  <img alt="Sequence layout showing a WebSocket ticket handshake with self-call and participant note" src="./docs/images/sequence-light.svg" width="880" />
+</picture>
+
+### 4. Loop — Autonomous Agent Cycle
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/loop-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/loop-light.svg" />
+  <img alt="Loop layout showing Plan, Act, Observe, and Reflect orbiting a central invariant" src="./docs/images/loop-light.svg" width="880" />
+</picture>
+
+### 5. Stack — Concentric Control Layers
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/stack-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/stack-light.svg" />
+  <img alt="Stack layout showing Prompt inside Context inside Harness" src="./docs/images/stack-light.svg" width="880" />
+</picture>
+
+### 6. Fan — One Agent to Eight Backends
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/fan-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/fan-light.svg" />
+  <img alt="Fan layout showing one Agent fanning out to eight sandbox backends" src="./docs/images/fan-light.svg" width="880" />
+</picture>
+
+### 7. Timeline — Lifecycle Hooks
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/timeline-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/timeline-light.svg" />
+  <img alt="Timeline layout showing six ordered hook events during an agent run" src="./docs/images/timeline-light.svg" width="880" />
+</picture>
+
+### 8. Map — Ecosystem Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/map-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/map-light.svg" />
+  <img alt="Map layout showing inputs on the left, core platform in the center, and models on the right" src="./docs/images/map-light.svg" width="880" />
+</picture>
+
+---
+
+## Interactive Playground & Documentation Site
+
+- **Browse the interactive docs locally with PraisonAIUI:**
+  ```bash
+  pip install aiui
+  aiui validate --strict
+  aiui build --output aiui-output/
+  aiui serve --output aiui-output/ --port 8000
+  ```
+- **Try the live browser playground** (`web/examples/index.html`):
+  ```bash
+  cd web && npm run serve
+  # Open http://127.0.0.1:4173/examples/index.html
+  ```
+
+### Documentation Map
+
+- [Overview & Quick Start](./docs/getting-started/quickstart.md)
+- [Keep Writing Mermaid](./docs/getting-started/mermaid.md)
+- [All 8 Layout Guides](./docs/layouts/index.md) — [Flow](./docs/layouts/flow.md) · [Graph](./docs/layouts/graph.md) · [Sequence](./docs/layouts/sequence.md) · [Loop](./docs/layouts/loop.md) · [Stack](./docs/layouts/stack.md) · [Fan](./docs/layouts/fan.md) · [Timeline](./docs/layouts/timeline.md) · [Map](./docs/layouts/map.md)
+- [Web Component & Custom Plugins](./docs/guides/web-component.md)
+- [Python CLI & API](./docs/guides/python-cli.md)
+- [PraisonAIUI Integration](./docs/guides/praisonaiui.md)
+- [Spec, Tokens & Security Reference](./docs/reference/spec.md)
 
 ## License
 

@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 dist/
 dist-candidates/
+aiui-output/
 build/
 *.egg-info/
 .pytest_cache/
