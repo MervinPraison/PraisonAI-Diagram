@@ -2,24 +2,24 @@ import { addEyebrow, addLines, clampWidth, finalizeConnections, fitLines, normIt
 
 /** Loop layout: 3-8 numbered nodes on a circle with an orbiting dot. */
 export function compileLoop(spec) {
-  const W = Math.max(560, clampWidth(spec.width))
   const rawNodes = Array.isArray(spec.nodes) ? spec.nodes : []
   if (rawNodes.length < 3 || rawNodes.length > 8) throw new Error("loop: 'nodes' needs 3-8 items")
   const items = rawNodes.map((n, i) => normItem(n, `node-${i + 1}`))
+  const W = Math.max(560, clampWidth(spec.width, items.length <= 6 ? 720 : 820))
 
   const shapes = []
   const top = addEyebrow(shapes, spec, W)
-  let r = Number(spec.radius) || (items.length <= 6 ? 145 : 185)
-  let labW = items.length <= 6 ? 185 : 145
-  if (W / 2 - r - 50 < labW) {
-    r = Math.max(100, Math.floor(W / 2 - 50 - labW))
-    labW = Math.max(90, Math.floor(W / 2 - r - 50))
+  let r = Number(spec.radius) || (items.length <= 6 ? 132 : 168)
+  let labW = items.length <= 6 ? 170 : 145
+  if (W / 2 - r - 48 < labW) {
+    r = Math.max(100, Math.floor(W / 2 - 48 - labW))
+    labW = Math.max(96, Math.floor(W / 2 - r - 48))
   }
-  const firstTitle = fitLines(items[0].title, labW, 15)
-  const firstNote = items[0].note ? fitLines(items[0].note, labW, 12) : { lines: [], px: 12 }
-  const firstBlock = 18 * (firstTitle.lines.length - 1) + 15 * firstNote.lines.length
+  const firstTitle = fitLines(items[0].title, labW, 16)
+  const firstNote = items[0].note ? fitLines(items[0].note, labW, 13.5) : { lines: [], px: 13.5 }
+  const firstBlock = 20 * (firstTitle.lines.length - 1) + 17 * firstNote.lines.length
   const cx = W / 2
-  const cy = top + 70 + firstBlock + 16 + r
+  const cy = top + 68 + firstBlock + 14 + r
 
   shapes.push({ kind: 'circle', cx, cy, r, cls: 'orbit' })
   shapes.push({ kind: 'circle', cx, cy, r, cls: 'orbitF' })
@@ -55,22 +55,22 @@ export function compileLoop(spec) {
     shapes.push({ kind: 'circle', cx: r1(x), cy: r1(y), r: 20, cls: nodeCls, nodeId: id })
     shapes.push({ kind: 'text', x: r1(x), y: r1(y + 4), text: String(i + 1).padStart(2, '0'), cls: 'num', anchor: 'middle', nodeId: id })
 
-    const tFit = fitLines(it.title, labW, 15)
-    const nFit = it.note ? fitLines(it.note, labW, 12) : { lines: [], px: 12 }
-    const block = 18 * (tFit.lines.length - 1) + 15 * nFit.lines.length
+    const tFit = fitLines(it.title, labW, 16)
+    const nFit = it.note ? fitLines(it.note, labW, 13.5) : { lines: [], px: 13.5 }
+    const block = 20 * (tFit.lines.length - 1) + 17 * nFit.lines.length
     const dx = x - cx
     let tx; let ty; let anc
     if (Math.abs(dx) < 1) {
-      tx = x; ty = y < cy ? y - 30 - block : y + 40; anc = 'middle'
+      tx = x; ty = y < cy ? y - 32 - block : y + 42; anc = 'middle'
     } else if (dx > 0) {
       tx = x + 30; ty = y - 6; anc = 'start'
     } else {
       tx = x - 30; ty = y - 6; anc = 'end'
     }
-    addLines(shapes, tx, ty, tFit.lines, 'h2', anc, 18, tFit.px, 15, id)
-    const noteY = ty + 18 * (tFit.lines.length - 1) + 18
-    addLines(shapes, tx, noteY, nFit.lines, 'sm', anc, 15, nFit.px, 12, id)
-    bottom = Math.max(bottom, noteY + 15 * nFit.lines.length)
+    addLines(shapes, tx, ty, tFit.lines, 'h2', anc, 20, tFit.px, 16, id)
+    const noteY = ty + 20 * (tFit.lines.length - 1) + 19
+    addLines(shapes, tx, noteY, nFit.lines, 'sm', anc, 17, nFit.px, 13.5, id)
+    bottom = Math.max(bottom, noteY + 17 * nFit.lines.length)
 
     nodes.push({ ...it, index: i, x: r1(x - 20), y: r1(y - 20), w: 40, h: 40, connectedNodeIds: [], connectedEdgeIndices: [] })
   })

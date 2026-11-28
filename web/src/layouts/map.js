@@ -2,15 +2,15 @@ import { PAD, clampWidth, finalizeConnections, normItem, r1, shrink, tw } from '
 
 /** Map layout: three columns (inputs -> central product -> outputs) + optional dashed footer. */
 export function compileMap(spec) {
-  const W = Math.max(760, clampWidth(spec.width))
+  const W = Math.max(720, clampWidth(spec.width, 820))
   const center = spec.center && typeof spec.center === 'object' && !Array.isArray(spec.center) ? spec.center : null
   if (!center?.title) throw new Error("map: 'center.title' is required")
 
-  const lw = 170
-  const rw = 186
-  const cw = W - 2 * PAD - lw - rw - 112
+  const lw = 166
+  const rw = 180
+  const cw = W - 2 * PAD - lw - rw - 96
   const lx = PAD
-  const cxx = PAD + lw + 56
+  const cxx = PAD + lw + 48
   const rx = W - PAD - rw
   const top = PAD + 2
   const shapes = []
@@ -33,13 +33,13 @@ export function compileMap(spec) {
       for (const rawIt of grp.items ?? []) {
         const it = normItem(rawIt, `${side}-${nodes.length + 1}`)
         const id = it.id
-        const tpx = shrink(it.title, w - 16, 13)
-        shapes.push({ kind: 'rect', x, y, w, h: 28, rx: 14, cls: grp.accent || it.highlight ? 'pillHi' : 'pill', nodeId: id })
-        shapes.push({ kind: 'text', x: r1(x + w / 2), y: r1(y + 18.5), text: it.title, cls: 'tx', anchor: 'middle', fontSize: tpx !== 13 ? tpx : undefined, nodeId: id })
-        nodes.push({ ...it, highlight: Boolean(grp.accent || it.highlight), index: nodes.length, x, y, w, h: 28, connectedNodeIds: [], connectedEdgeIndices: [] })
+        const tpx = shrink(it.title, w - 16, 14.5)
+        shapes.push({ kind: 'rect', x, y, w, h: 32, rx: 16, cls: grp.accent || it.highlight ? 'pillHi' : 'pill', nodeId: id })
+        shapes.push({ kind: 'text', x: r1(x + w / 2), y: r1(y + 21), text: it.title, cls: 'tx', anchor: 'middle', fontSize: tpx !== 14.5 ? tpx : undefined, nodeId: id })
+        nodes.push({ ...it, highlight: Boolean(grp.accent || it.highlight), index: nodes.length, x, y, w, h: 32, connectedNodeIds: [], connectedEdgeIndices: [] })
         ids.push(id)
-        ys.push(y + 14)
-        y += 36
+        ys.push(y + 16)
+        y += 40
       }
       y += 8
     }

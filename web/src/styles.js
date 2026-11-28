@@ -52,9 +52,11 @@ export const ELEMENT_CSS = `
 
 .pv-title {
   display: flex;
+  flex: 1 1 8rem;
   align-items: center;
   gap: 8px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .pv-kind {
@@ -75,12 +77,12 @@ export const ELEMENT_CSS = `
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 420px;
 }
 
 .pv-actions {
   display: flex;
   flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
 }
@@ -135,7 +137,7 @@ export const ELEMENT_CSS = `
 .pv-stage {
   position: relative;
   overflow: auto;
-  padding: 12px;
+  padding: 10px 12px;
   background: var(--v-bg);
   cursor: grab;
 }
@@ -182,49 +184,49 @@ export const ELEMENT_CSS = `
 }
 
 /* SVG token styling */
-.pv-svg .eb { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-muted); letter-spacing: 0.12em; }
-.pv-svg .ebA { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); letter-spacing: 0.12em; }
+.pv-svg .eb { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-muted); letter-spacing: 0.1em; }
+.pv-svg .ebA { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); letter-spacing: 0.1em; }
 .pv-svg .h1 { font: 650 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
-.pv-svg .h2 { font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
-.pv-svg .tx { font: 400 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-body); }
-.pv-svg .sm { font: 400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
-.pv-svg .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); }
-.pv-svg .lab { font: 650 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); letter-spacing: 0.06em; }
-.pv-svg .q { font: italic 400 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
-.pv-svg .p { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
-.pv-svg .bt { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-back); letter-spacing: 0.08em; }
-.pv-svg .num { font: 650 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
+.pv-svg .h2 { font: 600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .tx { font: 500 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-body); }
+.pv-svg .sm { font: 400 13.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
+.pv-svg .mono { font: 500 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); }
+.pv-svg .lab { font: 650 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ink); letter-spacing: 0.05em; }
+.pv-svg .q { font: italic 400 13.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-muted); }
+.pv-svg .p { font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
+.pv-svg .bt { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-back); letter-spacing: 0.08em; }
+.pv-svg .num { font: 650 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); }
 
-.pv-svg .pill { fill: var(--v-card); stroke: var(--v-line); stroke-width: 1; }
-.pv-svg .pillHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.2; }
-.pv-svg .card { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
-.pv-svg .soft { fill: var(--v-soft); stroke: var(--v-line); stroke-width: 1; }
-.pv-svg .dash { fill: none; stroke: var(--v-acc); stroke-width: 1.4; stroke-dasharray: 6 6; }
-.pv-svg .box { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
-.pv-svg .boxHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.6; }
-.pv-svg .boxBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.6; stroke-dasharray: 4 3; }
-.pv-svg .node { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.4; }
-.pv-svg .nodeHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.6; }
-.pv-svg .nodeBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.6; stroke-dasharray: 4 3; }
-.pv-svg .ring { fill: transparent; stroke: var(--v-ink); stroke-width: 1.3; }
+.pv-svg .pill { fill: var(--v-card); stroke: color-mix(in srgb, var(--v-ink) 24%, var(--v-line)); stroke-width: 1.2; }
+.pv-svg .pillHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.4; }
+.pv-svg .card { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.5; }
+.pv-svg .soft { fill: var(--v-soft); stroke: var(--v-line); stroke-width: 1.1; }
+.pv-svg .dash { fill: none; stroke: var(--v-acc); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.pv-svg .box { fill: var(--v-card); stroke: color-mix(in srgb, var(--v-ink) 26%, var(--v-line)); stroke-width: 1.5; }
+.pv-svg .boxHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.7; }
+.pv-svg .boxBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.7; stroke-dasharray: 4 3; }
+.pv-svg .node { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.5; }
+.pv-svg .nodeHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.7; }
+.pv-svg .nodeBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.7; stroke-dasharray: 4 3; }
+.pv-svg .ring { fill: transparent; stroke: var(--v-ink); stroke-width: 1.4; }
 .pv-svg .ring.m { stroke-dasharray: 7 6; stroke: var(--v-acc); animation: pv-flow 2.4s linear infinite; }
-.pv-svg .inner { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.4; }
-.pv-svg .edgeTag { fill: var(--v-card); stroke: var(--v-line); stroke-width: 1; }
-.pv-svg .noteBox { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.2; stroke-dasharray: 4 3; }
-.pv-svg .noteTx { font: 500 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
+.pv-svg .inner { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.5; }
+.pv-svg .edgeTag { fill: var(--v-card); stroke: color-mix(in srgb, var(--v-ink) 22%, var(--v-line)); stroke-width: 1.1; }
+.pv-svg .noteBox { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.3; stroke-dasharray: 4 3; }
+.pv-svg .noteTx { font: 500 13.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ink); }
 .pv-svg .okb { fill: var(--v-okbg); }
-.pv-svg .okt { font: 600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ok); }
+.pv-svg .okt { font: 600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--v-ok); }
 .pv-svg .dot { fill: var(--v-acc); }
 .pv-svg .arr { fill: var(--v-acc); }
 .pv-svg .arrBack { fill: var(--v-back); }
 
-.pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
+.pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
 .pv-svg .life { fill: none; stroke: var(--v-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
-.pv-svg .orbit { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
-.pv-svg .orbitF { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 3 12; animation: pv-flow 1.8s linear infinite; }
-.pv-svg .flow { fill: none; stroke: var(--v-acc); stroke-width: 1.8; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
-.pv-svg .flowR { fill: none; stroke: var(--v-acc); stroke-width: 1.8; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
-.pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 1.8; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .orbit { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
+.pv-svg .orbitF { fill: none; stroke: var(--v-acc); stroke-width: 2.1; stroke-dasharray: 3 12; animation: pv-flow 1.8s linear infinite; }
+.pv-svg .flow { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
+.pv-svg .flowR { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 2; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
 .pv-svg .hl { fill: none; stroke: var(--v-acc); stroke-width: 2.6; opacity: 0; animation: pv-glow 9s infinite; pointer-events: none; }
 .pv-svg .pv-spin { animation: pv-spin 10s linear infinite; }
 

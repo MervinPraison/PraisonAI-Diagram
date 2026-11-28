@@ -111,7 +111,7 @@ function downloadPngFromSvg(filename, svgString, width, height) {
 }
 
 function buildPacket(d, cls, keyPoints, begin = '0s') {
-  const dot = svgEl('circle', { r: 3.2, class: cls === 'back' ? 'pv-packet back' : 'pv-packet' })
+  const dot = svgEl('circle', { r: 3.4, class: cls === 'back' ? 'pv-packet back' : 'pv-packet' })
   const motion = svgEl('animateMotion', {
     dur: cls === 'back' ? '2.2s' : '1.7s',
     begin,
@@ -458,7 +458,9 @@ export class PraisonaiDiagramElement extends BaseElement {
     const bar = el('div', { class: 'pv-bar' })
     const titleWrap = el('div', { class: 'pv-title' })
     titleWrap.appendChild(el('span', { class: 'pv-kind' }, scene.type))
-    titleWrap.appendChild(el('span', { class: 'pv-label', title: scene.label }, scene.eyebrow || scene.label))
+    if (scene.eyebrow) {
+      titleWrap.appendChild(el('span', { class: 'pv-label', title: scene.label }, scene.eyebrow))
+    }
     bar.appendChild(titleWrap)
 
     const actions = el('div', { class: 'pv-actions' })
@@ -474,7 +476,7 @@ export class PraisonaiDiagramElement extends BaseElement {
     if (total > 1) {
       addBtn(this._playing ? 'Pause walkthrough' : 'Play walkthrough', this._playing ? 'pause' : 'play', () => this._togglePlay(), { 'aria-pressed': String(this._playing) }, this._playing ? 'Pause' : 'Play')
       addBtn('Previous step', 'prev', () => this._stepBy(-1))
-      actions.appendChild(el('span', { class: 'pv-counter', 'aria-live': 'polite' }, `${this._selectedIdx !== null ? this._selectedIdx + 1 : 0}/${total}`))
+      actions.appendChild(el('span', { class: 'pv-counter' }, `${this._selectedIdx !== null ? this._selectedIdx + 1 : 0}/${total}`))
       addBtn('Next step', 'next', () => this._stepBy(1))
       if (this._selectedIdx !== null) {
         addBtn('Reset selection', 'reset', () => { this._stopPlay(); this._selectedIdx = null; this._render() })

@@ -2,9 +2,11 @@ import { PAD, addEyebrow, boxCls, clampWidth, finalizeConnections, fitLines, nor
 
 /** Sequence layout: 2-6 actors with lifelines, animated message arrows, self-calls, and participant notes. */
 export function compileSequence(spec) {
-  const W = clampWidth(spec.width)
   const rawActors = Array.isArray(spec.actors) ? spec.actors : []
   if (rawActors.length < 2 || rawActors.length > 6) throw new Error("sequence: 'actors' needs 2-6 items")
+  const n = rawActors.length
+  const defaultW = n === 2 ? 580 : n === 3 ? 700 : n === 4 ? 780 : 880
+  const W = clampWidth(spec.width, defaultW)
   const actors = rawActors.map((a, i) => {
     const it = normItem(a, `actor-${i + 1}`)
     if (typeof a === 'string') it.id = a
@@ -25,13 +27,12 @@ export function compileSequence(spec) {
   if (msgs.length < 1) throw new Error("sequence: 'messages' needs at least 1 valid message or note")
 
   const shapes = []
-  const top = addEyebrow(shapes, spec, W) + 10
-  const n = actors.length
-  const bw = Math.min(180, (W - 2 * PAD - (n - 1) * 20) / n)
+  const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
+  const bw = Math.min(184, (W - 2 * PAD - (n - 1) * 18) / n)
   const span = (W - 2 * PAD - bw) / Math.max(n - 1, 1)
   const xs = actors.map((_, i) => PAD + bw / 2 + i * span)
-  const bh = actors.some((a) => a.note) ? 52 : 38
-  const msgTop = top + bh + 34
+  const bh = actors.some((a) => a.note) ? 58 : 44
+  const msgTop = top + bh + 38
 
   // Pre-compute row layout so multi-line notes never overlap adjacent rows.
   const rowMetrics = []
@@ -42,22 +43,22 @@ export function compileSequence(spec) {
       const actorList = Array.isArray(m.actors) && m.actors.length ? m.actors.map(String) : [String(m.from)]
       const position = m.position === 'left' || m.position === 'right' ? m.position : 'over'
       const maxNoteW = actorList.length === 2
-        ? Math.min(W - 2 * PAD, Math.max(160, Math.abs(xs[byId.get(actorList[1])] - xs[byId.get(actorList[0])]) + 96))
-        : Math.min(280, Math.max(150, W - 2 * PAD))
-      const fitted = fitLines(label, maxNoteW - 24, 12)
-      const textW = Math.max(...fitted.lines.map((ln) => tw(ln, fitted.px)), 60)
-      const noteW = Math.min(maxNoteW, Math.max(120, Math.round(textW + 24)))
-      const noteH = Math.max(30, 14 + fitted.lines.length * 16)
+        ? Math.min(W - 2 * PAD, Math.max(170, Math.abs(xs[byId.get(actorList[1])] - xs[byId.get(actorList[0])]) + 96))
+        : Math.min(300, Math.max(160, W - 2 * PAD))
+      const fitted = fitLines(label, maxNoteW - 24, 13.5)
+      const textW = Math.max(...fitted.lines.map((ln) => tw(ln, fitted.px)), 64)
+      const noteW = Math.min(maxNoteW, Math.max(128, Math.round(textW + 26)))
+      const noteH = Math.max(34, 16 + fitted.lines.length * 18)
       const y = cursorY
-      cursorY += noteH + 22
+      cursorY += noteH + 24
       rowMetrics.push({ kind: 'note', y, noteW, noteH, fitted, actorList, position })
     } else {
       const y = cursorY
-      cursorY += 48
+      cursorY += 52
       rowMetrics.push({ kind: 'message', y })
     }
   }
-  const bottom = cursorY + 10
+  const bottom = cursorY + 8
 
   actors.forEach((a, i) => {
     shapes.push({ kind: 'line', x1: r1(xs[i]), y1: top + bh, x2: r1(xs[i]), y2: bottom, cls: 'life', nodeId: a.id })
@@ -66,11 +67,11 @@ export function compileSequence(spec) {
   const nodes = actors.map((a, i) => {
     const x = xs[i] - bw / 2
     shapes.push({ kind: 'rect', x: r1(x), y: top, w: r1(bw), h: bh, rx: 10, cls: boxCls(a), nodeId: a.id })
-    const tpx = shrink(a.title, bw - 16, 14)
-    shapes.push({ kind: 'text', x: r1(xs[i]), y: top + (a.note ? 23 : 24), text: a.title, cls: 'h2', anchor: 'middle', fontSize: tpx !== 14 ? tpx : undefined, nodeId: a.id })
+    const tpx = shrink(a.title, bw - 16, 16)
+    shapes.push({ kind: 'text', x: r1(xs[i]), y: top + (a.note ? 25 : 27.5), text: a.title, cls: 'h2', anchor: 'middle', fontSize: tpx !== 16 ? tpx : undefined, nodeId: a.id })
     if (a.note) {
-      const npx = shrink(a.note, bw - 16, 11)
-      shapes.push({ kind: 'text', x: r1(xs[i]), y: top + 40, text: a.note, cls: 'sm', anchor: 'middle', fontSize: npx !== 11 ? npx : undefined, nodeId: a.id })
+      const npx = shrink(a.note, bw - 16, 13)
+      shapes.push({ kind: 'text', x: r1(xs[i]), y: top + 45, text: a.note, cls: 'sm', anchor: 'middle', fontSize: npx !== 13.5 ? npx : undefined, nodeId: a.id })
     }
     return { ...a, index: i, x: r1(x), y: top, w: r1(bw), h: bh, connectedNodeIds: [], connectedEdgeIndices: [] }
   })
@@ -111,16 +112,16 @@ export function compileSequence(spec) {
         description: `Note ${rm.position === 'over' ? 'over' : `${rm.position} of`} ${rm.actorList.join(', ')}: ${label}`,
       })
       shapes.push({ kind: 'rect', x: r1(nx), y: r1(ny), w: r1(rm.noteW), h: r1(rm.noteH), rx: 8, cls: 'noteBox', edgeIndex: idx, fromId: from, toId: to })
-      const baseTextY = ny + (rm.noteH - (rm.fitted.lines.length - 1) * 16) / 2 + 4
+      const baseTextY = ny + (rm.noteH - (rm.fitted.lines.length - 1) * 18) / 2 + 4.5
       rm.fitted.lines.forEach((ln, li) => {
         shapes.push({
           kind: 'text',
           x: r1(nx + rm.noteW / 2),
-          y: r1(baseTextY + li * 16),
+          y: r1(baseTextY + li * 18),
           text: ln,
           cls: 'noteTx',
           anchor: 'middle',
-          fontSize: rm.fitted.px !== 12 ? rm.fitted.px : undefined,
+          fontSize: rm.fitted.px !== 13.5 ? rm.fitted.px : undefined,
           edgeIndex: idx,
           fromId: from,
           toId: to,
@@ -163,8 +164,8 @@ export function compileSequence(spec) {
       if (label) {
         const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
         const avail = leftSide ? x1 - loopW - 8 - PAD : W - PAD - (x1 + loopW + 8)
-        const lpx = shrink(textLbl, Math.max(avail, 40), 12, true)
-        shapes.push({ kind: 'text', x: r1(x1 + sign * (loopW + 8)), y: y + 4, text: textLbl, cls: 'mono', anchor: leftSide ? 'end' : 'start', fontSize: lpx !== 12 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
+        const lpx = shrink(textLbl, Math.max(avail, 48), 13.5, true)
+        shapes.push({ kind: 'text', x: r1(x1 + sign * (loopW + 8)), y: y + 5, text: textLbl, cls: 'mono', anchor: leftSide ? 'end' : 'start', fontSize: lpx !== 13.5 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
       }
     } else {
       const right = x2 > x1
@@ -174,12 +175,12 @@ export function compileSequence(spec) {
       shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
       shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
       const tip = x2 + (right ? -2 : 2)
-      const base = tip + (right ? -7 : 7)
-      shapes.push({ kind: 'polygon', points: `${r1(tip)},${y} ${r1(base)},${y - 4} ${r1(base)},${y + 4}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      const base = tip + (right ? -8 : 8)
+      shapes.push({ kind: 'polygon', points: `${r1(tip)},${y} ${r1(base)},${y - 4.5} ${r1(base)},${y + 4.5}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
       if (label) {
         const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
-        const lpx = shrink(textLbl, Math.abs(x2 - x1) - 16, 12, true)
-        shapes.push({ kind: 'text', x: r1((x1 + x2) / 2), y: y - 9, text: textLbl, cls: 'mono', anchor: 'middle', fontSize: lpx !== 12 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
+        const lpx = shrink(textLbl, Math.abs(x2 - x1) - 16, 13.5, true)
+        shapes.push({ kind: 'text', x: r1((x1 + x2) / 2), y: y - 10, text: textLbl, cls: 'mono', anchor: 'middle', fontSize: lpx !== 13.5 ? lpx : undefined, edgeIndex: idx, fromId: from, toId: to })
       }
     }
   })

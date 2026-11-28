@@ -2,7 +2,7 @@ import { addEyebrow, clampWidth, finalizeConnections, normItem, shrink, tw } fro
 
 /** Stack layout: nested concentric layers with an inside-out highlight sweep. */
 export function compileStack(spec) {
-  const W = clampWidth(spec.width)
+  const W = clampWidth(spec.width, 720)
   const rawLayers = Array.isArray(spec.layers) ? spec.layers : []
   if (rawLayers.length < 2) throw new Error("stack: 'layers' needs at least 2 items")
   const rows = rawLayers.map((l, i) => normItem(l, `layer-${i + 1}`))
@@ -13,39 +13,39 @@ export function compileStack(spec) {
   const w0 = W - 16
   let below = false
   rows.forEach((it, i) => {
-    const w = w0 - i * 52
-    const left = Math.max(tw(it.title.toUpperCase(), 12, true) * 1.06, tw(it.note ?? '', 12.5))
-    if (it.detail && left + 24 + tw(it.detail, 11.5, true) > w - 32) below = true
+    const w = w0 - i * 48
+    const left = Math.max(tw(it.title.toUpperCase(), 13.5, true) * 1.06, tw(it.note ?? '', 13.5))
+    if (it.detail && left + 24 + tw(it.detail, 12.5, true) > w - 32) below = true
   })
-  const step = below ? 68 : 52
-  const innerH = below ? 62 : 46
+  const step = below ? 72 : 56
+  const innerH = below ? 66 : 50
 
   const nodes = []
   const edges = []
 
   rows.forEach((it, i) => {
     const id = it.id
-    const x = 8 + i * 26
+    const x = 8 + i * 24
     const y = top + i * step
-    const w = w0 - i * 52
+    const w = w0 - i * 48
     const h = i === n - 1 ? innerH : top + (n - 1) * step + innerH + (n - 1 - i) * 22 - y
     const rx = Math.max(12 - i, 4)
     const cls = i === n - 1 ? 'inner' : i === 0 && spec.outer_dashed ? 'ring m' : 'ring'
     shapes.push({ kind: 'rect', x, y, w, h, rx, cls, nodeId: id })
     shapes.push({ kind: 'rect', x, y, w, h, rx, cls: 'hl', delayIndex: i, nodeId: id })
 
-    const tpx = shrink(it.title.toUpperCase(), (w - 32) * 0.94, 12, true)
-    shapes.push({ kind: 'text', x: x + 16, y: y + 20, text: it.title.toUpperCase(), cls: 'lab', fontSize: tpx !== 12 ? tpx : undefined, nodeId: id })
+    const tpx = shrink(it.title.toUpperCase(), (w - 32) * 0.94, 13.5, true)
+    shapes.push({ kind: 'text', x: x + 16, y: y + 22, text: it.title.toUpperCase(), cls: 'lab', fontSize: tpx !== 13.5 ? tpx : undefined, nodeId: id })
     if (it.note) {
-      const npx = shrink(it.note, w - 32, 12.5)
-      shapes.push({ kind: 'text', x: x + 16, y: y + 37, text: it.note, cls: 'q', fontSize: npx !== 12.5 ? npx : undefined, nodeId: id })
+      const npx = shrink(it.note, w - 32, 13.5)
+      shapes.push({ kind: 'text', x: x + 16, y: y + 40, text: it.note, cls: 'q', fontSize: npx !== 13.5 ? npx : undefined, nodeId: id })
     }
     if (it.detail) {
       if (below) {
-        const dpx = shrink(it.detail, w - 32, 11.5, true)
-        shapes.push({ kind: 'text', x: x + 16, y: y + 54, text: it.detail, cls: 'p', fontSize: dpx !== 11.5 ? dpx : undefined, nodeId: id })
+        const dpx = shrink(it.detail, w - 32, 12.5, true)
+        shapes.push({ kind: 'text', x: x + 16, y: y + 58, text: it.detail, cls: 'p', fontSize: dpx !== 12.5 ? dpx : undefined, nodeId: id })
       } else {
-        shapes.push({ kind: 'text', x: x + w - 16, y: y + 28, text: it.detail, cls: 'p', anchor: 'end', nodeId: id })
+        shapes.push({ kind: 'text', x: x + w - 16, y: y + 30, text: it.detail, cls: 'p', anchor: 'end', nodeId: id })
       }
     }
     if (i > 0) edges.push({ index: i - 1, from: rows[i - 1].id, to: id })

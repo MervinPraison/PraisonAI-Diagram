@@ -47,7 +47,7 @@ function assignRanks(nodeIds, edges) {
 }
 
 /** Build an arrowhead triangle pointing in unit direction (ux, uy) with tip at (tx, ty). */
-function arrowPoints(tx, ty, ux, uy, len = 8, halfW = 4.2) {
+function arrowPoints(tx, ty, ux, uy, len = 9, halfW = 4.6) {
   const bx = tx - ux * len
   const by = ty - uy * len
   const px = -uy * halfW
@@ -57,7 +57,6 @@ function arrowPoints(tx, ty, ux, uy, len = 8, halfW = 4.2) {
 
 /** Graph layout: arbitrary directed/bidirectional/undirected graph (LR or TB) with cycle handling and animated Bezier flows. */
 export function compileGraph(spec) {
-  const W = clampWidth(spec.width)
   const rawNodes = Array.isArray(spec.nodes) ? spec.nodes : []
   if (rawNodes.length < 2) throw new Error("graph: 'nodes' needs at least 2 items")
   const items = rawNodes.map((n, i) => normItem(n, `n${i + 1}`))
@@ -84,29 +83,48 @@ export function compileGraph(spec) {
   const layers = Array.from({ length: maxRank + 1 }, () => [])
   items.forEach((it) => layers[ranks.get(it.id) ?? 0].push(it))
 
-  const shapes = []
-  const top = addEyebrow(shapes, spec, W) + 10
   const hasGroups = Array.isArray(spec.groups) && spec.groups.length > 0
-  const groupPadTop = hasGroups ? 26 : 0
+  const hasReturnArc = validEdges.some((e) => (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0))
+
+  // Content-driven default width keeps SVG scale near 1.0x in docs columns so text matches Mermaid 16px legibility.
+  let defaultW
+  if (direction === 'LR') {
+    const cols = layers.length
+    defaultW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : 880
+  } else {
+    const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
+    const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : 190
+    defaultW = Math.max(420, Math.min(860, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + (hasReturnArc ? 96 : 48)))
+  }
+  const W = clampWidth(spec.width, defaultW)
+
+  const shapes = []
+  const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
+  const groupPadTop = hasGroups ? 28 : 0
   const pos = new Map()
   const metrics = new Map()
+  const TITLE_PX = 16
+  const TITLE_LH = 21
+  const NOTE_PX = 13.5
+  const NOTE_LH = 18
 
   let H
   if (direction === 'LR') {
     const cols = layers.length
-    const colGap = cols <= 4 ? 68 : 48
-    const bw = Math.max(100, (W - 2 * PAD - (cols - 1) * colGap) / cols)
-    const rowGap = hasGroups ? 26 : 20
+    const colGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
+    const bw = Math.max(108, (W - 2 * PAD - (cols - 1) * colGap) / cols)
+    const rowGap = hasGroups ? 26 : 18
     for (const nd of items) {
-      const t = fitLines(nd.title, bw - 20, 14)
-      const n = nd.note ? fitLines(nd.note, bw - 20, 11.5) : { lines: [], px: 11.5 }
-      const nh = 22 + 17 * t.lines.length + (n.lines.length ? 6 + 15 * n.lines.length : 0) + 10
-      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh })
+      const t = fitLines(nd.title, bw - 20, TITLE_PX)
+      const n = nd.note ? fitLines(nd.note, bw - 20, NOTE_PX) : { lines: [], px: NOTE_PX }
+      const textH = TITLE_LH * t.lines.length + (n.lines.length ? 4 + NOTE_LH * n.lines.length : 0)
+      const nh = Math.max(52, Math.round(textH + 26))
+      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh, textH })
     }
     const colHeights = layers.map(
       (layer) => layer.reduce((acc, nd) => acc + metrics.get(nd.id).h, 0) + rowGap * Math.max(layer.length - 1, 0),
     )
-    const maxH = Math.max(...colHeights, 80)
+    const maxH = Math.max(...colHeights, 52)
     layers.forEach((layer, ci) => {
       const x = PAD + ci * (bw + colGap)
       let y = top + groupPadTop + (maxH - colHeights[ci]) / 2
@@ -120,13 +138,14 @@ export function compileGraph(spec) {
   } else {
     const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
     const colGap = 24
-    const rowGap = hasGroups ? 58 : 52
-    const bw = Math.max(100, Math.min(220, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
+    const rowGap = hasGroups ? 56 : 48
+    const bw = Math.max(120, Math.min(260, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
     for (const nd of items) {
-      const t = fitLines(nd.title, bw - 20, 14)
-      const n = nd.note ? fitLines(nd.note, bw - 20, 11.5) : { lines: [], px: 11.5 }
-      const nh = 22 + 17 * t.lines.length + (n.lines.length ? 6 + 15 * n.lines.length : 0) + 10
-      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh })
+      const t = fitLines(nd.title, bw - 22, TITLE_PX)
+      const n = nd.note ? fitLines(nd.note, bw - 22, NOTE_PX) : { lines: [], px: NOTE_PX }
+      const textH = TITLE_LH * t.lines.length + (n.lines.length ? 4 + NOTE_LH * n.lines.length : 0)
+      const nh = Math.max(52, Math.round(textH + 26))
+      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh, textH })
     }
     let y = top + groupPadTop
     for (const layer of layers) {
@@ -284,18 +303,19 @@ export function compileGraph(spec) {
       })
     }
     if (e.label) {
-      const lw = Math.max(36, tw(e.label, 11) + 14)
-      shapes.push({ kind: 'rect', x: r1(mx - lw / 2), y: r1(my - 10), w: r1(lw), h: 20, rx: 10, cls: 'edgeTag', edgeIndex: idx, fromId: e.from, toId: e.to })
-      shapes.push({ kind: 'text', x: r1(mx), y: r1(my + 3.5), text: e.label, cls: 'sm', anchor: 'middle', edgeIndex: idx, fromId: e.from, toId: e.to })
+      const lw = Math.max(40, tw(e.label, 13.5) + 16)
+      shapes.push({ kind: 'rect', x: r1(mx - lw / 2), y: r1(my - 12), w: r1(lw), h: 24, rx: 12, cls: 'edgeTag', edgeIndex: idx, fromId: e.from, toId: e.to })
+      shapes.push({ kind: 'text', x: r1(mx), y: r1(my + 4.5), text: e.label, cls: 'sm', anchor: 'middle', edgeIndex: idx, fromId: e.from, toId: e.to })
     }
   })
 
   const nodes = items.map((nd, idx) => {
     const p = pos.get(nd.id)
     const m = metrics.get(nd.id)
+    const y0 = p.y + (p.h - m.textH) / 2 + 15.5
     shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), rx: 10, cls: boxCls(nd), nodeId: nd.id })
-    addLines(shapes, p.x + p.w / 2, p.y + 24, m.tl, 'h2', 'middle', 17, m.tpx, 14, nd.id)
-    if (m.nl.length) addLines(shapes, p.x + p.w / 2, p.y + 24 + 17 * m.tl.length + 4, m.nl, 'sm', 'middle', 15, m.npx, 11.5, nd.id)
+    addLines(shapes, p.x + p.w / 2, y0, m.tl, 'h2', 'middle', TITLE_LH, m.tpx, TITLE_PX, nd.id)
+    if (m.nl.length) addLines(shapes, p.x + p.w / 2, y0 + TITLE_LH * m.tl.length + 3, m.nl, 'sm', 'middle', NOTE_LH, m.npx, NOTE_PX, nd.id)
     return { ...nd, index: idx, x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), connectedNodeIds: [], connectedEdgeIndices: [] }
   })
 

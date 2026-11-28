@@ -4,12 +4,12 @@
  */
 import { safeHref } from './parser.js'
 
-export const PAD = 20
+export const PAD = 18
 
 export const r1 = (n) => Math.round(n * 10) / 10
 export const tw = (s, px, mono = false) => String(s).length * px * (mono ? 0.62 : 0.56)
 
-export function wrap(s, maxPx, px = 12) {
+export function wrap(s, maxPx, px = 13.5) {
   const words = String(s).split(/\s+/).filter(Boolean)
   const lines = []
   let cur = ''
@@ -26,7 +26,7 @@ export function wrap(s, maxPx, px = 12) {
   return lines
 }
 
-export function shrink(s, maxPx, px, mono = false, minPx = 9) {
+export function shrink(s, maxPx, px, mono = false, minPx = 11.5) {
   let cur = px
   while (cur >= minPx) {
     if (tw(s, cur, mono) <= maxPx) return cur
@@ -36,10 +36,10 @@ export function shrink(s, maxPx, px, mono = false, minPx = 9) {
 }
 
 export function fitLines(s, maxPx, px, mono = false) {
-  const safeMax = Math.max(maxPx, 40)
+  const safeMax = Math.max(maxPx, 48)
   let lines = mono ? [String(s)] : wrap(s, safeMax, px)
   const widest = lines.reduce((a, b) => (tw(b, px, mono) > tw(a, px, mono) ? b : a), '')
-  const size = shrink(widest, safeMax, px, mono, 9)
+  const size = shrink(widest, safeMax, px, mono, 11.5)
   if (size !== px && !mono) lines = wrap(s, safeMax, size)
   return { lines, px: size }
 }
@@ -70,25 +70,25 @@ export function boxCls(it) {
   return it.highlight ? 'boxHi' : it.fallback ? 'boxBack' : 'box'
 }
 
-export function clampWidth(raw) {
+export function clampWidth(raw, fallback = 880) {
   const n = Number(raw)
-  if (!Number.isFinite(n)) return 880
-  return Math.max(480, Math.min(1600, Math.round(n)))
+  if (!Number.isFinite(n)) return fallback
+  return Math.max(420, Math.min(1600, Math.round(n)))
 }
 
 export function addEyebrow(shapes, spec, W) {
   if (!spec.eyebrow) return PAD
   const txt = String(spec.eyebrow).toUpperCase()
-  const px = shrink(txt, (W - 2 * PAD) / 1.2, 11, true, 8)
+  const px = shrink(txt, (W - 2 * PAD) / 1.15, 12, true, 9.5)
   shapes.push({
     kind: 'text',
     x: PAD,
-    y: PAD + 4,
+    y: PAD + 6,
     text: txt,
     cls: spec.accent_eyebrow ? 'ebA' : 'eb',
-    fontSize: px !== 11 ? px : undefined,
+    fontSize: px !== 12 ? px : undefined,
   })
-  return PAD + 20
+  return PAD + 22
 }
 
 export function addLines(shapes, x, y, lines, cls, anchor, gap, px, basePx, nodeId) {
