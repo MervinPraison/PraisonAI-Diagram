@@ -110,8 +110,8 @@ def is_mermaid_source(source):
 def _unquote(s):
     t = str(s or "").strip()
     if len(t) >= 2 and ((t[0] == '"' and t[-1] == '"') or (t[0] == "'" and t[-1] == "'")):
-        return t[1:-1]
-    return t
+        t = t[1:-1]
+    return re.sub(r'\\([.\\"\'()\[\]{}*_#+-])', r"\1", t)
 
 
 def _split_title_note(raw):

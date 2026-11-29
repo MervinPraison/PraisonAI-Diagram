@@ -119,3 +119,7 @@ def test_compound_subgraph_edge_direction_transparent_and_nested_parity():
     assert nested_spec is not None
     assert len(nested_spec["groups"]) == 3
     assert next(g for g in nested_spec["groups"] if g["id"] == "S")["parent"] == "Dev"
+
+    rag_spec = mermaid_to_diagram('graph LR\n  Q[Query] -->|1\\. Embed| E[Query Vector]\n  E -->|2\\. \\"Search\\"| DB[(Vector DB)]')
+    assert rag_spec["edges"][0]["label"] == "1. Embed"
+    assert rag_spec["edges"][1]["label"] == '2. "Search"'

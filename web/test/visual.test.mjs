@@ -644,4 +644,9 @@ test('compound subgraphs: disjoint boxes never overlap, subgraph-ID edges create
       assert.ok(ox <= 0 || oy <= 0, `BotOS edge tags must not overlap: ${JSON.stringify([t1, t2])}`)
     }
   }
+
+  // 7. Mermaid Markdown backslash escapes in labels (e.g. `1\. Embed`, `\"quote\"`, `\(x\)`) unescape cleanly
+  const ragSpec = mermaidToDiagram('graph LR\n  Q[Query] -->|1\\. Embed| E[Query Vector]\n  E -->|2\\. \\"Search\\"| DB[(Vector DB)]')
+  assert.equal(ragSpec.edges[0].label, '1. Embed')
+  assert.equal(ragSpec.edges[1].label, '2. "Search"')
 })

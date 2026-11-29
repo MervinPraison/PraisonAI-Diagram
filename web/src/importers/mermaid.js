@@ -112,11 +112,12 @@ export function looksLikeMermaid(source) {
 }
 
 function unquoteLabel(s) {
-  const t = s.trim()
+  let t = s.trim()
   if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")))) {
-    return t.slice(1, -1)
+    t = t.slice(1, -1)
   }
-  return t
+  // Unescape Mermaid/Markdown punctuation escapes (e.g. `1\. Embed`, `\"`, `\(`, `\)`, `\\`)
+  return t.replace(/\\([.\\"'()[\]{}*_#+-])/g, '$1')
 }
 
 function splitTitleNote(raw) {
