@@ -82,7 +82,7 @@ def _read_runtime_text(web_root, *parts):
 
 def _inline_runtime():
     web_root = _runtime_web_root()
-    pkg_version = "0.1.2"
+    pkg_version = "0.2.0"
     try:
         pkg_meta = json.loads(_read_runtime_text(web_root, "package.json"))
         if isinstance(pkg_meta.get("version"), str):
