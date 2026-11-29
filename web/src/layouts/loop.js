@@ -21,9 +21,11 @@ export function compileLoop(spec) {
   const cx = W / 2
   const cy = top + 68 + firstBlock + 14 + r
 
+  const dirRaw = String(spec.direction ?? 'cw').toLowerCase()
+  const isCCW = Boolean(spec.reverse) || dirRaw === 'ccw' || dirRaw === 'counterclockwise' || dirRaw === 'rl'
   shapes.push({ kind: 'circle', cx, cy, r, cls: 'orbit' })
-  shapes.push({ kind: 'circle', cx, cy, r, cls: 'orbitF' })
-  shapes.push({ kind: 'circle', cx, cy: cy - r, r: 6, cls: 'dot', spin: true })
+  shapes.push({ kind: 'circle', cx, cy, r, cls: isCCW ? 'orbitFR' : 'orbitF' })
+  shapes.push({ kind: 'circle', cx, cy: cy - r, r: 6, cls: 'dot', spin: true, spinReverse: isCCW })
 
   const center = Array.isArray(spec.center)
     ? spec.center.map(String)
@@ -49,7 +51,7 @@ export function compileLoop(spec) {
     const nextId = items[(i + 1) % items.length].id
     edges.push({ index: i, from: id, to: nextId })
 
-    const angle = -90 + (i * 360) / items.length
+    const angle = isCCW ? -90 - (i * 360) / items.length : -90 + (i * 360) / items.length
     const [x, y] = polar(cx, cy, r, angle)
     const nodeCls = it.highlight ? 'nodeHi' : it.fallback ? 'nodeBack' : 'node'
     shapes.push({ kind: 'circle', cx: r1(x), cy: r1(y), r: 20, cls: nodeCls, nodeId: id })

@@ -60,8 +60,8 @@ export function parseClassDiagram(lines) {
       continue
     }
 
-    // Class relation: A <|-- B : label, A *-- B, A --> B, A ..|> B, etc.
-    const relRe = /^([A-Za-z0-9_.-]+)\s*(?:"[^"]*"\s*)?(<\|--|<\|\.\.|--\|>|\.\.\|>|\*--|o--|--\*|--o|<--|\.\.>|-->|--|\.\.)\s*(?:"[^"]*"\s*)?([A-Za-z0-9_.-]+)(?:\s*:\s*(.+))?$/
+    // Class relation: A <|-- B : label, A *-- B, A --> B, A <--> B, A ..|> B, A -- B, etc.
+    const relRe = /^([A-Za-z0-9_.-]+)\s*(?:"[^"]*"\s*)?(<\|--\|>|<\|--|<\|\.\.|--\|>|\.\.\|>|\*--|o--|--\*|--o|<-->|<\.\.>|<--|-->|<\.\.|\.\.>|---?|\.\.)\s*(?:"[^"]*"\s*)?([A-Za-z0-9_.-]+)(?:\s*:\s*(.+))?$/
     const rm = relRe.exec(line)
     if (rm) {
       const left = rm[1]
@@ -72,10 +72,23 @@ export function parseClassDiagram(lines) {
       ensureClass(right)
       const dashed = op.includes('..')
       let relation = ''
-      if (op.includes('|>')) relation = 'extends'
+      if (op.includes('<|') || op.includes('|>')) relation = dashed ? 'implements' : 'extends'
       else if (op.includes('*')) relation = 'composition'
       else if (op.includes('o')) relation = 'aggregation'
-      relations.push({ from: left, to: right, relation, label, dashed })
+      const leftHead = op.startsWith('<') || op.startsWith('*') || op.startsWith('o')
+      const rightHead = op.endsWith('>') || op.endsWith('*') || op.endsWith('o')
+      const arrow = leftHead && rightHead ? 'both' : leftHead ? 'reverse' : rightHead ? 'forward' : 'none'
+      relations.push({
+        from: left,
+        to: right,
+        relation,
+        label,
+        dashed,
+        arrow,
+        ...(arrow === 'both' ? { bidirectional: true } : {}),
+        ...(arrow === 'reverse' ? { reverse: true } : {}),
+        ...(arrow === 'none' ? { undirected: true } : {}),
+      })
       continue
     }
 
@@ -325,9 +338,23 @@ export function parseBlockDiagram(lines) {
     if (colM) { columns = Math.max(1, Math.min(8, Number(colM[1]))); continue }
     if (/^block:/i.test(line)) continue
 
-    // Edge statement: a --> b
-    const edgeM = /^([A-Za-z0-9_.-]+)\s*-->\s*([A-Za-z0-9_.-]+)$/.exec(line)
-    if (edgeM) { edges.push({ from: edgeM[1], to: edgeM[2] }); continue }
+    // Edge statement: a --> b, a <-- b, a <--> b, a --- b, a -.-> b
+    const edgeM = /^([A-Za-z0-9_.-]+)\s*(<-->|<-+\.+-*>|<--|<-+\.+-+|-->|-+\.+-*>|---|-+\.+-+)\s*([A-Za-z0-9_.-]+)$/.exec(line)
+    if (edgeM) {
+      const op = edgeM[2]
+      const isBi = op.startsWith('<') && op.endsWith('>')
+      const isRev = op.startsWith('<') && !op.endsWith('>')
+      const isUndir = !op.startsWith('<') && !op.endsWith('>')
+      edges.push({
+        from: edgeM[1],
+        to: edgeM[3],
+        ...(op.includes('.') ? { fallback: true } : {}),
+        ...(isBi ? { bidirectional: true } : {}),
+        ...(isRev ? { reverse: true } : {}),
+        ...(isUndir ? { undirected: true } : {}),
+      })
+      continue
+    }
 
     // Tokenize one line of blocks: `a["Label"]:2 space b("Other")`
     const tokenRe = /space(?::(\d+))?|([A-Za-z0-9_.-]+)(?:\["([^"]+)"\]|\[([^\]]+)\]|\("([^"]+)"\)|\(([^)]+)\))?(?::(\d+))?/g

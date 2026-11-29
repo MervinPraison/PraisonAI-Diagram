@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, boxCls, clampWidth, finalizeConnections, fitLines, normItem, r1, shrink, tw } from '../geometry.js'
+import { PAD, addEyebrow, boxCls, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
 
 /** Sequence layout: 2-10 actors with lifelines, shaded control frames, animated message arrows, self-calls, and participant notes. */
 export function compileSequence(spec) {
@@ -170,15 +170,17 @@ export function compileSequence(spec) {
     const x1 = xs[fi]
     const x2 = xs[ti]
     const y = rm.y
-    const isBack = Boolean(m.fallback)
-    const cls = isBack ? 'back' : x2 < x1 ? 'flowR' : 'flow'
-    const arrCls = isBack ? 'arrBack' : 'arr'
+    const st = resolveEdgeStyle({ ...m, animate: m.animate ?? spec.animate }, spec.arrow ?? 'forward')
+    const arrCls = st.arrCls
     edges.push({
       index: idx,
       from,
       to,
       label,
-      fallback: isBack,
+      fallback: st.isBack,
+      bidirectional: st.arrow === 'both',
+      reverse: st.arrow === 'reverse',
+      undirected: st.arrow === 'none',
       highlight: Boolean(m.highlight),
       description: m.description != null ? String(m.description) : undefined,
       code: m.code != null ? String(m.code) : undefined,
@@ -190,8 +192,15 @@ export function compileSequence(spec) {
       const sign = leftSide ? -1 : 1
       const d = `M${r1(x1)} ${y - 8} H${r1(x1 + sign * loopW)} V${y + 12} H${r1(x1 + sign * 6)}`
       shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
-      shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
-      shapes.push({ kind: 'polygon', points: `${r1(x1)},${y + 12} ${r1(x1 + sign * 7)},${y + 8} ${r1(x1 + sign * 7)},${y + 16}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      if (st.pathCls !== 'wire') {
+        shapes.push({ kind: 'path', d, cls: st.pathCls, bidirectional: st.bidirectional, edgeIndex: idx, fromId: from, toId: to })
+      }
+      if (st.hasEndArrow) {
+        shapes.push({ kind: 'polygon', points: `${r1(x1)},${y + 12} ${r1(x1 + sign * 7)},${y + 8} ${r1(x1 + sign * 7)},${y + 16}`, cls: arrCls, arrow: 'end', edgeIndex: idx, fromId: from, toId: to })
+      }
+      if (st.hasStartArrow) {
+        shapes.push({ kind: 'polygon', points: `${r1(x1)},${y - 8} ${r1(x1 + sign * 7)},${y - 12} ${r1(x1 + sign * 7)},${y - 4}`, cls: arrCls, arrow: 'start', edgeIndex: idx, fromId: from, toId: to })
+      }
       if (label) {
         const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
         const avail = leftSide ? x1 - loopW - 8 - PAD : W - PAD - (x1 + loopW + 8)
@@ -200,14 +209,23 @@ export function compileSequence(spec) {
       }
     } else {
       const right = x2 > x1
-      const sx = x1 + (right ? 6 : -6)
-      const ex = x2 + (right ? -8 : 8)
+      const startInset = st.hasStartArrow ? 8 : 2
+      const endInset = st.hasEndArrow ? 8 : 2
+      const sx = x1 + (right ? startInset : -startInset)
+      const ex = x2 + (right ? -endInset : endInset)
       const d = `M${r1(sx)} ${y} H${r1(ex)}`
       shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: from, toId: to })
-      shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: from, toId: to })
-      const tip = x2 + (right ? -2 : 2)
-      const base = tip + (right ? -8 : 8)
-      shapes.push({ kind: 'polygon', points: `${r1(tip)},${y} ${r1(base)},${y - 4.5} ${r1(base)},${y + 4.5}`, cls: arrCls, edgeIndex: idx, fromId: from, toId: to })
+      if (st.pathCls !== 'wire') {
+        shapes.push({ kind: 'path', d, cls: st.pathCls, bidirectional: st.bidirectional, edgeIndex: idx, fromId: from, toId: to })
+      }
+      if (st.hasEndArrow) {
+        const tipX = x2 + (right ? -2 : 2)
+        shapes.push({ kind: 'polygon', points: makeArrowPoints(tipX, y, right ? 1 : -1, 0, 8, 4.5), cls: arrCls, arrow: 'end', edgeIndex: idx, fromId: from, toId: to })
+      }
+      if (st.hasStartArrow) {
+        const tipX = x1 + (right ? 2 : -2)
+        shapes.push({ kind: 'polygon', points: makeArrowPoints(tipX, y, right ? -1 : 1, 0, 8, 4.5), cls: arrCls, arrow: 'start', edgeIndex: idx, fromId: from, toId: to })
+      }
       if (label) {
         const textLbl = spec.numbered ? `${String(msgNumber).padStart(2, '0')} ${label}` : label
         const lpx = shrink(textLbl, Math.abs(x2 - x1) - 16, 13.5, true)

@@ -40,6 +40,21 @@
       "expectUndirected": true
     },
     {
+      "name": "reverse-flowchart",
+      "source": "flowchart LR\n  A <-- B\n  B <-.-|retry| C\n",
+      "expectedType": "graph",
+      "expectedDirection": "LR",
+      "expectedNodeTitles": ["A", "B", "C"],
+      "expectedEdgeCount": 2
+    },
+    {
+      "name": "sequence-bidirectional-and-reverse",
+      "source": "sequenceDiagram\n  A<<->>B: Sync\n  B->>A: Reply\n  A<<--B: Push\n",
+      "expectedType": "sequence",
+      "expectedActorTitles": ["A", "B"],
+      "expectedMessageCount": 3
+    },
+    {
       "name": "flowchart-rl-direction",
       "source": "flowchart RL\n  A[Start] --> B[Finish]\n",
       "expectedType": "graph",

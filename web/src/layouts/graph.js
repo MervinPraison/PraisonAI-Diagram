@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, addLines, boxCls, clampWidth, finalizeConnections, fitLines, normItem, r1, tw } from '../geometry.js'
+import { PAD, addEyebrow, addLines, boxCls, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, tw } from '../geometry.js'
 
 function assignRanks(nodeIds, edges) {
   // Prefer solid edges first, then allow non-cycling dashed/fallback edges so
@@ -69,10 +69,15 @@ export function compileGraph(spec) {
       from: String(e.from),
       to: String(e.to),
       label: e.label != null ? String(e.label) : undefined,
+      arrow: e.arrow,
       highlight: Boolean(e.highlight),
+      thick: Boolean(e.thick),
       fallback: Boolean(e.fallback),
+      dashed: Boolean(e.dashed),
       bidirectional: Boolean(e.bidirectional),
+      reverse: Boolean(e.reverse),
       undirected: Boolean(e.undirected),
+      animate: e.animate,
       invisible: Boolean(e.invisible),
       description: e.description != null ? String(e.description) : undefined,
       code: e.code != null ? String(e.code) : undefined,
@@ -212,16 +217,16 @@ export function compileGraph(spec) {
   const edges = []
   const maxBottom = H - PAD
   let backIdx = 0
+  const defaultArrow = spec.arrow ?? 'forward'
   const visibleEdges = validEdges.filter((e) => !e.invisible)
   visibleEdges.forEach((e, idx) => {
     const a = pos.get(e.from)
     const b = pos.get(e.to)
     const isReturnArc = (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0)
-    const isBack = Boolean(e.fallback) || isReturnArc
-    const cls = isBack ? 'back' : 'flow'
-    const arrCls = isBack ? 'arrBack' : 'arr'
-    const hasEndArrow = !e.undirected
-    const hasStartArrow = Boolean(e.bidirectional) && !e.undirected
+    const st = resolveEdgeStyle({ ...e, animate: e.animate ?? spec.animate }, defaultArrow, isReturnArc)
+    const hasEndArrow = st.hasEndArrow
+    const hasStartArrow = st.hasStartArrow
+    const arrCls = st.arrCls
 
     let d; let mx; let my
     let startTip; let startDir; let endTip; let endDir
@@ -315,21 +320,30 @@ export function compileGraph(spec) {
       }
     }
 
-    edges.push({ index: idx, ...e, fallback: isBack })
-    shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: e.from, toId: e.to })
-    shapes.push({
-      kind: 'path',
-      d,
-      cls,
-      bidirectional: Boolean(e.bidirectional),
-      edgeIndex: idx,
-      fromId: e.from,
-      toId: e.to,
+    edges.push({
+      index: idx,
+      ...e,
+      fallback: st.isBack,
+      bidirectional: st.arrow === 'both',
+      reverse: st.arrow === 'reverse',
+      undirected: st.arrow === 'none',
     })
+    shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: e.from, toId: e.to })
+    if (st.pathCls !== 'wire') {
+      shapes.push({
+        kind: 'path',
+        d,
+        cls: st.pathCls,
+        bidirectional: st.bidirectional,
+        edgeIndex: idx,
+        fromId: e.from,
+        toId: e.to,
+      })
+    }
     if (hasEndArrow) {
       shapes.push({
         kind: 'polygon',
-        points: arrowPoints(endTip[0], endTip[1], endDir[0], endDir[1]),
+        points: makeArrowPoints(endTip[0], endTip[1], endDir[0], endDir[1]),
         cls: arrCls,
         arrow: 'end',
         edgeIndex: idx,
@@ -340,7 +354,7 @@ export function compileGraph(spec) {
     if (hasStartArrow) {
       shapes.push({
         kind: 'polygon',
-        points: arrowPoints(startTip[0], startTip[1], startDir[0], startDir[1]),
+        points: makeArrowPoints(startTip[0], startTip[1], startDir[0], startDir[1]),
         cls: arrCls,
         arrow: 'start',
         edgeIndex: idx,

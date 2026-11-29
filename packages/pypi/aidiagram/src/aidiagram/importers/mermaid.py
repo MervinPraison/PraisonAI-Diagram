@@ -189,20 +189,41 @@ def _split_edge_chain(line):
 
     def match_conn(pos):
         rest = line[pos:]
-        if re.match(r"^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+)", rest):
+        if re.match(r"^(?:o-+o|x-+x|-+o|-+x|o-+|x-+)", rest):
             return {"unsupported": True}
         m = re.match(r"^~{3,}", rest)
         if m:
-            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "undirected": True, "invisible": True, "label": None}
+            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "reverse": False, "undirected": True, "invisible": True, "label": None}
         m = re.match(r"^(<-+\.+-*>|<={2,}>|<-{2,}>)\s*\|([^|]*)\|", rest)
         if m:
-            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "undirected": False, "label": _unquote(m.group(2))}
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "reverse": False, "undirected": False, "label": _unquote(m.group(2))}
         m = re.match(r"^<--\s+([^->\n]+?)\s+-->", rest)
         if m:
-            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": True, "undirected": False, "label": _unquote(m.group(1))}
+            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": True, "reverse": False, "undirected": False, "label": _unquote(m.group(1))}
+        m = re.match(r"^<==\s+([^=>\n]+?)\s+==>", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": False, "highlight": True, "bidirectional": True, "reverse": False, "undirected": False, "label": _unquote(m.group(1))}
+        m = re.match(r"^<-\.(?!-)\s*([^\n]+?)\s*\.->", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": True, "highlight": False, "bidirectional": True, "reverse": False, "undirected": False, "label": _unquote(m.group(1))}
         m = re.match(r"^(<-+\.+-*>|<={2,}>|<-{2,}>)", rest)
         if m:
-            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "undirected": False, "label": None}
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "reverse": False, "undirected": False, "label": None}
+        m = re.match(r"^(<-+\.+-+|<={2,}|<-{2,})\s*\|([^|]*)\|", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": False, "reverse": True, "undirected": False, "label": _unquote(m.group(2))}
+        m = re.match(r"^<--\s+([^->\n]+?)\s+--(?![->])", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "reverse": True, "undirected": False, "label": _unquote(m.group(1))}
+        m = re.match(r"^<==\s+([^=>\n]+?)\s+==(?!=|>)", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": False, "highlight": True, "bidirectional": False, "reverse": True, "undirected": False, "label": _unquote(m.group(1))}
+        m = re.match(r"^<-\.(?!-)\s*([^\n]+?)\s*\.-(?![->])", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": True, "highlight": False, "bidirectional": False, "reverse": True, "undirected": False, "label": _unquote(m.group(1))}
+        m = re.match(r"^(<-+\.+-+|<={2,}|<-{2,})", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": False, "reverse": True, "undirected": False, "label": None}
         m = re.match(r"^(--|==|-\.)\s*\|([^|]*)\|\s*(-->|==>|\.->)", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": "." in m.group(1) or "." in m.group(3), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": False, "label": _unquote(m.group(2))}
@@ -472,6 +493,8 @@ def _parse_flowchart(lines, direction):
                             ed["highlight"] = True
                         if ev["bidirectional"]:
                             ed["bidirectional"] = True
+                        if ev.get("reverse"):
+                            ed["reverse"] = True
                         if ev["undirected"]:
                             ed["undirected"] = True
                         if ev.get("invisible"):
@@ -516,7 +539,7 @@ def _parse_sequence(lines):
     box_depth = 0
     numbered = False
     seq_title = ""
-    arrow_re = re.compile(r"<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->")
+    arrow_re = re.compile(r"<<-->>|<<->>|<<--|<<-|-->>|--\)|--x|-->|->>|-\)|-x|->")
 
     def ensure_actor(aid, alias=None):
         cid = aid.strip()
@@ -601,7 +624,7 @@ def _parse_sequence(lines):
             if not ensure_actor(pm.group(1), pm.group(2)):
                 return None
             continue
-        mm = re.match(r"^([^:>-]+?)\s*(<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^:+-][^:]*?)\s*:\s*(.*)$", line)
+        mm = re.match(r"^([^:>-]+?)\s*(<<-->>|<<->>|<<--|<<-|-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^:+-][^:]*?)\s*:\s*(.*)$", line)
         if mm:
             fr, arrow, to = mm.group(1).strip(), mm.group(2), mm.group(4).strip()
             lbl = re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", " ", mm.group(5).strip(), flags=re.I)).strip()
@@ -610,8 +633,10 @@ def _parse_sequence(lines):
             msg = {"from": fr, "to": to, "label": lbl}
             if arrow.startswith("--") or arrow.startswith("<<--") or arrow.endswith("x"):
                 msg["fallback"] = True
-            if arrow.startswith("<<"):
+            if arrow in ("<<->>", "<<-->>"):
                 msg["bidirectional"] = True
+            elif arrow in ("<<-", "<<--"):
+                msg["reverse"] = True
             messages.append(msg)
             continue
         return None

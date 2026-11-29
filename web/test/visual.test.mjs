@@ -352,3 +352,172 @@ test('all 24 Mermaid diagram types parse, compile, and export valid light & dark
     }
   }
 })
+
+/**
+ * Parse a simple M/H/V/L/C SVG path and return start tangent (at t=0) and end tangent (at t=1)
+ * as unit vectors pointing in the path's 0->1 traversal direction.
+ */
+function pathTangents(d) {
+  const nums = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number)
+  const m = /^M\s*([-0-9.]+)\s+([-0-9.]+)\s*(.*)$/.exec(d.trim())
+  if (!m) return null
+  const sx = Number(m[1]); const sy = Number(m[2])
+  const rest = m[3].trim()
+  let sdx; let sdy; let edx; let edy
+  if (rest.startsWith('H')) {
+    const ex = nums(rest)[0]
+    sdx = edx = ex - sx; sdy = edy = 0
+  } else if (rest.startsWith('V')) {
+    const ey = nums(rest)[0]
+    sdx = edx = 0; sdy = edy = ey - sy
+  } else if (rest.startsWith('L')) {
+    const [ex, ey] = nums(rest)
+    sdx = edx = ex - sx; sdy = edy = ey - sy
+  } else if (rest.startsWith('C')) {
+    const [c1x, c1y, c2x, c2y, ex, ey] = nums(rest)
+    sdx = c1x - sx; sdy = c1y - sy
+    if (Math.hypot(sdx, sdy) < 0.01) { sdx = ex - sx; sdy = ey - sy }
+    edx = ex - c2x; edy = ey - c2y
+    if (Math.hypot(edx, edy) < 0.01) { edx = ex - sx; edy = ey - sy }
+  } else {
+    return null
+  }
+  const sl = Math.hypot(sdx, sdy) || 1
+  const el = Math.hypot(edx, edy) || 1
+  return { start: [sdx / sl, sdy / sl], end: [edx / el, edy / el] }
+}
+
+/** Compute unit pointing vector of an arrowhead polygon (`tip base1 base2`). */
+function arrowVector(points) {
+  const pts = points.trim().split(/\s+/).map((p) => p.split(',').map(Number))
+  const [tip, b1, b2] = pts
+  const mx = (b1[0] + b2[0]) / 2
+  const my = (b1[1] + b2[1]) / 2
+  const vx = tip[0] - mx
+  const vy = tip[1] - my
+  const len = Math.hypot(vx, vy) || 1
+  return [vx / len, vy / len]
+}
+
+function assertArrowAnimationAlignment(specText, label) {
+  const parsed = parseDiagramSpec(specText)
+  assert.equal(parsed.ok, true, `${label}: failed to parse: ${parsed.error}`)
+  const scene = compileDiagram(parsed.spec)
+  const svg = sceneToSvg(scene, 'dark')
+
+  // Group shapes by edgeIndex (or standalone animated paths without edgeIndex, e.g. fan/map)
+  const byEdge = new Map()
+  for (const sh of scene.shapes) {
+    const key = sh.edgeIndex !== undefined ? `e:${sh.edgeIndex}` : 'standalone'
+    if (!byEdge.has(key)) byEdge.set(key, [])
+    byEdge.get(key).push(sh)
+  }
+
+  for (const [key, group] of byEdge.entries()) {
+    const animPaths = group.filter((s) => s.kind === 'path' && ['flow', 'flowR', 'flowBi', 'back', 'backR', 'backBi'].includes(s.cls))
+    const endArrows = group.filter((s) => s.kind === 'polygon' && s.arrow === 'end')
+    const startArrows = group.filter((s) => s.kind === 'polygon' && s.arrow === 'start')
+
+    for (const p of animPaths) {
+      const tang = pathTangents(p.d)
+      if (!tang) continue
+      const isFwd = p.cls === 'flow' || p.cls === 'back'
+      const isRev = p.cls === 'flowR' || p.cls === 'backR'
+      const isBi = p.cls === 'flowBi' || p.cls === 'backBi'
+
+      if (key !== 'standalone') {
+        if (endArrows.length === 1 && startArrows.length === 0) {
+          assert.ok(isFwd, `${label} [${key}]: forward arrow must animate forward (flow/back), got ${p.cls}`)
+          const av = arrowVector(endArrows[0].points)
+          const dot = tang.end[0] * av[0] + tang.end[1] * av[1]
+          assert.ok(dot > 0.85, `${label} [${key}]: forward arrowhead must align with path end tangent (dot=${dot.toFixed(2)})`)
+          assert.ok(svg.includes(`path="${p.d}" keyPoints="0;1"`), `${label} [${key}]: SMIL packet must flow 0;1`)
+        } else if (startArrows.length === 1 && endArrows.length === 0) {
+          assert.ok(isRev, `${label} [${key}]: reverse arrow must animate reverse (flowR/backR), got ${p.cls}`)
+          const av = arrowVector(startArrows[0].points)
+          const dot = (-tang.start[0]) * av[0] + (-tang.start[1]) * av[1]
+          assert.ok(dot > 0.85, `${label} [${key}]: reverse arrowhead must align with -start tangent (dot=${dot.toFixed(2)})`)
+          assert.ok(svg.includes(`path="${p.d}" keyPoints="1;0"`), `${label} [${key}]: SMIL packet must flow 1;0`)
+        } else if (startArrows.length === 1 && endArrows.length === 1) {
+          assert.ok(isBi, `${label} [${key}]: bidirectional arrows must use flowBi/backBi, got ${p.cls}`)
+          assert.ok(svg.includes(`path="${p.d}" keyPoints="0;1"`), `${label} [${key}]: bidirectional SMIL needs 0;1 packet`)
+          assert.ok(svg.includes(`path="${p.d}" keyPoints="1;0"`), `${label} [${key}]: bidirectional SMIL needs 1;0 packet`)
+        }
+      }
+    }
+  }
+  return { scene, svg }
+}
+
+test('animation flow matches arrow direction across all YAML directions, arrow modes, and Mermaid parity', () => {
+  // 1. YAML flow in all 5 directions + forward/reverse/both/none + return arc
+  for (const dir of ['LR', 'RL', 'TB', 'TD', 'BT']) {
+    assertArrowAnimationAlignment(
+      `type: flow\ndirection: ${dir}\nsteps:\n  - title: Plan\n  - title: Build\n  - title: Ship\nback:\n  from: 3\n  to: 1\n  label: Rollback`,
+      `yaml-flow-${dir}`,
+    )
+  }
+  // YAML flow per-step arrow modes: reverse, both, none (undirected)
+  const { svg: flowModesSvg } = assertArrowAnimationAlignment(
+    `type: flow\ndirection: LR\nsteps:\n  - title: A\n  - title: B\n    arrow: reverse\n  - title: C\n    arrow: both\n  - title: D\n    arrow: none`,
+    'yaml-flow-arrow-modes',
+  )
+  // 1 reverse (1;0) + 2 bidirectional (0;1 + 1;0) + 0 undirected = 3 SMIL packets
+  assert.equal((flowModesSvg.match(/<animateMotion\b/g) || []).length, 3)
+
+  // 2. YAML graph in all 5 directions + forward, reverse, bidirectional, undirected, dashed fallback
+  for (const dir of ['LR', 'RL', 'TB', 'TD', 'BT']) {
+    assertArrowAnimationAlignment(
+      `type: graph\ndirection: ${dir}\nnodes:\n  - id: A\n    title: Source\n  - id: B\n    title: Process\n  - id: C\n    title: Sink\nedges:\n  - from: A\n    to: B\n  - from: B\n    to: C\n    fallback: true\n  - from: C\n    to: A\n    label: Retry`,
+      `yaml-graph-${dir}`,
+    )
+  }
+  const { svg: graphModesSvg } = assertArrowAnimationAlignment(
+    `type: graph\ndirection: LR\nnodes:\n  - { id: A, title: A }\n  - { id: B, title: B }\n  - { id: C, title: C }\n  - { id: D, title: D }\nedges:\n  - { from: A, to: B, arrow: reverse }\n  - { from: B, to: C, arrow: both }\n  - { from: C, to: D, arrow: none }`,
+    'yaml-graph-arrow-modes',
+  )
+  assert.equal((graphModesSvg.match(/<animateMotion\b/g) || []).length, 3)
+
+  // 3. Sequence diagrams: L->R, R->L (previously double-reversed bug!), dashed R->L, bidirectional, reverse, undirected
+  const { svg: seqSvg } = assertArrowAnimationAlignment(
+    `sequenceDiagram\n  participant A\n  participant B\n  A->>B: Request\n  B->>A: Solid Reply\n  B-->>A: Dashed Reply\n  A<<->>B: Sync\n  A<<-B: Reverse Push`,
+    'mermaid-sequence-all-directions',
+  )
+  assert.equal((seqSvg.match(/<animateMotion\b/g) || []).length, 6)
+
+  // 4. Mermaid flowchart reverse, bidirectional, undirected, dashed parity
+  const { svg: mmdFlowSvg } = assertArrowAnimationAlignment(
+    `flowchart LR\n  A --> B\n  B <-- C\n  C <--> D\n  D --- E\n  E -.-> F`,
+    'mermaid-flowchart-all-arrows',
+  )
+  // A-->B (1) + B<--C (1) + C<-->D (2) + D---E (0) + E-.->F (1) = 5 packets
+  assert.equal((mmdFlowSvg.match(/<animateMotion\b/g) || []).length, 5)
+
+  // 5. Mermaid classDiagram reverse inheritance (<|--) flows child -> parent (left)
+  assertArrowAnimationAlignment(
+    `classDiagram\n  class Animal\n  class Dog\n  Animal <|-- Dog`,
+    'mermaid-class-inheritance-reverse',
+  )
+
+  // 6. YAML fan (out / in / both), map (left->center->right), timeline (LR / RL), loop (cw / ccw), block
+  for (const dir of ['out', 'in', 'both']) {
+    const p = parseDiagramSpec(`type: fan\ndirection: ${dir}\nsource: Hub\ntargets: [A, B, C]`)
+    assert.equal(p.ok, true)
+    const s = compileDiagram(p.spec)
+    const svg = sceneToSvg(s, 'dark')
+    if (dir === 'out') assert.ok(svg.includes('keyPoints="0;1"') && !svg.includes('keyPoints="1;0"'))
+    if (dir === 'in') assert.ok(svg.includes('keyPoints="1;0"') && !svg.includes('keyPoints="0;1"'))
+    if (dir === 'both') assert.ok(svg.includes('keyPoints="0;1"') && svg.includes('keyPoints="1;0"'))
+  }
+
+  const mapParsed = parseDiagramSpec(`type: map\nleft:\n  - eyebrow: In\n    items: [Web]\ncenter:\n  title: Core\nright:\n  - eyebrow: Out\n    items: [API]`)
+  const mapSvg = sceneToSvg(compileDiagram(mapParsed.spec), 'dark')
+  // Both left->center AND center->right must flow forward (0;1), NEVER backwards (1;0)!
+  assert.ok(mapSvg.includes('keyPoints="0;1"') && !mapSvg.includes('keyPoints="1;0"'), 'map right column must flow center -> outputs')
+
+  const loopCCW = compileDiagram(parseDiagramSpec(`type: loop\ndirection: ccw\nnodes: [Plan, Act, Verify]`).spec)
+  assert.ok(sceneToSvg(loopCCW, 'dark').includes('class="orbitFR"') && sceneToSvg(loopCCW, 'dark').includes('class="spinR"'))
+
+  assertArrowAnimationAlignment(`type: timeline\ndirection: RL\nevents: [Start, Middle, End]`, 'yaml-timeline-RL')
+  assertArrowAnimationAlignment(`type: block\ncolumns: 2\nblocks:\n  - { id: a, title: A }\n  - { id: b, title: B }\nedges:\n  - { from: a, to: b, arrow: reverse }`, 'yaml-block-reverse')
+})

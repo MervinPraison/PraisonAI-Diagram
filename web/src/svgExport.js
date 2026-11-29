@@ -32,10 +32,15 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     `.soft{fill:${t.soft};stroke:${t.line};stroke-width:1.1}`,
     `.dash{fill:none;stroke:${t.acc};stroke-width:1.5;stroke-dasharray:6 6}`,
     `.wire{fill:none;stroke:${t.line};stroke-width:1.5}`,
+    `.wireBack{fill:none;stroke:${t.back};stroke-width:1.7;stroke-dasharray:5 4}`,
+    `.wireHi{fill:none;stroke:${t.acc};stroke-width:2.2}`,
     `.life{fill:none;stroke:${t.line};stroke-width:1.2;stroke-dasharray:4 4}`,
     `.flow{fill:none;stroke:${t.acc};stroke-width:1.9;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}`,
     `.flowR{fill:none;stroke:${t.acc};stroke-width:1.9;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}`,
-    `.back{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}`,
+    `.flowBi{fill:none;stroke:${t.acc};stroke-width:1.9;stroke-dasharray:4 6;opacity:.75}`,
+    `.back{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:6 6;animation:flow 1.6s linear infinite}`,
+    `.backR{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}`,
+    `.backBi{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:5 5;opacity:.78}`,
     `.box{fill:${t.card};stroke:${t.ink};stroke-width:1.5}`,
     `.boxHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.7}`,
     `.boxBack{fill:${t.card};stroke:${t.back};stroke-width:1.7;stroke-dasharray:4 3}`,
@@ -44,6 +49,7 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     `.nodeBack{fill:${t.card};stroke:${t.back};stroke-width:1.7;stroke-dasharray:4 3}`,
     `.orbit{fill:none;stroke:${t.line};stroke-width:1.5}`,
     `.orbitF{fill:none;stroke:${t.acc};stroke-width:2.1;stroke-dasharray:3 12;animation:flow 1.8s linear infinite}`,
+    `.orbitFR{fill:none;stroke:${t.acc};stroke-width:2.1;stroke-dasharray:3 12;animation:flowR 1.8s linear infinite}`,
     `.ring{fill:none;stroke:${t.ink};stroke-width:1.4}`,
     `.ring.m{stroke-dasharray:7 6;stroke:${t.acc};animation:flow 2.4s linear infinite}`,
     `.inner{fill:${t.hi};stroke:${t.acc};stroke-width:1.5}`,
@@ -84,6 +90,7 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
   }
   if (scene.spinCenter) {
     css += `\n.spin{transform-origin:${scene.spinCenter.cx}px ${scene.spinCenter.cy}px;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`
+    css += `\n.spinR{transform-origin:${scene.spinCenter.cx}px ${scene.spinCenter.cy}px;animation:spinR 10s linear infinite}@keyframes spinR{to{transform:rotate(-360deg)}}`
   }
 
   const body = [`<rect class="bgr" x="0" y="0" width="${scene.width}" height="${scene.height}" rx="12"/>`]
@@ -93,16 +100,19 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
       body.push(`<rect class="${sh.cls}${extraCls}" x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" rx="${sh.rx}"/>`)
     } else if (sh.kind === 'circle') {
       const c = `<circle class="${sh.cls}${extraCls}" cx="${sh.cx}" cy="${sh.cy}" r="${sh.r}"/>`
-      body.push(sh.spin ? `<g class="spin">${c}</g>` : c)
+      body.push(sh.spin ? `<g class="${sh.spinReverse ? 'spinR' : 'spin'}">${c}</g>` : c)
     } else if (sh.kind === 'path') {
       body.push(`<path class="${sh.cls}" d="${sh.d}"/>`)
-      if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'back') {
-        const pktCls = sh.cls === 'back' ? 'pktB' : 'pkt'
-        const dur = sh.cls === 'back' ? '2.2s' : '1.7s'
-        const kp = sh.cls === 'flowR' ? '1;0' : '0;1'
+      const isBackPkt = sh.cls === 'back' || sh.cls === 'backR' || sh.cls === 'backBi'
+      const isBi = sh.cls === 'flowBi' || sh.cls === 'backBi' || Boolean(sh.bidirectional)
+      if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'flowBi' || sh.cls === 'back' || sh.cls === 'backR' || sh.cls === 'backBi') {
+        const pktCls = isBackPkt ? 'pktB' : 'pkt'
+        const dur = isBackPkt ? '2.2s' : '1.7s'
+        const isRev = sh.cls === 'flowR' || sh.cls === 'backR'
+        const kp = isRev ? '1;0' : '0;1'
         body.push(`<circle r="3.4" class="${pktCls}"><animateMotion dur="${dur}" repeatCount="indefinite" path="${sh.d}" keyPoints="${kp}" keyTimes="0;1" calcMode="linear"/></circle>`)
-        if (sh.bidirectional) {
-          const kpRev = sh.cls === 'flowR' ? '0;1' : '1;0'
+        if (isBi) {
+          const kpRev = isRev ? '0;1' : '1;0'
           body.push(`<circle r="3.4" class="${pktCls}"><animateMotion dur="${dur}" begin="-0.85s" repeatCount="indefinite" path="${sh.d}" keyPoints="${kpRev}" keyTimes="0;1" calcMode="linear"/></circle>`)
         }
       }

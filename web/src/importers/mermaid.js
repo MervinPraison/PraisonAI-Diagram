@@ -191,7 +191,7 @@ function splitEdgeChain(line) {
   const matchConnector = (pos) => {
     const rest = line.slice(pos)
     // Unsupported Mermaid endpoints -> fail closed so Mermaid.js renders exact markers
-    if (/^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+)/.test(rest)) {
+    if (/^(?:o-+o|x-+x|-+o|-+x|o-+|x-+)/.test(rest)) {
       return { unsupported: true }
     }
     // Invisible layout link: ~~~
@@ -202,6 +202,7 @@ function splitEdgeChain(line) {
         fallback: false,
         highlight: false,
         bidirectional: false,
+        reverse: false,
         undirected: true,
         invisible: true,
         label: undefined,
@@ -215,21 +216,23 @@ function splitEdgeChain(line) {
         fallback: m[1].includes('.'),
         highlight: m[1].startsWith('<='),
         bidirectional: true,
+        reverse: false,
         undirected: false,
         label: unquoteLabel(m[2]),
       }
     }
-    // Bidirectional inline text: <-- text -->
+    // Bidirectional inline text: <-- text -->, <-. text .->, <== text ==>
     m = /^<--\s+([^->\n]+?)\s+-->/.exec(rest)
     if (m) {
-      return {
-        len: m[0].length,
-        fallback: false,
-        highlight: false,
-        bidirectional: true,
-        undirected: false,
-        label: unquoteLabel(m[1]),
-      }
+      return { len: m[0].length, fallback: false, highlight: false, bidirectional: true, reverse: false, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    m = /^<==\s+([^=>\n]+?)\s+==>/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: true, bidirectional: true, reverse: false, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    m = /^<-\.(?!-)\s*([^\n]+?)\s*\.->/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: true, highlight: false, bidirectional: true, reverse: false, undirected: false, label: unquoteLabel(m[1]) }
     }
     // Bidirectional plain: <-->  <-.->  <==>
     m = /^(<-+\.+-*>|<={2,}>|<-{2,}>)/.exec(rest)
@@ -239,6 +242,46 @@ function splitEdgeChain(line) {
         fallback: m[1].includes('.'),
         highlight: m[1].startsWith('<='),
         bidirectional: true,
+        reverse: false,
+        undirected: false,
+        label: undefined,
+      }
+    }
+    // Reverse pipe-labeled: <--|text|, <---|text|, <-.-|text|, <==|text|
+    m = /^(<-+\.+-+|<={2,}|<-{2,})\s*\|([^|]*)\|/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('<='),
+        bidirectional: false,
+        reverse: true,
+        undirected: false,
+        label: unquoteLabel(m[2]),
+      }
+    }
+    // Reverse inline text: <-- text --, <== text ==, <-. text .-
+    m = /^<--\s+([^->\n]+?)\s+--(?![->])/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: false, bidirectional: false, reverse: true, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    m = /^<==\s+([^=>\n]+?)\s+==(?!=|>)/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: true, bidirectional: false, reverse: true, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    m = /^<-\.(?!-)\s*([^\n]+?)\s*\.-(?![->])/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: true, highlight: false, bidirectional: false, reverse: true, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    // Reverse plain: <--  <---  <-.-  <==
+    m = /^(<-+\.+-+|<={2,}|<-{2,})/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.'),
+        highlight: m[1].startsWith('<='),
+        bidirectional: false,
+        reverse: true,
         undirected: false,
         label: undefined,
       }
@@ -568,6 +611,7 @@ function parseFlowchart(lines, dirRaw) {
               ...(edge.fallback ? { fallback: true } : {}),
               ...(edge.highlight ? { highlight: true } : {}),
               ...(edge.bidirectional ? { bidirectional: true } : {}),
+              ...(edge.reverse ? { reverse: true } : {}),
               ...(edge.undirected ? { undirected: true } : {}),
               ...(edge.invisible ? { invisible: true } : {}),
             })
@@ -619,7 +663,7 @@ function parseSequence(lines) {
   const frameStack = []
   let numbered = false
   let seqTitle = ''
-  const SEQ_ARROW_RE = /<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->/
+  const SEQ_ARROW_RE = /<<-->>|<<->>|<<--|<<-|-->>|--\)|--x|-->|->>|-\)|-x|->/
 
   const ensureActor = (id, title = undefined) => {
     const cleanId = id.trim()
@@ -708,20 +752,23 @@ function parseSequence(lines) {
       continue
     }
 
-    // Sequence arrows including bidirectional (`<<->>`, `<<-->>`), optional +/- activation suffix, and spaced actor names
-    const msgM = /^([^:>-]+?)\s*(<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^:+-][^:]*?)\s*:\s*(.*)$/.exec(line)
+    // Sequence arrows including bidirectional (`<<->>`, `<<-->>`), reverse (`<<-`, `<<--`), optional +/- activation suffix, and spaced actor names
+    const msgM = /^([^:>-]+?)\s*(<<-->>|<<->>|<<--|<<-|-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^:+-][^:]*?)\s*:\s*(.*)$/.exec(line)
     if (msgM) {
       const from = msgM[1].trim()
       const arrow = msgM[2]
       const to = msgM[4].trim()
       const label = msgM[5].trim().replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim()
       if (!ensureActor(from) || !ensureActor(to)) return null
+      const isBi = arrow === '<<->>' || arrow === '<<-->>'
+      const isRev = arrow === '<<-' || arrow === '<<--'
       messages.push({
         from,
         to,
         label,
         ...(arrow.startsWith('--') || arrow.startsWith('<<--') || arrow.endsWith('x') ? { fallback: true } : {}),
-        ...(arrow.startsWith('<<') ? { bidirectional: true } : {}),
+        ...(isBi ? { bidirectional: true } : {}),
+        ...(isRev ? { reverse: true } : {}),
       })
       continue
     }

@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, clampWidth, finalizeConnections, fitLines, r1 } from '../geometry.js'
+import { PAD, addEyebrow, clampWidth, finalizeConnections, fitLines, makeArrowPoints, r1, resolveEdgeStyle } from '../geometry.js'
 
 function _blockArrowPoints(tx, ty, ux, uy, len = 8, halfW = 4.2) {
   const bx = tx - ux * len
@@ -60,32 +60,46 @@ export function compileBlock(spec) {
     const a = pos.get(String(e.from))
     const b = pos.get(String(e.to))
     if (!a || !b) return
+    const st = resolveEdgeStyle({ ...e, animate: e.animate ?? spec.animate }, spec.arrow ?? 'forward')
+    const startInset = st.hasStartArrow ? 7 : 0
+    const endInset = st.hasEndArrow ? 7 : 0
     const acx = a.x + a.w / 2
     const acy = a.y + a.h / 2
     const bcx = b.x + b.w / 2
     const bcy = b.y + b.h / 2
     let sx; let sy; let ex; let ey; let ux; let uy
+    let startTip; let endTip
     if (Math.abs(bcx - acx) >= Math.abs(bcy - acy)) {
       const right = bcx >= acx
-      sx = right ? a.x + a.w : a.x
+      ux = right ? 1 : -1; uy = 0
+      sx = (right ? a.x + a.w : a.x) + ux * startInset
       sy = acy
-      ex = right ? b.x - 7 : b.x + b.w + 7
+      ex = (right ? b.x : b.x + b.w) - ux * endInset
       ey = bcy
-      ux = right ? 1 : -1
-      uy = 0
+      startTip = [right ? a.x + a.w + 1 : a.x - 1, sy]
+      endTip = [right ? b.x - 1 : b.x + b.w + 1, ey]
     } else {
       const down = bcy >= acy
+      ux = 0; uy = down ? 1 : -1
       sx = acx
-      sy = down ? a.y + a.h : a.y
+      sy = (down ? a.y + a.h : a.y) + uy * startInset
       ex = bcx
-      ey = down ? b.y - 7 : b.y + b.h + 7
-      ux = 0
-      uy = down ? 1 : -1
+      ey = (down ? b.y : b.y + b.h) - uy * endInset
+      startTip = [sx, down ? a.y + a.h + 1 : a.y - 1]
+      endTip = [ex, down ? b.y - 1 : b.y + b.h + 1]
     }
     const d = `M${r1(sx)} ${r1(sy)} L${r1(ex)} ${r1(ey)}`
     edges.push({ index: idx, from: String(e.from), to: String(e.to), label: e.label })
-    shapes.push({ kind: 'path', d, cls: 'flow', edgeIndex: idx, fromId: e.from, toId: e.to })
-    shapes.push({ kind: 'polygon', points: _blockArrowPoints(ex + ux * 6, ey + uy * 6, ux, uy), cls: 'arr', edgeIndex: idx, fromId: e.from, toId: e.to })
+    shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: e.from, toId: e.to })
+    if (st.pathCls !== 'wire') {
+      shapes.push({ kind: 'path', d, cls: st.pathCls, bidirectional: st.bidirectional, edgeIndex: idx, fromId: e.from, toId: e.to })
+    }
+    if (st.hasEndArrow) {
+      shapes.push({ kind: 'polygon', points: makeArrowPoints(endTip[0], endTip[1], ux, uy, 8, 4.2), cls: st.arrCls, arrow: 'end', edgeIndex: idx, fromId: e.from, toId: e.to })
+    }
+    if (st.hasStartArrow) {
+      shapes.push({ kind: 'polygon', points: makeArrowPoints(startTip[0], startTip[1], -ux, -uy, 8, 4.2), cls: st.arrCls, arrow: 'start', edgeIndex: idx, fromId: e.from, toId: e.to })
+    }
   })
 
   const totalRows = col > 0 ? row + 1 : Math.max(row, 1)

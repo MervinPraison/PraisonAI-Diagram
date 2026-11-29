@@ -112,11 +112,12 @@ function downloadPngFromSvg(filename, svgString, width, height) {
   img.src = url
 }
 
-function buildPacket(d, cls, keyPoints, begin = '0s') {
-  const dot = svgEl('circle', { r: 3.4, class: cls === 'back' ? 'pv-packet back' : 'pv-packet' })
+function buildPacket(d, cls, keyPoints, begin = undefined) {
+  const isBack = cls === 'back' || cls === 'backR' || cls === 'backBi'
+  const dot = svgEl('circle', { r: 3.4, class: isBack ? 'pv-packet back' : 'pv-packet' })
   const motion = svgEl('animateMotion', {
-    dur: cls === 'back' ? '2.2s' : '1.7s',
-    begin,
+    dur: isBack ? '2.2s' : '1.7s',
+    ...(begin ? { begin } : {}),
     repeatCount: 'indefinite',
     path: d,
     keyPoints,
@@ -138,7 +139,7 @@ function buildShapeDom(sh, glowCount, spinCenter) {
   if (sh.kind === 'circle') {
     const c = svgEl('circle', { class: sh.cls, cx: sh.cx, cy: sh.cy, r: sh.r, style: delay })
     if (sh.spin && spinCenter) {
-      const g = svgEl('g', { class: 'pv-spin', style: `transform-origin:${spinCenter.cx}px ${spinCenter.cy}px` })
+      const g = svgEl('g', { class: sh.spinReverse ? 'pv-spinR' : 'pv-spin', style: `transform-origin:${spinCenter.cx}px ${spinCenter.cy}px` })
       g.appendChild(c)
       return g
     }
@@ -146,12 +147,14 @@ function buildShapeDom(sh, glowCount, spinCenter) {
   }
   if (sh.kind === 'path') {
     const p = svgEl('path', { class: sh.cls, d: sh.d })
-    if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'back') {
+    const isBi = sh.cls === 'flowBi' || sh.cls === 'backBi' || Boolean(sh.bidirectional)
+    if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'flowBi' || sh.cls === 'back' || sh.cls === 'backR' || sh.cls === 'backBi') {
       const wrap = svgEl('g')
       wrap.appendChild(p)
-      wrap.appendChild(buildPacket(sh.d, sh.cls, sh.cls === 'flowR' ? '1;0' : '0;1'))
-      if (sh.bidirectional) {
-        wrap.appendChild(buildPacket(sh.d, sh.cls, sh.cls === 'flowR' ? '0;1' : '1;0', '-0.85s'))
+      const isRev = sh.cls === 'flowR' || sh.cls === 'backR'
+      wrap.appendChild(buildPacket(sh.d, sh.cls, isRev ? '1;0' : '0;1'))
+      if (isBi) {
+        wrap.appendChild(buildPacket(sh.d, sh.cls, isRev ? '0;1' : '1;0', '-0.85s'))
       }
       return wrap
     }
@@ -727,6 +730,19 @@ export class PraisonaiDiagramElement extends BaseElement {
     }
 
     sr.appendChild(root)
+    // Start SMIL <animateMotion> packets on next animation frame once attached (Blink freezes dynamic Shadow DOM SMIL otherwise)
+    const startPackets = () => {
+      if (!svg.isConnected) return
+      svg.querySelectorAll('animateMotion').forEach((am) => {
+        try {
+          if (typeof am.beginElement === 'function') am.beginElement()
+        } catch {
+          // jsdom / non-SMIL environments
+        }
+      })
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(startPackets)
+    else startPackets()
   }
 }
 

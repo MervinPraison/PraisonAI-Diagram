@@ -72,8 +72,11 @@ back: { from: 4, to: 3, label: "changes requested" }
 |---|---|---|
 | `type` | Yes | Must be `flow` |
 | `label` | Yes | Accessible 1-sentence summary |
-| `steps` | Yes | List of 2–6 steps (string or item object) |
+| `steps` | Yes | List of 2–6 steps (string or item object; supports `arrow`, `reverse`, `bidirectional`, `undirected`, `fallback`, `animate`, `linkLabel`) |
+| `direction` | No | `LR` *(default)*, `RL`, `TB`, `TD`, or `BT` — arrows and animation automatically flow in the exact chosen direction |
+| `arrow` | No | Default connector arrowhead mode: `forward` *(default)*, `reverse`, `both` (bidirectional), or `none` (undirected) |
+| `animate` | No | Default animation flow: `auto` *(matches arrow)*, `forward`, `reverse`, `both`, or `none` |
 | `eyebrow` | No | Uppercase header over the pipeline |
 | `numbered` | No | `true` prefixes steps with `01`, `02`, ... |
-| `back` | No | Return arc `{ from, to, label }` (1-based indices) |
+| `back` | No | Return arc `{ from, to, label, arrow, bidirectional, reverse, undirected, animate }` (1-based indices) |
 | `width` | No | Canvas width (`480`–`1600`, default `880`) |

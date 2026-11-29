@@ -48,6 +48,20 @@ Every node, step, layer, actor, or event accepts either a plain string or a mapp
 | `highlight` | boolean | Highlights the card with the active accent tint and stroke |
 | `fallback` | boolean | Styles the card or edge as a dashed recovery/return path |
 
+## Direction, Arrow & Animation Options (YAML + Mermaid Parity)
+
+Every directional layout (`flow`, `graph`, `sequence`, `fan`, `map`, `timeline`, `loop`, `class`, `er`, `block`) guarantees that **animation always flows in the exact direction the arrow points**:
+
+| Option | Values | Applies To | Behaviour |
+|---|---|---|---|
+| `direction` | `LR`, `RL`, `TB`, `TD`, `BT` (`out`/`in`/`both` on `fan`, `cw`/`ccw` on `loop`) | Diagram root | Controls layout flow order and automatic arrow/animation vectors |
+| `arrow` | `forward` *(default)*, `reverse`, `both`, `none` | Edge, step, message, or diagram default | Places arrowheads on `to` (`forward`), `from` (`reverse`), both ends (`both`), or omits arrowheads (`none`). Shorthand booleans: `reverse: true`, `bidirectional: true`, `undirected: true` |
+| `animate` | `auto` *(default)*, `forward`, `reverse`, `both`, `none` | Edge, step, message, or diagram default | `auto` matches `arrow` (`forward` → `0→1`, `reverse` → `1→0`, `both` → opposing dual packets, `none` → static calm wire) |
+| `fallback` / `dashed` | `true`, `false` | Edge, step, message, relation | Uses dashed secondary stroke while preserving exact arrow & animation direction |
+| `left_direction` / `right_direction` | `forward` (`out`), `reverse` (`in`), `both`, `none` | `map` layout | Controls arrow and animation flow on the left and right connectors independently |
+
+Mermaid parity: `-->` / `-.->` / `==>` (forward), `<--` / `<---` / `<-.-` / `<==` (reverse), `<-->` / `<-.->` / `<==>` (bidirectional), `---` / `-.-` / `===` (undirected), sequence `<<->>` / `<<-->>` (bidirectional) and `<<-` / `<<--` (reverse), plus UML class `<|--` / `<|..` / `<--` (reverse inheritance/association).
+
 ## Theme Token Overrides
 
 Override any semantic token per mode using `theme: { light: {...}, dark: {...} }`:

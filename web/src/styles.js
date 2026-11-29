@@ -289,14 +289,21 @@ export const ELEMENT_CSS = `
 .pv-svg .s2v { fill: color-mix(in srgb, #10b981 24%, transparent); stroke: #10b981; stroke-width: 1.8; }
 
 .pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
+.pv-svg .wireBack { fill: none; stroke: var(--v-back); stroke-width: 1.7; stroke-dasharray: 5 4; }
+.pv-svg .wireHi { fill: none; stroke: var(--v-acc); stroke-width: 2.2; }
 .pv-svg .life { fill: none; stroke: var(--v-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
 .pv-svg .orbit { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
 .pv-svg .orbitF { fill: none; stroke: var(--v-acc); stroke-width: 2.1; stroke-dasharray: 3 12; animation: pv-flow 1.8s linear infinite; }
+.pv-svg .orbitFR { fill: none; stroke: var(--v-acc); stroke-width: 2.1; stroke-dasharray: 3 12; animation: pv-flowR 1.8s linear infinite; }
 .pv-svg .flow { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
 .pv-svg .flowR { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
-.pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 2; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .flowBi { fill: none; stroke: var(--v-acc); stroke-width: 1.9; stroke-dasharray: 4 6; opacity: 0.72; }
+.pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 2; stroke-dasharray: 6 6; animation: pv-flow 1.6s linear infinite; }
+.pv-svg .backR { fill: none; stroke: var(--v-back); stroke-width: 2; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .backBi { fill: none; stroke: var(--v-back); stroke-width: 1.9; stroke-dasharray: 5 5; opacity: 0.78; }
 .pv-svg .hl { fill: none; stroke: var(--v-acc); stroke-width: 2.6; opacity: 0; animation: pv-glow 9s infinite; pointer-events: none; }
 .pv-svg .pv-spin { animation: pv-spin 10s linear infinite; }
+.pv-svg .pv-spinR { animation: pv-spinR 10s linear infinite; }
 
 /* Interactive states */
 .pv-svg [data-interactive='true'] {
@@ -338,7 +345,10 @@ export const ELEMENT_CSS = `
 }
 .pv-svg [data-state='active'] .flow,
 .pv-svg [data-state='active'] .flowR,
-.pv-svg [data-state='active'] .back {
+.pv-svg [data-state='active'] .flowBi,
+.pv-svg [data-state='active'] .back,
+.pv-svg [data-state='active'] .backR,
+.pv-svg [data-state='active'] .backBi {
   stroke-width: 2.8;
 }
 
@@ -350,10 +360,12 @@ export const ELEMENT_CSS = `
   17%, 100% { opacity: 0; }
 }
 @keyframes pv-spin { to { transform: rotate(360deg); } }
+@keyframes pv-spinR { to { transform: rotate(-360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .pv-svg *,
-  .pv-svg .pv-spin {
+  .pv-svg .pv-spin,
+  .pv-svg .pv-spinR {
     animation: none !important;
     transition: none !important;
   }

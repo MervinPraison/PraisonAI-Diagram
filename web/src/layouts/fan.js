@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, addLines, clampWidth, finalizeConnections, fitLines, normItem, r1, shrink, tw } from '../geometry.js'
+import { PAD, addEyebrow, addLines, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
 
 /** Fan layout: one source connected to many targets (1 or 2 columns, direction out | in). */
 export function compileFan(spec) {
@@ -31,7 +31,18 @@ export function compileFan(spec) {
   const sy = (ys[0] + ys[ys.length - 1] + 34) / 2 - sh / 2
   const mid = r1(sy + sh / 2)
   const trunk = tx0 - 22
-  const reverse = String(spec.direction ?? 'out').toLowerCase() === 'in'
+  const dirRaw = String(spec.direction ?? 'out').toLowerCase()
+  const fanStyle = resolveEdgeStyle(
+    {
+      arrow: spec.arrow ?? (dirRaw === 'in' ? 'reverse' : dirRaw === 'both' || dirRaw === 'bidirectional' ? 'both' : dirRaw === 'none' ? 'none' : 'forward'),
+      reverse: spec.reverse,
+      bidirectional: spec.bidirectional,
+      undirected: spec.undirected,
+      animate: spec.animate,
+    },
+    'forward',
+  )
+  const reverse = fanStyle.reverse
 
   if (cols === 2) {
     const gy0 = ys[0] - 10
@@ -47,7 +58,19 @@ export function compileFan(spec) {
   addLines(shapes, PAD + 18, sy + 32 + 22 * stitle.lines.length + 4, snote.lines, 'sm', 'start', 18, snote.px, 13.5, src.id)
   nodes.push({ ...src, index: 0, x: PAD, y: r1(sy), w: sw, h: sh, connectedNodeIds: [], connectedEdgeIndices: [] })
 
-  shapes.push({ kind: 'path', d: `M${PAD + sw} ${mid} H${trunk}`, cls: reverse ? 'flowR' : 'flow' })
+  const tsx = PAD + sw + (fanStyle.hasStartArrow ? 7 : 0)
+  const tex = trunk - (fanStyle.hasEndArrow ? 7 : 0)
+  const td = `M${r1(tsx)} ${mid} H${r1(tex)}`
+  shapes.push({ kind: 'path', d: td, cls: 'wire' })
+  if (fanStyle.pathCls !== 'wire') {
+    shapes.push({ kind: 'path', d: td, cls: fanStyle.pathCls, bidirectional: fanStyle.bidirectional })
+  }
+  if (fanStyle.hasEndArrow) {
+    shapes.push({ kind: 'polygon', points: makeArrowPoints(trunk - 1, mid, 1, 0, 8, 4.2), cls: fanStyle.arrCls, arrow: 'end' })
+  }
+  if (fanStyle.hasStartArrow) {
+    shapes.push({ kind: 'polygon', points: makeArrowPoints(PAD + sw + 1, mid, -1, 0, 8, 4.2), cls: fanStyle.arrCls, arrow: 'start' })
+  }
 
   const centers = []
   targets.forEach((it, i) => {

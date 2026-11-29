@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, clampWidth, finalizeConnections, r1, shrink, tw } from '../geometry.js'
+import { PAD, addEyebrow, clampWidth, finalizeConnections, makeArrowPoints, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
 
 function _classArrowPoints(tx, ty, ux, uy, len = 9, halfW = 4.6) {
   const bx = tx - ux * len
@@ -72,32 +72,44 @@ export function compileClass(spec) {
     const a = pos.get(String(r.from))
     const b = pos.get(String(r.to))
     if (!a || !b) return
+    const st = resolveEdgeStyle(r, 'forward')
     const sameRow = Math.abs(a.y - b.y) < 10
-    let sx; let sy; let ex; let ey; let d; let dirX; let dirY
+    const startInset = st.hasStartArrow ? 8 : 0
+    const endInset = st.hasEndArrow ? 8 : 0
+    let sx; let sy; let ex; let ey; let d
+    let startTip; let startDir; let endTip; let endDir
     if (sameRow) {
       const goRight = b.x > a.x
-      sx = goRight ? a.x + a.w : a.x
+      const sign = goRight ? 1 : -1
+      sx = (goRight ? a.x + a.w : a.x) + sign * startInset
       sy = a.y + a.h / 2
-      ex = goRight ? b.x - 8 : b.x + b.w + 8
+      ex = (goRight ? b.x : b.x + b.w) - sign * endInset
       ey = b.y + b.h / 2
       d = `M${r1(sx)} ${r1(sy)} L${r1(ex)} ${r1(ey)}`
-      dirX = goRight ? 1 : -1
-      dirY = 0
+      startTip = [goRight ? a.x + a.w + 1 : a.x - 1, sy]; startDir = [-sign, 0]
+      endTip = [goRight ? b.x - 1 : b.x + b.w + 1, ey]; endDir = [sign, 0]
     } else {
       const goDown = b.y > a.y
+      const sign = goDown ? 1 : -1
       sx = a.x + a.w / 2
-      sy = goDown ? a.y + a.h : a.y
+      sy = (goDown ? a.y + a.h : a.y) + sign * startInset
       ex = b.x + b.w / 2
-      ey = goDown ? b.y - 8 : b.y + b.h + 8
+      ey = (goDown ? b.y : b.y + b.h) - sign * endInset
       const dy = Math.max(Math.abs(ey - sy) * 0.45, 18)
-      d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy + (goDown ? dy : -dy))}, ${r1(ex)} ${r1(ey + (goDown ? -dy : dy))}, ${r1(ex)} ${r1(ey)}`
-      dirX = 0
-      dirY = goDown ? 1 : -1
+      d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy + sign * dy)}, ${r1(ex)} ${r1(ey - sign * dy)}, ${r1(ex)} ${r1(ey)}`
+      startTip = [sx, goDown ? a.y + a.h + 1 : a.y - 1]; startDir = [0, -sign]
+      endTip = [ex, goDown ? b.y - 1 : b.y + b.h + 1]; endDir = [0, sign]
     }
-    const cls = r.dashed ? 'back' : 'flow'
     shapes.push({ kind: 'path', d, cls: 'wire', edgeIndex: idx, fromId: r.from, toId: r.to })
-    shapes.push({ kind: 'path', d, cls, edgeIndex: idx, fromId: r.from, toId: r.to })
-    shapes.push({ kind: 'polygon', points: _classArrowPoints(ex + dirX * 7, ey + dirY * 7, dirX, dirY), cls: r.dashed ? 'arrBack' : 'arr', edgeIndex: idx, fromId: r.from, toId: r.to })
+    if (st.pathCls !== 'wire') {
+      shapes.push({ kind: 'path', d, cls: st.pathCls, bidirectional: st.bidirectional, edgeIndex: idx, fromId: r.from, toId: r.to })
+    }
+    if (st.hasEndArrow) {
+      shapes.push({ kind: 'polygon', points: makeArrowPoints(endTip[0], endTip[1], endDir[0], endDir[1]), cls: st.arrCls, arrow: 'end', edgeIndex: idx, fromId: r.from, toId: r.to })
+    }
+    if (st.hasStartArrow) {
+      shapes.push({ kind: 'polygon', points: makeArrowPoints(startTip[0], startTip[1], startDir[0], startDir[1]), cls: st.arrCls, arrow: 'start', edgeIndex: idx, fromId: r.from, toId: r.to })
+    }
     const lbl = [r.relation, r.label].filter(Boolean).join(' · ')
     if (lbl) {
       const mx = (sx + ex) / 2

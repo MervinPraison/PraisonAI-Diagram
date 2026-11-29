@@ -111,6 +111,64 @@ export function polar(cx, cy, r, deg) {
   return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
 }
 
+export function makeArrowPoints(tx, ty, ux, uy, len = 9, halfW = 4.6) {
+  const bx = tx - ux * len
+  const by = ty - uy * len
+  const px = -uy * halfW
+  const py = ux * halfW
+  return `${r1(tx)},${r1(ty)} ${r1(bx + px)},${r1(by + py)} ${r1(bx - px)},${r1(by - py)}`
+}
+
+export function normalizeArrowKind(raw, fallback = 'forward') {
+  if (raw == null) return fallback
+  const v = String(raw).trim().toLowerCase()
+  if (v === 'forward' || v === 'end' || v === 'right' || v === 'out') return 'forward'
+  if (v === 'reverse' || v === 'back' || v === 'start' || v === 'left' || v === 'in') return 'reverse'
+  if (v === 'both' || v === 'bidirectional' || v === 'bi') return 'both'
+  if (v === 'none' || v === 'undirected' || v === 'off' || v === 'false') return 'none'
+  return fallback
+}
+
+export function resolveEdgeStyle(edge = {}, defaultArrow = 'forward', forceBack = false) {
+  const e = edge && typeof edge === 'object' ? edge : {}
+  let arrow = normalizeArrowKind(e.arrow, null)
+  if (!arrow) {
+    if (e.undirected) arrow = 'none'
+    else if (e.bidirectional) arrow = 'both'
+    else if (e.reverse) arrow = 'reverse'
+    else arrow = normalizeArrowKind(defaultArrow, 'forward')
+  }
+  const isBack = Boolean(forceBack || e.fallback || e.dashed)
+  const isHi = Boolean(e.highlight || e.thick)
+  let animate
+  if (e.animate === false) {
+    animate = 'none'
+  } else if (e.animate === true || e.animate == null || String(e.animate).trim().toLowerCase() === 'auto') {
+    animate = arrow
+  } else {
+    animate = normalizeArrowKind(e.animate, arrow)
+  }
+
+  let pathCls
+  if (animate === 'forward') pathCls = isBack ? 'back' : 'flow'
+  else if (animate === 'reverse') pathCls = isBack ? 'backR' : 'flowR'
+  else if (animate === 'both') pathCls = isBack ? 'backBi' : 'flowBi'
+  else pathCls = isBack ? 'wireBack' : isHi ? 'wireHi' : 'wire'
+
+  return {
+    arrow,
+    hasEndArrow: arrow === 'forward' || arrow === 'both',
+    hasStartArrow: arrow === 'reverse' || arrow === 'both',
+    isBack,
+    arrCls: isBack ? 'arrBack' : 'arr',
+    animate,
+    pathCls,
+    bidirectional: animate === 'both',
+    reverse: arrow === 'reverse',
+    undirected: arrow === 'none',
+  }
+}
+
 export function finalizeConnections(nodes, edges) {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   for (const e of edges) {

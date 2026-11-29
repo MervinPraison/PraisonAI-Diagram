@@ -1,4 +1,4 @@
-import { PAD, clampWidth, finalizeConnections, normItem, r1, shrink, tw } from '../geometry.js'
+import { PAD, clampWidth, finalizeConnections, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
 
 /** Map layout: three columns (inputs -> central product -> outputs) + optional dashed footer. */
 export function compileMap(spec) {
@@ -114,15 +114,29 @@ export function compileMap(spec) {
 
   const mid = Math.round((cy + cb) / 2)
   if (leftCol.ys.length) {
+    const lSt = resolveEdgeStyle({ arrow: spec.left_direction ?? spec.left_arrow ?? 'forward', animate: spec.animate }, 'forward')
     shapes.push({ kind: 'path', d: `M${lx + lw} ${leftCol.ys[0]} H${lx + lw + 16} V${leftCol.ys[leftCol.ys.length - 1]} H${lx + lw}`, cls: 'wire' })
     for (let i = 1; i < leftCol.ys.length - 1; i++) shapes.push({ kind: 'path', d: `M${lx + lw} ${leftCol.ys[i]} H${lx + lw + 16}`, cls: 'wire' })
-    shapes.push({ kind: 'path', d: `M${lx + lw + 16} ${mid} H${cxx}`, cls: 'flow' })
+    const lsx = lx + lw + 16 + (lSt.hasStartArrow ? 7 : 0)
+    const lex = cxx - (lSt.hasEndArrow ? 7 : 0)
+    const ld = `M${r1(lsx)} ${mid} H${r1(lex)}`
+    shapes.push({ kind: 'path', d: ld, cls: 'wire' })
+    if (lSt.pathCls !== 'wire') shapes.push({ kind: 'path', d: ld, cls: lSt.pathCls, bidirectional: lSt.bidirectional })
+    if (lSt.hasEndArrow) shapes.push({ kind: 'polygon', points: makeArrowPoints(cxx - 1, mid, 1, 0, 8, 4.2), cls: lSt.arrCls, arrow: 'end' })
+    if (lSt.hasStartArrow) shapes.push({ kind: 'polygon', points: makeArrowPoints(lx + lw + 17, mid, -1, 0, 8, 4.2), cls: lSt.arrCls, arrow: 'start' })
     leftCol.ids.forEach((id) => edges.push({ index: edges.length, from: id, to: centerId }))
   }
   if (rightCol.ys.length) {
+    const rSt = resolveEdgeStyle({ arrow: spec.right_direction ?? spec.right_arrow ?? 'forward', animate: spec.animate }, 'forward')
     shapes.push({ kind: 'path', d: `M${rx} ${rightCol.ys[0]} H${rx - 14} V${rightCol.ys[rightCol.ys.length - 1]} H${rx}`, cls: 'wire' })
     for (let i = 1; i < rightCol.ys.length - 1; i++) shapes.push({ kind: 'path', d: `M${rx} ${rightCol.ys[i]} H${rx - 14}`, cls: 'wire' })
-    shapes.push({ kind: 'path', d: `M${cxx + cw} ${mid} H${rx - 14}`, cls: 'flowR' })
+    const rsx = cxx + cw + (rSt.hasStartArrow ? 7 : 0)
+    const rex = rx - 14 - (rSt.hasEndArrow ? 7 : 0)
+    const rd = `M${r1(rsx)} ${mid} H${r1(rex)}`
+    shapes.push({ kind: 'path', d: rd, cls: 'wire' })
+    if (rSt.pathCls !== 'wire') shapes.push({ kind: 'path', d: rd, cls: rSt.pathCls, bidirectional: rSt.bidirectional })
+    if (rSt.hasEndArrow) shapes.push({ kind: 'polygon', points: makeArrowPoints(rx - 15, mid, 1, 0, 8, 4.2), cls: rSt.arrCls, arrow: 'end' })
+    if (rSt.hasStartArrow) shapes.push({ kind: 'polygon', points: makeArrowPoints(cxx + cw + 1, mid, -1, 0, 8, 4.2), cls: rSt.arrCls, arrow: 'start' })
     rightCol.ids.forEach((id) => edges.push({ index: edges.length, from: centerId, to: id }))
   }
 
