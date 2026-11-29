@@ -711,4 +711,52 @@ test('Mermaid parity: ER cardinality, HTML/#-entities, <br/> edge labels, Markdo
       assert.ok(sh.x >= 0 && sh.x <= wideScene.width, `text "${sh.text}" x=${sh.x} must stay within width=${wideScene.width}`)
     }
   }
+
+  // 11. Smart Strategy Flow (TB decision chain with multi-rank Yes skip-edges & wide subgraph headers):
+  //     each subgraph header fits inside its frame, skip-edges route on distinct nested outer lanes, and 0 edge tags overlap
+  const smartFlow = `flowchart TD
+    START[Over Budget?] --> S1
+    subgraph S1["Step 1: Summarize Tools"]
+      ST[LLM summarizes tool outputs]
+    end
+    S1 --> C1{Under budget?}
+    C1 -->|Yes| DONE[Done]
+    C1 -->|No| S2
+    subgraph S2["Step 2: Truncate Tools"]
+      TT[Truncate remaining outputs]
+    end
+    S2 --> C2{Under budget?}
+    C2 -->|Yes| DONE
+    C2 -->|No| S3
+    subgraph S3["Step 3: Sliding Window"]
+      SW[Keep recent messages]
+    end
+    S3 --> C3{Under budget?}
+    C3 -->|Yes| DONE
+    C3 -->|No| S4
+    subgraph S4["Step 4: Summarize History"]
+      SH[LLM summarizes conversation]
+    end
+    S4 --> DONE`
+  const sfScene = compileDiagram(mermaidToDiagram(smartFlow))
+  const sfFrames = sfScene.shapes.filter((s) => s.kind === 'rect' && s.cls === 'soft')
+  const sfHeaders = sfScene.shapes.filter((s) => s.kind === 'text' && s.cls === 'eb')
+  assert.equal(sfFrames.length, 4)
+  for (let i = 0; i < sfHeaders.length; i++) {
+    const hdr = sfHeaders[i]
+    const frm = sfFrames[i]
+    const approxW = hdr.text.length * 8.4 + 20
+    assert.ok(frm.w >= approxW, `subgraph header "${hdr.text}" (~${approxW}px) must fit inside frame width ${frm.w}px`)
+  }
+  const sfTags = sfScene.shapes.filter((s) => s.kind === 'rect' && s.cls === 'edgeTag')
+  assert.equal(sfTags.length, 6, 'all 6 Yes/No edge labels emitted')
+  for (let i = 0; i < sfTags.length; i++) {
+    assert.ok(sfTags[i].x >= 0 && sfTags[i].x + sfTags[i].w <= sfScene.width, 'edge tag within canvas')
+    for (let j = i + 1; j < sfTags.length; j++) {
+      const a = sfTags[i]; const b = sfTags[j]
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)
+      const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)
+      assert.ok(ox <= 0 || oy <= 0, `Smart Strategy Flow tags must not overlap: ${JSON.stringify([a, b])}`)
+    }
+  }
 })

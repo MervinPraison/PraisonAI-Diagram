@@ -211,8 +211,13 @@ export function compileGraph(spec) {
     } else {
       const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
       const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : maxPerRow <= 4 ? 190 : 168
-      const sideRoom = hasAnyPairedLabel ? Math.max(140, Math.round(maxGlobalLabelW * 1.4)) : hasReturnArc ? 96 : 48
-      defaultW = Math.max(420, Math.min(1120, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + sideRoom))
+      const tbSkipCount = validEdges.filter((e) => !e.invisible && (ranks.get(e.to) ?? 0) - (ranks.get(e.from) ?? 0) >= 2).length
+      const skipSideRoom = tbSkipCount > 0 ? Math.min(240, 48 + tbSkipCount * 48) : 0
+      const sideRoom = Math.max(
+        hasAnyPairedLabel ? Math.max(140, Math.round(maxGlobalLabelW * 1.4)) : hasReturnArc ? 96 : 48,
+        skipSideRoom,
+      )
+      defaultW = Math.max(420, Math.min(1200, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + sideRoom))
     }
     W = clampWidth(spec.width, defaultW)
     const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
@@ -248,8 +253,10 @@ export function compileGraph(spec) {
       const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
       const colGap = hasAnyLabel ? 34 : 24
       const rowGap = hasAnyPairedLabel ? 72 : hasAnyLabel ? 62 : 48
-      const bw = Math.max(120, Math.min(260, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
-      const neededW = Math.ceil(2 * PAD + maxPerRow * bw + Math.max(maxPerRow - 1, 0) * colGap)
+      const tbSkipCount = validEdges.filter((e) => !e.invisible && (ranks.get(e.to) ?? 0) - (ranks.get(e.from) ?? 0) >= 2).length
+      const skipLeftPad = tbSkipCount > 0 ? Math.min(220, 48 + tbSkipCount * 46) : 0
+      const bw = Math.max(120, Math.min(260, (W - 2 * PAD - skipLeftPad - (maxPerRow - 1) * colGap) / maxPerRow))
+      const neededW = Math.ceil(2 * PAD + skipLeftPad + maxPerRow * bw + Math.max(maxPerRow - 1, 0) * colGap)
       if (neededW > W) W = neededW
       for (const nd of items) {
         metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
@@ -259,7 +266,7 @@ export function compileGraph(spec) {
       for (const layer of orderedLayers) {
         const rowH = Math.max(...layer.map((nd) => metrics.get(nd.id).h))
         const rowW = layer.length * bw + Math.max(layer.length - 1, 0) * colGap
-        let x = (W - rowW) / 2
+        let x = skipLeftPad + (W - skipLeftPad - rowW) / 2
         for (const nd of layer) {
           const nh = metrics.get(nd.id).h
           pos.set(nd.id, { x, y: y + (rowH - nh) / 2, w: bw, h: nh })
@@ -360,7 +367,10 @@ export function compileGraph(spec) {
           const padX = g.transparent ? 0 : 14
           const padTop = g.transparent ? 0 : g.title ? 30 : 14
           const padBot = g.transparent ? 0 : 14
-          const titleMinW = !g.transparent && g.title ? Math.ceil(tw(g.title.toUpperCase(), 11.5, true) + 28) : 0
+          // `.eb` renders at 12px monospace with 0.1em letter-spacing (~8.8px/char + 28px padding)
+          const titleMinW = !g.transparent && g.title
+            ? Math.ceil(Math.max(tw(g.title.toUpperCase(), 12, true) + g.title.length * 1.4, g.title.length * 8.8) + 28)
+            : 0
           const boxW = Math.max(inner.w + 2 * padX, titleMinW)
           const boxH = inner.h + padTop + padBot
           return {
@@ -477,16 +487,22 @@ export function compileGraph(spec) {
         totalH = Math.max(0, y - mainGap)
       }
 
-      // Reserve side margin inside a vertical subgraph for multi-step return arcs OR paired bowed edge labels
+      // Reserve side margin in a vertical scope for multi-step forward skip-lanes, return arcs, or paired bowed edge labels
       let extraLeft = 0
       let extraRight = 0
-      if (scopeId !== null && layoutVert && liftedEdges.length > 0) {
-        const hasInternalBackArc = liftedEdges.some((le) => (scopeRanks.get(le.to) ?? 0) < (scopeRanks.get(le.from) ?? 0) - 1)
-        if (hasInternalBackArc) extraRight = Math.max(extraRight, 88)
-        if (scopeHasPairedLabel) {
-          const sidePad = Math.max(46, Math.round(scopeMaxLabelW * 0.52))
-          extraLeft = Math.max(extraLeft, sidePad)
-          extraRight = Math.max(extraRight, sidePad)
+      if (layoutVert && liftedEdges.length > 0) {
+        const forwardSkipCount = liftedEdges.filter((le) => (scopeRanks.get(le.to) ?? 0) - (scopeRanks.get(le.from) ?? 0) >= 2).length
+        if (forwardSkipCount > 0) {
+          extraLeft = Math.max(extraLeft, Math.min(240, 48 + forwardSkipCount * 46))
+        }
+        if (scopeId !== null) {
+          const hasInternalBackArc = liftedEdges.some((le) => (scopeRanks.get(le.to) ?? 0) < (scopeRanks.get(le.from) ?? 0) - 1)
+          if (hasInternalBackArc) extraRight = Math.max(extraRight, 88)
+          if (scopeHasPairedLabel) {
+            const sidePad = Math.max(46, Math.round(scopeMaxLabelW * 0.52))
+            extraLeft = Math.max(extraLeft, sidePad)
+            extraRight = Math.max(extraRight, sidePad)
+          }
         }
       }
       if (extraLeft > 0) {
@@ -628,6 +644,98 @@ export function compileGraph(spec) {
     return { x, y, nx: -ty / len, ny: tx / len }
   }
 
+  // Pre-assign nested outer lanes for forward TB skip-edges whose direct path cuts through intermediate nodes
+  // (e.g. C1/C2/C3 -->|Yes| DONE). Sorted by ascending vertical span so shorter skips take inner lanes
+  // and longer skips take outer lanes (zero crossings).
+  const tbSkipPlan = new Map()
+  {
+    const hitsDirectVerticalPath = (a, b, fromId, toId) => {
+      const x1 = a.x + a.w / 2
+      const y1 = a.y + a.h
+      const x2 = b.x + b.w / 2
+      const y2 = b.y
+      if (y2 <= y1 + 4) return false
+      for (const [nid, nr] of pos.entries()) {
+        if (nid === fromId || nid === toId) continue
+        if (groupRects.has(fromId)) {
+          const g = groupRects.get(fromId)
+          if (nr.x >= g.x - 1 && nr.x + nr.w <= g.x + g.w + 1 && nr.y >= g.y - 1 && nr.y + nr.h <= g.y + g.h + 1) continue
+        }
+        if (groupRects.has(toId)) {
+          const g = groupRects.get(toId)
+          if (nr.x >= g.x - 1 && nr.x + nr.w <= g.x + g.w + 1 && nr.y >= g.y - 1 && nr.y + nr.h <= g.y + g.h + 1) continue
+        }
+        if (nr.y + nr.h <= y1 + 4 || nr.y >= y2 - 4) continue
+        const midY = nr.y + nr.h / 2
+        const t = Math.max(0, Math.min(1, (midY - y1) / (y2 - y1)))
+        const lineX = x1 + (x2 - x1) * t
+        if (lineX >= nr.x - 6 && lineX <= nr.x + nr.w + 6) return true
+      }
+      return false
+    }
+
+    const tbSkips = []
+    visibleEdges.forEach((e, idx) => {
+      const a = rectOf(e.from)
+      const b = rectOf(e.to)
+      const isPaired = hasEdgeKey.has(`${e.to}->${e.from}`)
+      const blocked = hasBlockerBetween(a, b, e.from, e.to)
+      if (isPaired && !blocked) return
+      const lcaScope = commonScopeOf(e.from, e.to)
+      const edgeDirUpper = scopeDirMap?.get(lcaScope) ?? dirUpper
+      const edgeVert = edgeDirUpper === 'TB' || edgeDirUpper === 'TD' || edgeDirUpper === 'BT'
+      const edgeRev = edgeDirUpper === 'RL' || edgeDirUpper === 'BT'
+      if (!edgeVert || !blocked) return
+      const vertDown = b.y >= a.y + a.h - 2
+      const vertUp = a.y >= b.y + b.h - 2
+      const isForward = (!edgeRev && vertDown) || (edgeRev && vertUp)
+      if (!isForward) return
+      const topR = vertDown ? a : b
+      const botR = vertDown ? b : a
+      if (!hitsDirectVerticalPath(topR, botR, vertDown ? e.from : e.to, vertDown ? e.to : e.from)) return
+      const span = Math.abs(b.y - a.y)
+      const halfLw = e.label ? Math.ceil(Math.max(40, tw(e.label, 13.5) + 16) / 2) : 14
+      tbSkips.push({ idx, e, a, b, span, halfLw, lcaScope })
+    })
+    tbSkips.sort((u, v) => u.span - v.span)
+    // Track how many skip-edges enter the same target on each side so arrowheads stagger cleanly
+    const byTargetSide = new Map()
+    let leftLaneCount = 0
+    let rightLaneCount = 0
+    const tentative = tbSkips.map((sk) => {
+      const yMin = Math.min(sk.a.y, sk.b.y) - 4
+      const yMax = Math.max(sk.a.y + sk.a.h, sk.b.y + sk.b.h) + 4
+      let minLeft = Math.min(sk.a.x, sk.b.x)
+      let maxR = Math.max(sk.a.x + sk.a.w, sk.b.x + sk.b.w)
+      for (const r of allRects) {
+        if (r.y + r.h > yMin && r.y < yMax) {
+          minLeft = Math.min(minLeft, r.x)
+          maxR = Math.max(maxR, r.x + r.w)
+        }
+      }
+      const leftX = minLeft - 42 - leftLaneCount * 46
+      let side = 'left'
+      let laneX = leftX
+      if (leftX - sk.halfLw >= 10) {
+        leftLaneCount++
+      } else {
+        side = 'right'
+        laneX = maxR + 42 + rightLaneCount * 46
+        rightLaneCount++
+      }
+      const key = `${sk.e.to}:${side}`
+      if (!byTargetSide.has(key)) byTargetSide.set(key, [])
+      byTargetSide.get(key).push(sk.idx)
+      return { sk, side, laneX }
+    })
+    for (const { sk, side, laneX } of tentative) {
+      const siblings = byTargetSide.get(`${sk.e.to}:${side}`) || [sk.idx]
+      const slot = siblings.indexOf(sk.idx)
+      const frac = siblings.length === 1 ? 0.5 : 0.25 + (slot / (siblings.length - 1)) * 0.5
+      tbSkipPlan.set(sk.idx, { side, laneX, targetFrac: frac, halfLw: sk.halfLw })
+    }
+  }
+
   const edges = []
   const pendingLabels = []
   let backIdx = 0
@@ -666,6 +774,8 @@ export function compileGraph(spec) {
       }
     }
 
+    const skipLane = !isLongReturnArc ? tbSkipPlan.get(idx) : null
+
     const isBackVisual = isLongReturnArc || Boolean(e.fallback)
     const st = resolveEdgeStyle({ ...e, animate: e.animate ?? spec.animate }, defaultArrow, isBackVisual)
     const hasEndArrow = st.hasEndArrow
@@ -677,7 +787,26 @@ export function compileGraph(spec) {
     const startInset = hasStartArrow ? 7 : 0
     const endInset = hasEndArrow ? 7 : 0
 
-    if (isLongReturnArc && edgeAxis === 'LR') {
+    if (skipLane) {
+      const isLeft = skipLane.side === 'left'
+      const sx = isLeft ? a.x - startInset : a.x + a.w + startInset
+      const sy = a.y + a.h / 2
+      const ex = isLeft ? b.x - endInset : b.x + b.w + endInset
+      const ey = b.y + b.h * skipLane.targetFrac
+      const lx = skipLane.laneX
+      const dirY = ey >= sy ? 1 : -1
+      const clearX = isLeft ? Math.min(sx, ex) - lx - 2 : lx - Math.max(sx, ex) - 2
+      const rad = Math.max(8, Math.min(26, Math.abs(ey - sy) * 0.22, Math.max(8, clearX)))
+      const cornerX = isLeft ? lx + rad : lx - rad
+      d = `M${r1(sx)} ${r1(sy)} H${r1(cornerX)} Q${r1(lx)} ${r1(sy)} ${r1(lx)} ${r1(sy + dirY * rad)} V${r1(ey - dirY * rad)} Q${r1(lx)} ${r1(ey)} ${r1(cornerX)} ${r1(ey)} H${r1(ex)}`
+      // Represent vertical lane segment as a straight line curve so edge labels sit cleanly along `x = lx`
+      curve = { sx: lx, sy: sy + dirY * rad, c1x: lx, c1y: (sy + ey) / 2, c2x: lx, c2y: (sy + ey) / 2, ex: lx, ey: ey - dirY * rad }
+      startTip = [isLeft ? a.x - 1 : a.x + a.w + 1, sy]
+      startDir = [isLeft ? 1 : -1, 0]
+      endTip = [isLeft ? b.x - 1 : b.x + b.w + 1, ey]
+      endDir = [isLeft ? 1 : -1, 0]
+      if (!isLeft) W = Math.max(W, Math.ceil(lx + skipLane.halfLw + 16))
+    } else if (isLongReturnArc && edgeAxis === 'LR') {
       const sx = a.x + a.w / 2
       const sy = a.y + a.h + startInset
       const ex = b.x + b.w / 2
@@ -864,7 +993,7 @@ export function compileGraph(spec) {
           const cx = pt.x + pt.nx * off
           const cy = pt.y + pt.ny * off
           const rect = { x: cx - pl.lw / 2, y: cy - pl.lh / 2, w: pl.lw, h: pl.lh }
-          const outPenalty = (rect.x < 4 ? (4 - rect.x) * 40 : 0) + (rect.y < 4 ? (4 - rect.y) * 40 : 0)
+          const outPenalty = (rect.x < 4 ? (4 - rect.x) * 800 : 0) + (rect.y < 4 ? (4 - rect.y) * 800 : 0)
           const nodePen = overlapArea(rect, nodeBoxes, 3) * 4
           const tagPen = overlapArea(rect, placedTags, 3) * 3
           const distPen = Math.abs(t - 0.5) * 20 + Math.abs(off) * 0.5
