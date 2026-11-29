@@ -16,6 +16,7 @@ import re
 # Order matters: core modules first, then layouts, then Web Component.
 MODULE_ORDER = (
     "themes.js",
+    "importers/mermaidText.js",
     "importers/mermaidCharts.js",
     "importers/mermaidStructured.js",
     "importers/mermaid.js",

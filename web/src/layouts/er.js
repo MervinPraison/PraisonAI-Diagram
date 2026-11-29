@@ -13,11 +13,15 @@ export function compileEr(spec) {
   const rels = (Array.isArray(spec.relations) ? spec.relations : []).filter((r) => r && byId.has(String(r.from)) && byId.has(String(r.to)))
 
   const cols = entities.length <= 2 ? entities.length : entities.length <= 4 ? 2 : 3
-  const cardW = cols <= 2 ? 260 : 230
-  const colGap = 64
-  const rowGap = 56
-  const defaultW = Math.max(580, Math.min(960, cols * cardW + (cols - 1) * colGap + 2 * PAD))
-  const W = clampWidth(spec.width, defaultW)
+  const cardW = cols <= 2 ? 240 : 220
+  const maxTagW = rels.reduce((mx, r) => {
+    const tag = [r.cardinality, r.label].filter(Boolean).join(' · ')
+    return tag ? Math.max(mx, tw(tag, 11.5) + 14) : mx
+  }, 0)
+  const colGap = maxTagW > 0 ? Math.max(108, Math.min(200, Math.round(maxTagW + 32))) : 72
+  const rowGap = 64
+  const defaultW = Math.max(620, cols * cardW + (cols - 1) * colGap + 2 * PAD)
+  const W = Math.max(clampWidth(spec.width, defaultW), Math.ceil(cols * cardW + (cols - 1) * colGap + 2 * PAD))
 
   const shapes = []
   const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
@@ -25,7 +29,7 @@ export function compileEr(spec) {
   const rows = []
   for (let i = 0; i < entities.length; i += cols) rows.push(entities.slice(i, i + cols))
 
-  const calcH = (e) => Math.max(46, 36 + (e.fields.length ? 8 + e.fields.length * 20 : 0))
+  const calcH = (e) => (e.fields.length ? 44 + e.fields.length * 20 : 38)
   let y = top + 10
   for (const row of rows) {
     const rowH = Math.max(...row.map(calcH))
@@ -40,6 +44,7 @@ export function compileEr(spec) {
   const H = Math.round(y - rowGap + PAD + 8)
 
   const edges = []
+  const tagShapes = []
   rels.forEach((r, idx) => {
     const a = pos.get(String(r.from))
     const b = pos.get(String(r.to))
@@ -70,18 +75,19 @@ export function compileEr(spec) {
       const mx = (sx + ex) / 2
       const my = (sy + ey) / 2
       const lw = Math.min(190, Math.round(tw(tag, 11.5) + 14))
-      shapes.push({ kind: 'rect', x: r1(mx - lw / 2), y: r1(my - 10), w: lw, h: 20, rx: 10, cls: 'edgeTag', edgeIndex: idx, fromId: r.from, toId: r.to })
-      shapes.push({ kind: 'text', x: r1(mx), y: r1(my + 4), text: tag, cls: 'mono', anchor: 'middle', fontSize: 11.5, edgeIndex: idx, fromId: r.from, toId: r.to })
+      tagShapes.push({ kind: 'rect', x: r1(mx - lw / 2), y: r1(my - 10), w: lw, h: 20, rx: 10, cls: 'edgeTag', edgeIndex: idx, fromId: r.from, toId: r.to })
+      tagShapes.push({ kind: 'text', x: r1(mx), y: r1(my + 4), text: tag, cls: 'mono', anchor: 'middle', fontSize: 11.5, edgeIndex: idx, fromId: r.from, toId: r.to })
     }
     edges.push({ index: idx, from: String(r.from), to: String(r.to), label: tag || undefined })
   })
 
   const nodes = entities.map((e, i) => {
     const p = pos.get(e.id)
+    const headerH = e.fields.length ? 34 : p.h
     shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), rx: 10, cls: 'box', nodeId: e.id })
-    shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: 34, rx: 10, cls: 's0f', nodeId: e.id })
+    shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: headerH, rx: 10, cls: 's0f', nodeId: e.id })
     const tpx = shrink(e.title, p.w - 18, 15)
-    shapes.push({ kind: 'text', x: r1(p.x + p.w / 2), y: r1(p.y + 22), text: e.title, cls: 'h2', anchor: 'middle', fontSize: tpx, nodeId: e.id })
+    shapes.push({ kind: 'text', x: r1(p.x + p.w / 2), y: r1(p.y + (e.fields.length ? 22 : p.h / 2 + 5)), text: e.title, cls: 'h2', anchor: 'middle', fontSize: tpx, nodeId: e.id })
     if (e.fields.length) {
       shapes.push({ kind: 'line', x1: r1(p.x), y1: r1(p.y + 34), x2: r1(p.x + p.w), y2: r1(p.y + 34), cls: 'divider', nodeId: e.id })
       e.fields.forEach((f, fi) => {
@@ -108,6 +114,8 @@ export function compileEr(spec) {
       connectedEdgeIndices: [],
     }
   })
+
+  shapes.push(...tagShapes)
 
   finalizeConnections(nodes, edges)
   return { type: 'er', width: W, height: H, label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', theme: spec.theme }

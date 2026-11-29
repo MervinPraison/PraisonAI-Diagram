@@ -4,13 +4,9 @@
  * architecture-beta, C4*, requirementDiagram.
  */
 
-function _msUnquote(s) {
-  const t = String(s || '').trim()
-  if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")))) {
-    return t.slice(1, -1)
-  }
-  return t
-}
+import { cleanMermaidLabel } from './mermaidText.js'
+
+const _msUnquote = cleanMermaidLabel
 
 export function parseClassDiagram(lines) {
   const classesMap = new Map()
@@ -67,7 +63,7 @@ export function parseClassDiagram(lines) {
       const left = rm[1]
       const op = rm[2]
       const right = rm[3]
-      const label = rm[4] ? rm[4].trim() : ''
+      const label = rm[4] ? _msUnquote(rm[4]) : ''
       ensureClass(left)
       ensureClass(right)
       const dashed = op.includes('..')
@@ -142,7 +138,7 @@ export function parseErDiagram(lines) {
     const openM = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\{\s*$/.exec(line)
     if (openM) { curEnt = ensureEnt(openM[1] || openM[2]); continue }
 
-    const rm = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s+([|o}][|o{])(--|\.\.)([|o{][|o}])\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*:\s*(.+)$/.exec(line)
+    const rm = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s+([|o}{]{2})(--|\.\.)([|o}{]{2})\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*:\s*(.+)$/.exec(line)
     if (rm) {
       const left = rm[1] || rm[2]
       const right = rm[6] || rm[7]
@@ -183,8 +179,8 @@ export function parseErDiagram(lines) {
 
 function cleanMindmapLabel(raw) {
   let t = raw.trim()
-  // Strip wrapping Mermaid mindmap shape delimiters: root((X)), ((X)), (X), [X], {{X}}, ))X((
-  const m = /^(?:[A-Za-z0-9_.-]+)?(?:\(\(([\s\S]*?)\)\)|\(\(([\s\S]*?)\)\)|\)\(([\s\S]*?)\(\)|\{\{([\s\S]*?)\}\}|\[([\s\S]*?)\]|\(([\s\S]*?)\))$/.exec(t)
+  // Strip wrapping Mermaid mindmap shape delimiters: root((X)), ((X)), ))X((, )X(, {{X}}, [X], (X)
+  const m = /^(?:[A-Za-z0-9_.-]+)?(?:\(\(([\s\S]*?)\)\)|\)\)([\s\S]*?)\(\(|\)([\s\S]*?)\(|\{\{([\s\S]*?)\}\}|\[([\s\S]*?)\]|\(([\s\S]*?)\))$/.exec(t)
   if (m) {
     const inner = m.slice(1).find((x) => x !== undefined)
     if (inner !== undefined) t = inner
@@ -400,7 +396,7 @@ export function parseArchitecture(lines) {
       nodesMap.set(m[1], { id: m[1], title: m[1], ...(m[2] ? { group: m[2] } : {}) })
       continue
     }
-    m = /^([A-Za-z0-9_.-]+)(?::[TBLR])?\s*(<--|<-->|-->|--)\s*(?:[TBLR]:)?([A-Za-z0-9_.-]+)/i.exec(line)
+    m = /^([A-Za-z0-9_.-]+)(?:\s*:\s*[TBLR])?\s*(<--|<-->|-->|--)\s*(?:[TBLR]\s*:\s*)?([A-Za-z0-9_.-]+)/i.exec(line)
     if (m) {
       const from = m[1]
       const op = m[2]
@@ -522,7 +518,7 @@ export function parseRequirement(lines) {
       nodesMap.set(cur.id, cur)
       continue
     }
-    const relM = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*-\s*([a-zA-Z]+)\s*->\s*(?:"([^"]+)"|([A-Za-z0-9_.-]+))$/.exec(line)
+    const relM = /^(?:(?:functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|requirement|element)\s+)?(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*-\s*([a-zA-Z]+)\s*->\s*(?:(?:functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|requirement|element)\s+)?(?:"([^"]+)"|([A-Za-z0-9_.-]+))$/i.exec(line)
     if (relM) {
       const from = relM[1] || relM[2]
       const to = relM[4] || relM[5]

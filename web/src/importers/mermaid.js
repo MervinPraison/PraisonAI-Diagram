@@ -42,6 +42,7 @@ import {
   parseMindmap,
   parseRequirement,
 } from './mermaidStructured.js'
+import { cleanMermaidLabel, splitTitleNote } from './mermaidText.js'
 
 const MAX_GRAPH_NODES = 36
 const MAX_SEQ_ACTORS = 10
@@ -85,10 +86,54 @@ export function hasOptOutComment(source) {
   return source.replace(/\r\n?/g, '\n').split('\n').some((raw) => OPT_OUT_RE.test(raw.trim()))
 }
 
+/**
+ * Skip leading Mermaid YAML frontmatter (`---\ntitle: ...\n---`) and
+ * single/multi-line `%%{init: ...}%%` directive blocks, returning remaining
+ * lines plus any frontmatter `title`.
+ */
+function stripMermaidPreamble(source) {
+  const allLines = source.replace(/\r\n?/g, '\n').split('\n')
+  let i = 0
+  let title = ''
+  // Skip leading blank lines
+  while (i < allLines.length && !allLines[i].trim()) i++
+  // Optional Mermaid YAML frontmatter: --- ... ---
+  if (i < allLines.length && allLines[i].trim() === '---') {
+    let end = -1
+    for (let j = i + 1; j < allLines.length; j++) {
+      if (allLines[j].trim() === '---') { end = j; break }
+    }
+    if (end > i) {
+      for (let j = i + 1; j < end; j++) {
+        const tm = /^title\s*:\s*(.+)$/i.exec(allLines[j].trim())
+        if (tm) title = cleanMermaidLabel(tm[1])
+      }
+      i = end + 1
+    }
+  }
+  // Skip comments and single/multi-line %%{ ... }%% directives
+  const rest = []
+  let inDirective = false
+  for (; i < allLines.length; i++) {
+    const t = allLines[i].trim()
+    if (inDirective) {
+      if (t.includes('}%%')) inDirective = false
+      continue
+    }
+    if (t.startsWith('%%{')) {
+      if (!t.includes('}%%')) inDirective = true
+      continue
+    }
+    rest.push(allLines[i])
+  }
+  return { lines: rest, title }
+}
+
 /** True if text starts with any Mermaid diagram header (supported or unsupported). */
 export function isMermaidSource(source) {
   if (typeof source !== 'string') return false
-  for (const raw of source.replace(/\r\n?/g, '\n').split('\n')) {
+  const { lines } = stripMermaidPreamble(source)
+  for (const raw of lines) {
     const t = raw.trim()
     if (!t || t.startsWith('%%')) continue
     return MERMAID_KNOWN_HEADER_RE.test(t)
@@ -100,7 +145,7 @@ export function isMermaidSource(source) {
 export function looksLikeMermaid(source) {
   if (typeof source !== 'string') return false
   if (hasOptOutComment(source)) return false
-  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const { lines } = stripMermaidPreamble(source)
   for (const raw of lines) {
     const t = raw.trim()
     if (!t || t.startsWith('%%')) continue
@@ -112,24 +157,7 @@ export function looksLikeMermaid(source) {
 }
 
 function unquoteLabel(s) {
-  let t = s.trim()
-  if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")))) {
-    t = t.slice(1, -1)
-  }
-  // Unescape Mermaid/Markdown punctuation escapes (e.g. `1\. Embed`, `\"`, `\(`, `\)`, `\\`)
-  return t.replace(/\\([.\\"'()[\]{}*_#+-])/g, '$1')
-}
-
-function splitTitleNote(raw) {
-  const clean = unquoteLabel(raw)
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/\\n/g, '\n')
-    .replace(/<[^>]+>/g, '')
-    .trim()
-  const parts = clean.split('\n').map((p) => p.trim()).filter(Boolean)
-  if (!parts.length) return { title: '' }
-  if (parts.length === 1) return { title: parts[0] }
-  return { title: parts[0], note: parts.slice(1).join(' · ') }
+  return cleanMermaidLabel(s)
 }
 
 /** Parse one node token like `A["Label<br/>Sub"]`, `B(Round)`, `C{Decide}`, `D[(DB)]`, `E@{ shape: cyl, label: "DB" }`, or bare `A`. */
@@ -502,7 +530,7 @@ function normalizeFlowStatements(lines) {
       if (ch === '[' || ch === '(' || ch === '{') { b++; buf += ch; continue }
       if (ch === ']' || ch === ')' || ch === '}') { b = Math.max(0, b - 1); buf += ch; continue }
       if (ch === ';' && b === 0 && !inPipe) {
-        if (/&(?:#\d+|#x[0-9a-f]+|[a-z]+)$/i.test(buf)) { buf += ch; continue }
+        if (/(?:&|#)(?:#?\d+|#?x[0-9a-f]+|[a-z]+)$/i.test(buf)) { buf += ch; continue }
         if (buf.trim()) out.push(buf.trim())
         buf = ''
         continue
@@ -781,14 +809,14 @@ function parseSequence(lines) {
       const frameOpen = /^(alt|opt|loop|par|critical|break|rect)(?:\s+(.*))?$/i.exec(line)
       if (frameOpen) {
         const kind = frameOpen[1].toLowerCase()
-        const label = kind === 'rect' ? '' : (frameOpen[2] || '').trim()
+        const label = kind === 'rect' ? '' : cleanMermaidLabel(frameOpen[2] || '')
         frameStack.push({ kind, label, start: messages.length, dividers: [] })
         continue
       }
       const frameDiv = /^(else|and|option)(?:\s+(.*))?$/i.exec(line)
       if (frameDiv) {
         const top = frameStack[frameStack.length - 1]
-        if (top && !top.isBox) top.dividers.push({ at: messages.length, label: (frameDiv[2] || '').trim() || frameDiv[1].toLowerCase() })
+        if (top && !top.isBox) top.dividers.push({ at: messages.length, label: cleanMermaidLabel(frameDiv[2] || '') || frameDiv[1].toLowerCase() })
         continue
       }
       if (/^end$/i.test(line)) {
@@ -809,7 +837,7 @@ function parseSequence(lines) {
       const actorIds = noteM[2].split(',').map((s) => s.trim()).filter(Boolean)
       if (actorIds.length < 1 || actorIds.length > 2) return null
       if (position !== 'over' && actorIds.length !== 1) return null
-      const noteText = noteM[3].trim().replace(/<br\s*\/?>/gi, ' · ').replace(/\\n/g, ' · ').replace(/<[^>]+>/g, '').trim()
+      const noteText = cleanMermaidLabel(noteM[3].replace(/<br\s*\/?>/gi, ' · ').replace(/\\n/g, ' · '))
       if (!noteText) return null
       for (const aid of actorIds) {
         if (!ensureActor(aid)) return null
@@ -837,7 +865,7 @@ function parseSequence(lines) {
       const from = msgM[1].trim()
       const arrow = msgM[2]
       const to = msgM[4].trim()
-      const label = msgM[5].trim().replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim()
+      const label = cleanMermaidLabel(msgM[5])
       if (!ensureActor(from) || !ensureActor(to)) return null
       const isBi = arrow === '<<->>' || arrow === '<<-->>'
       const isRev = arrow === '<<-' || arrow === '<<--'
@@ -886,14 +914,14 @@ function parseTimeline(lines) {
     if (m) { section = unquoteLabel(m[1]); continue }
 
     if (line.startsWith(':')) {
-      const note = line.slice(1).trim()
+      const note = cleanMermaidLabel(line.slice(1))
       if (events.length && note) {
         const prev = events[events.length - 1]
         prev.note = prev.note ? `${prev.note} · ${note}` : note
       }
       continue
     }
-    const parts = line.split(':').map((s) => s.trim()).filter(Boolean)
+    const parts = line.split(':').map((s) => cleanMermaidLabel(s)).filter(Boolean)
     if (parts.length >= 2) {
       events.push({
         title: parts[0],
@@ -946,15 +974,21 @@ function parseStateDiagram(lines) {
     if (dirM) { direction = dirM[1].toUpperCase() === 'TD' ? 'TB' : dirM[1].toUpperCase(); continue }
 
     if (line === '}') { if (groupStack.length) groupStack.pop(); continue }
+    const choiceM = /^state\s+([A-Za-z0-9_.-]+)\s+<<(choice|fork|join)>>$/i.exec(line)
+    if (choiceM) {
+      const st = ensureState(choiceM[1])
+      if (st && choiceM[2].toLowerCase() === 'choice') st.shape = 'diamond'
+      continue
+    }
     const compM = /^state\s+(?:"([^"]+)"\s+as\s+)?([A-Za-z0-9_.-]+)\s*\{$/i.exec(line)
     if (compM) {
-      const grp = { id: compM[2], title: compM[1] || compM[2] }
+      const grp = { id: compM[2], title: cleanMermaidLabel(compM[1] || compM[2]) }
       if (groupStack.length === 0) groups.push(grp)
       groupStack.push(groupStack.length === 0 ? grp : groupStack[0])
       continue
     }
     const aliasM = /^state\s+"([^"]+)"\s+as\s+([A-Za-z0-9_.-]+)$/i.exec(line)
-    if (aliasM) { ensureState(aliasM[2], aliasM[1]); continue }
+    if (aliasM) { ensureState(aliasM[2], cleanMermaidLabel(aliasM[1])); continue }
 
     const transM = /^(\[\*\]|[A-Za-z0-9_.-]+)\s*-->\s*(\[\*\]|[A-Za-z0-9_.-]+)(?:\s*:\s*(.+))?$/.exec(line)
     if (transM) {
@@ -972,15 +1006,22 @@ function parseStateDiagram(lines) {
       } else {
         ensureState(to)
       }
-      edges.push({ from, to, ...(transM[3] ? { label: transM[3].trim() } : {}) })
+      const lbl = transM[3] ? cleanMermaidLabel(transM[3]) : ''
+      edges.push({ from, to, ...(lbl ? { label: lbl } : {}) })
       continue
     }
 
     const descM = /^([A-Za-z0-9_.-]+)\s*:\s*(.+)$/.exec(line)
     if (descM) {
       const st = ensureState(descM[1])
-      if (st) st.note = st.note ? `${st.note} · ${descM[2].trim()}` : descM[2].trim()
+      const desc = cleanMermaidLabel(descM[2])
+      if (st && desc) st.note = st.note ? `${st.note} · ${desc}` : desc
     }
+  }
+  // Remove phantom nodes whose ID matches a composite state group with child states
+  for (const grp of groups) {
+    const hasChild = [...nodesMap.values()].some((nd) => nd.id !== grp.id && nd.group === grp.id)
+    if (hasChild && nodesMap.has(grp.id)) nodesMap.delete(grp.id)
   }
   const nodes = [...nodesMap.values()]
   if (nodes.length < 2 || edges.length < 1) return null
@@ -1007,21 +1048,33 @@ function parseZenUml(lines) {
     const arrowCallM = /^([A-Za-z0-9_.-]+)\s*->\s*([A-Za-z0-9_.-]+)\.([A-Za-z0-9_.-]+\([^)]*\))\s*(\{)?$/.exec(line)
     if (arrowCallM) {
       ensure(arrowCallM[1]); ensure(arrowCallM[2])
-      messages.push({ from: arrowCallM[1], to: arrowCallM[2], label: arrowCallM[3].trim() })
+      messages.push({ from: arrowCallM[1], to: arrowCallM[2], label: cleanMermaidLabel(arrowCallM[3]) })
       if (arrowCallM[4]) stack.push(arrowCallM[2])
       continue
     }
-    const arrowM = /^([A-Za-z0-9_.-]+)\s*->\s*([A-Za-z0-9_.-]+)\s*:\s*(.+)$/.exec(line)
-    if (arrowM) {
-      ensure(arrowM[1]); ensure(arrowM[2])
-      messages.push({ from: arrowM[1], to: arrowM[2], label: arrowM[3].trim() })
+    const arrowBlockM = /^([A-Za-z0-9_.-]+)\s*->\s*([A-Za-z0-9_.-]+)\s*(?::\s*([^{]+?)\s*)?\{$/.exec(line)
+    if (arrowBlockM) {
+      ensure(arrowBlockM[1]); ensure(arrowBlockM[2])
+      messages.push({ from: arrowBlockM[1], to: arrowBlockM[2], label: cleanMermaidLabel(arrowBlockM[3] || 'call') })
+      stack.push(arrowBlockM[2])
       continue
     }
-    const callM = /^(?:([A-Za-z0-9_.-]+)\s*=\s*)?([A-Za-z0-9_.-]+)\.([A-Za-z0-9_.-]+)\(([^)]*)\)\s*(\{)?/.exec(line)
+    const arrowM = /^([A-Za-z0-9_.-]+)\s*(-->|->)\s*([A-Za-z0-9_.-]+)\s*:\s*(.+)$/.exec(line)
+    if (arrowM) {
+      ensure(arrowM[1]); ensure(arrowM[3])
+      messages.push({
+        from: arrowM[1],
+        to: arrowM[3],
+        label: cleanMermaidLabel(arrowM[4].replace(/;\s*$/, '')),
+        ...(arrowM[2] === '-->' ? { fallback: true } : {}),
+      })
+      continue
+    }
+    const callM = /^(?:([A-Za-z0-9_.-]+)\s*=\s*)?([A-Za-z0-9_.-]+)\.([A-Za-z0-9_.-]+)\(([^)]*)\)\s*;?\s*(\{)?/.exec(line)
     if (callM) {
       const caller = stack[stack.length - 1]
       const target = callM[2]
-      const msg = `${callM[3]}(${callM[4].trim()})`
+      const msg = cleanMermaidLabel(`${callM[3]}(${callM[4].trim()})`)
       ensure(caller); ensure(target)
       messages.push({ from: caller, to: target, label: msg })
       if (callM[5]) stack.push(target)
@@ -1029,13 +1082,14 @@ function parseZenUml(lines) {
     }
     const retM = /^return\s+(.+)$/i.exec(line)
     if (retM) {
+      const retLbl = cleanMermaidLabel(retM[1].replace(/;\s*$/, ''))
       if (stack.length > 1) {
         const cur = stack[stack.length - 1]
         const prev = stack[stack.length - 2]
-        messages.push({ from: cur, to: prev, label: retM[1].trim(), fallback: true })
+        messages.push({ from: cur, to: prev, label: retLbl, fallback: true })
       } else if (messages.length > 0) {
         const last = messages[messages.length - 1]
-        messages.push({ from: last.to, to: last.from, label: retM[1].trim(), fallback: true })
+        messages.push({ from: last.to, to: last.from, label: retLbl, fallback: true })
       }
     }
   }
@@ -1051,7 +1105,7 @@ function parseZenUml(lines) {
 export function mermaidToDiagram(source) {
   if (typeof source !== 'string') return null
   if (hasOptOutComment(source)) return null
-  const allLines = source.replace(/\r\n?/g, '\n').split('\n')
+  const { lines: allLines, title: fmTitle } = stripMermaidPreamble(source)
   let startIdx = -1
   let header = ''
   for (let i = 0; i < allLines.length; i++) {
@@ -1064,7 +1118,11 @@ export function mermaidToDiagram(source) {
   if (startIdx < 0) return null
   const body = allLines.slice(startIdx + 1)
   const directives = parseMermaidDirectives(source)
-  const finish = (res) => (res ? { ...res, ...directives } : null)
+  const finish = (res) => {
+    if (!res) return null
+    const extra = fmTitle && !res.eyebrow && !res.title ? { eyebrow: fmTitle } : {}
+    return { ...res, ...extra, ...directives }
+  }
 
   const flowM = FLOW_ANY_DIR_RE.exec(header)
   if (flowM) return finish(parseFlowchart(body, flowM[1]))

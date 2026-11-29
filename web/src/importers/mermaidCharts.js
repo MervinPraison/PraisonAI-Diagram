@@ -4,13 +4,9 @@
  * treemap-beta, sankey-beta, venn-beta.
  */
 
-function _mcUnquote(s) {
-  const t = String(s || '').trim()
-  if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")))) {
-    return t.slice(1, -1)
-  }
-  return t
-}
+import { cleanMermaidLabel } from './mermaidText.js'
+
+const _mcUnquote = cleanMermaidLabel
 
 export function parsePie(lines, headerRest) {
   let showData = /\bshowData\b/i.test(headerRest)
@@ -453,16 +449,30 @@ export function parseVenn(lines) {
     if (!line || line.startsWith('%%')) continue
     let m = /^title\s+(.+)$/i.exec(line)
     if (m) { title = _mcUnquote(m[1]); continue }
-    m = /^set\s+([A-Za-z0-9_.-]+)(?:\s*\["([^"]+)"\]|\s*\[([^\]]+)\])?(?:\s*:\s*([0-9.]+))?/i.exec(line)
+    // Support both Mermaid v11 `set A["Alpha"]: 20` and `set A "Set A" [100, 100, 80]`
+    m = /^set\s+([A-Za-z0-9_.-]+)(?:\s*\["([^"]+)"\]|\s*\[([^\]]+)\]|\s+"([^"]+)"(?:\s*\[([^\]]+)\])?)?(?:\s*:\s*([0-9.]+))?/i.exec(line)
     if (m) {
-      sets.push({ id: m[1], title: m[2] || m[3] || m[1], ...(m[4] ? { size: Number(m[4]) } : {}) })
+      const titleVal = m[2] || m[4] || m[3] || m[1]
+      let sizeVal = m[6] ? Number(m[6]) : undefined
+      if (!sizeVal && m[5]) {
+        const nums = m[5].split(',').map((n) => Number(n.trim())).filter((n) => Number.isFinite(n) && n > 0)
+        if (nums.length) sizeVal = nums[nums.length - 1]
+      }
+      sets.push({ id: m[1], title: _mcUnquote(titleVal), ...(sizeVal ? { size: sizeVal } : {}) })
       continue
     }
-    m = /^union\s+([A-Za-z0-9_,.\s-]+?)(?:\s*\["([^"]+)"\]|\s*\[([^\]]+)\])?(?:\s*:\s*([0-9.]+))?$/i.exec(line)
+    // Support both `union A,B["Both"]: 5` and `intersection A B "A & B" [50]`
+    m = /^(?:union|intersection)\s+([A-Za-z0-9_,.\s-]+?)(?:\s*\["([^"]+)"\]|\s*\[([^\]]+)\]|\s+"([^"]+)"(?:\s*\[([^\]]+)\])?)?(?:\s*:\s*([0-9.]+))?$/i.exec(line)
     if (m) {
-      const ids = m[1].split(',').map((s) => s.trim()).filter(Boolean)
+      const ids = m[1].split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
+      const titleVal = m[2] || m[4] || m[3] || ''
+      let sizeVal = m[6] ? Number(m[6]) : undefined
+      if (!sizeVal && m[5]) {
+        const nums = m[5].split(',').map((n) => Number(n.trim())).filter((n) => Number.isFinite(n) && n > 0)
+        if (nums.length) sizeVal = nums[nums.length - 1]
+      }
       if (ids.length >= 2) {
-        unions.push({ sets: ids, title: m[2] || m[3] || '', ...(m[4] ? { size: Number(m[4]) } : {}) })
+        unions.push({ sets: ids, title: _mcUnquote(titleVal), ...(sizeVal ? { size: sizeVal } : {}) })
       }
     }
   }

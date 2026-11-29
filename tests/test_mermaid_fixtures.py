@@ -123,3 +123,53 @@ def test_compound_subgraph_edge_direction_transparent_and_nested_parity():
     rag_spec = mermaid_to_diagram('graph LR\n  Q[Query] -->|1\\. Embed| E[Query Vector]\n  E -->|2\\. \\"Search\\"| DB[(Vector DB)]')
     assert rag_spec["edges"][0]["label"] == "1. Embed"
     assert rag_spec["edges"][1]["label"] == '2. "Search"'
+
+
+def test_mermaid_official_syntax_and_entity_parity():
+    # 1. ER crow's-foot cardinality
+    er_spec = mermaid_to_diagram("erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE-ITEM : contains")
+    assert er_spec is not None and er_spec["type"] == "er"
+    assert len(er_spec["entities"]) == 3
+    assert len(er_spec["relations"]) == 2
+
+    # 2. HTML entities, Mermaid #-entities, inline HTML tags, and <br/> on edge labels
+    ent_spec = mermaid_to_diagram(
+        'flowchart LR\n  A["Read &lt;file&gt;<br/><b>Fast</b>"] -->|"Yes<br/>&quot;OK&quot; &#40;v2&#41;"| B["Quote:#quot; Heart:#9829; #40;ok#41;"]'
+    )
+    assert ent_spec["nodes"][0]["title"] == "Read <file>"
+    assert ent_spec["nodes"][0]["note"] == "Fast"
+    assert ent_spec["edges"][0]["label"] == 'Yes "OK" (v2)'
+    assert ent_spec["nodes"][1]["title"] == 'Quote:" Heart:♥ (ok)'
+
+    # 3. Markdown strings & FontAwesome icons
+    md_spec = mermaid_to_diagram('flowchart LR\n  A["`The **cat** in the hat`"] --> B["fab:fa-twitter for peace"] --> C(fa:fa-spinner)')
+    assert md_spec["nodes"][0]["title"] == "The cat in the hat"
+    assert md_spec["nodes"][1]["title"] == "for peace"
+    assert md_spec["nodes"][2]["title"] == "spinner"
+
+    # 4. YAML frontmatter + multi-line %%{init:...}%%
+    fm_spec = mermaid_to_diagram('---\ntitle: Order Pipeline\n---\n%%{init:\n  {"theme":"base"}\n}%%\nflowchart LR\n  A[Start] --> B[End]')
+    assert fm_spec is not None and fm_spec["eyebrow"] == "Order Pipeline"
+
+    # 5. architecture-beta spaced ports
+    arch_spec = mermaid_to_diagram("architecture-beta\n  service db(database)[Database]\n  service api(server)[API]\n  db: L -- R : api")
+    assert arch_spec is not None and len(arch_spec["edges"]) == 1
+
+    # 6. requirementDiagram prefixed relation
+    req_spec = mermaid_to_diagram("requirementDiagram\n  requirement r1 {\n    id: 1\n  }\n  element comp {\n    type: mod\n  }\n  element comp - satisfies -> r1")
+    assert req_spec is not None and len(req_spec["edges"]) == 1
+
+    # 7. venn-beta v11 set + intersection syntax
+    venn_spec = mermaid_to_diagram('venn-beta\n  title Overlap\n  set A "Set A" [100, 100, 80]\n  set B "Set B" [160, 100, 80]\n  intersection A B "A & B" [50]')
+    assert venn_spec is not None and len(venn_spec["sets"]) == 2 and len(venn_spec["overlaps"]) == 1
+    assert venn_spec["sets"][0]["title"] == "Set A"
+    assert venn_spec["overlaps"][0]["label"] == "A & B"
+
+    # 8. stateDiagram-v2 composite state + <<choice>>
+    st_spec = mermaid_to_diagram("stateDiagram-v2\n  state if_ok <<choice>>\n  [*] --> First\n  state First {\n    [*] --> Inner\n  }\n  First --> if_ok\n  if_ok --> Done : yes")
+    assert not any(n["id"] == "First" for n in st_spec["nodes"])
+    assert next(n for n in st_spec["nodes"] if n["id"] == "if_ok")["shape"] == "diamond"
+
+    # 9. ZenUML block call + dashed return
+    zen_spec = mermaid_to_diagram("zenuml\n  Client -> Server {\n    data = Database.query();\n    Server --> Client: return data;\n  }")
+    assert zen_spec is not None and len(zen_spec["actors"]) == 3 and len(zen_spec["messages"]) == 3

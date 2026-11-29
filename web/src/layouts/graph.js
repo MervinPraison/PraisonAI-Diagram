@@ -222,6 +222,9 @@ export function compileGraph(spec) {
       const baseGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
       const colGap = hasAnyLabel ? Math.max(baseGap, Math.min(112, Math.round(maxGlobalLabelW + 16))) : baseGap
       const bw = Math.max(108, (W - 2 * PAD - (cols - 1) * colGap) / cols)
+      // Ensure wide LR graphs with many columns or wide edge labels never clip past the right edge
+      const neededW = Math.ceil(2 * PAD + cols * bw + Math.max(cols - 1, 0) * colGap)
+      if (neededW > W) W = neededW
       const rowGap = hasAnyPairedLabel ? 26 : 18
       for (const nd of items) {
         metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
@@ -246,6 +249,8 @@ export function compileGraph(spec) {
       const colGap = hasAnyLabel ? 34 : 24
       const rowGap = hasAnyPairedLabel ? 72 : hasAnyLabel ? 62 : 48
       const bw = Math.max(120, Math.min(260, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
+      const neededW = Math.ceil(2 * PAD + maxPerRow * bw + Math.max(maxPerRow - 1, 0) * colGap)
+      if (neededW > W) W = neededW
       for (const nd of items) {
         metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
       }

@@ -8,6 +8,7 @@ RUNTIME_FILES = (
     "LICENSE",
     "NOTICE",
     "src/themes.js",
+    "src/importers/mermaidText.js",
     "src/importers/mermaidCharts.js",
     "src/importers/mermaidStructured.js",
     "src/importers/mermaid.js",

@@ -650,3 +650,65 @@ test('compound subgraphs: disjoint boxes never overlap, subgraph-ID edges create
   assert.equal(ragSpec.edges[0].label, '1. Embed')
   assert.equal(ragSpec.edges[1].label, '2. "Search"')
 })
+
+test('Mermaid parity: ER cardinality, HTML/#-entities, <br/> edge labels, Markdown/FA strings, frontmatter, arch/req/venn/state/zenuml, and wide LR width', () => {
+  // 1. ER diagram crow's-foot cardinality (`||--o{`, `||--|{`, `}o..|o`)
+  const erSpec = mermaidToDiagram('erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE-ITEM : contains')
+  assert.ok(erSpec && erSpec.type === 'er')
+  assert.equal(erSpec.entities.length, 3)
+  assert.equal(erSpec.relations.length, 2)
+  assert.equal(erSpec.relations[0].cardinality, '1:N')
+  assert.equal(erSpec.relations[1].to, 'LINE-ITEM')
+
+  // 2. HTML entities, Mermaid #-entities, inline HTML tags, and <br/> on edge labels (keeping decoded <file> intact!)
+  const entSpec = mermaidToDiagram(
+    'flowchart LR\n  A["Read &lt;file&gt;<br/><b>Fast</b>"] -->|"Yes<br/>&quot;OK&quot; &#40;v2&#41;"| B["Quote:#quot; Heart:#9829; #40;ok#41;"]',
+  )
+  assert.equal(entSpec.nodes[0].title, 'Read <file>')
+  assert.equal(entSpec.nodes[0].note, 'Fast')
+  assert.equal(entSpec.edges[0].label, 'Yes "OK" (v2)')
+  assert.equal(entSpec.nodes[1].title, 'Quote:" Heart:♥ (ok)')
+
+  // 3. Mermaid Markdown strings ("`...`") and FontAwesome icon prefixes (`fab:fa-*`, `fa:fa-*`)
+  const mdSpec = mermaidToDiagram('flowchart LR\n  A["`The **cat** in the hat`"] --> B["fab:fa-twitter for peace"] --> C(fa:fa-spinner)')
+  assert.equal(mdSpec.nodes[0].title, 'The cat in the hat')
+  assert.equal(mdSpec.nodes[1].title, 'for peace')
+  assert.equal(mdSpec.nodes[2].title, 'spinner')
+
+  // 4. Mermaid YAML frontmatter (`---\ntitle: ...\n---`) and multi-line `%%{init:...}%%`
+  const fmSpec = mermaidToDiagram('---\ntitle: Order Pipeline\n---\n%%{init:\n  {"theme":"base"}\n}%%\nflowchart LR\n  A[Start] --> B[End]')
+  assert.ok(fmSpec && fmSpec.eyebrow === 'Order Pipeline')
+  assert.equal(fmSpec.nodes.length, 2)
+
+  // 5. architecture-beta spaced ports (`db: L -- R : api`)
+  const archSpec = mermaidToDiagram('architecture-beta\n  service db(database)[Database]\n  service api(server)[API]\n  db: L -- R : api')
+  assert.ok(archSpec && archSpec.edges.length === 1)
+
+  // 6. requirementDiagram optional element/requirement prefix on relations
+  const reqSpec = mermaidToDiagram('requirementDiagram\n  requirement r1 {\n    id: 1\n  }\n  element comp {\n    type: mod\n  }\n  element comp - satisfies -> r1')
+  assert.ok(reqSpec && reqSpec.edges.length === 1)
+
+  // 7. venn-beta v11 `set A "Set A" [x, y, r]` and `intersection A B "A & B" [50]`
+  const vennSpec = mermaidToDiagram('venn-beta\n  title Overlap\n  set A "Set A" [100, 100, 80]\n  set B "Set B" [160, 100, 80]\n  intersection A B "A & B" [50]')
+  assert.ok(vennSpec && vennSpec.sets.length === 2 && vennSpec.unions.length === 1)
+  assert.equal(vennSpec.sets[0].title, 'Set A')
+  assert.equal(vennSpec.unions[0].title, 'A & B')
+
+  // 8. stateDiagram-v2 composite state (no phantom group node) + <<choice>> diamond
+  const stSpec = mermaidToDiagram('stateDiagram-v2\n  state if_ok <<choice>>\n  [*] --> First\n  state First {\n    [*] --> Inner\n  }\n  First --> if_ok\n  if_ok --> Done : yes')
+  assert.ok(!stSpec.nodes.some((n) => n.id === 'First'), 'composite state ID should not duplicate as phantom node')
+  assert.equal(stSpec.nodes.find((n) => n.id === 'if_ok').shape, 'diamond')
+
+  // 9. ZenUML block call & dashed return arrow
+  const zenSpec = mermaidToDiagram('zenuml\n  Client -> Server {\n    data = Database.query();\n    Server --> Client: return data;\n  }')
+  assert.ok(zenSpec && zenSpec.actors.length === 3 && zenSpec.messages.length === 3)
+
+  // 10. Wide flat LR graph with 9 columns & edge labels never clips text past canvas width
+  const wideLr = 'graph LR\n  A[Step 1] -->|validate input| B[Step 2] -->|parse| C[Step 3] -->|check auth| D[Step 4] -->|plan| E[Step 5] -->|run tool| F[Step 6] -->|hook| G[Step 7] -->|audit log| H[Step 8] -->|emit| I[audit.jsonl]'
+  const wideScene = compileDiagram(mermaidToDiagram(wideLr))
+  for (const sh of wideScene.shapes) {
+    if (sh.kind === 'text') {
+      assert.ok(sh.x >= 0 && sh.x <= wideScene.width, `text "${sh.text}" x=${sh.x} must stay within width=${wideScene.width}`)
+    }
+  }
+})
