@@ -1,6 +1,6 @@
 {
   "name": "aidiagram-js",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "description": "Turn Mermaid flowcharts and sequence diagrams into interactive, offline-ready animated walkthroughs (zero-dependency Web Component + ESM engine).",
   "author": "PraisonAI",
@@ -27,7 +27,7 @@
   "main": "./src/index.js",
   "types": "./types/index.d.ts",
   "bin": {
-    "aidiagram-js": "./bin/cli.mjs"
+    "aidiagram-js": "bin/cli.mjs"
   },
   "files": [
     "bin/**",

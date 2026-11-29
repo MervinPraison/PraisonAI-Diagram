@@ -16,6 +16,8 @@ import re
 # Order matters: core modules first, then layouts, then Web Component.
 MODULE_ORDER = (
     "themes.js",
+    "importers/mermaidCharts.js",
+    "importers/mermaidStructured.js",
     "importers/mermaid.js",
     "parser.js",
     "geometry.js",
@@ -29,12 +31,28 @@ MODULE_ORDER = (
     "layouts/map.js",
     "layouts/graph.js",
     "layouts/sequence.js",
+    "layouts/pie.js",
+    "layouts/xychart.js",
+    "layouts/quadrant.js",
+    "layouts/radar.js",
+    "layouts/treemap.js",
+    "layouts/sankey.js",
+    "layouts/venn.js",
+    "layouts/gantt.js",
+    "layouts/class.js",
+    "layouts/er.js",
+    "layouts/mindmap.js",
+    "layouts/gitgraph.js",
+    "layouts/journey.js",
+    "layouts/kanban.js",
+    "layouts/packet.js",
+    "layouts/block.js",
     "layouts/index.js",
     "styles.js",
     "element.js",
 )
 
-_IMPORT_RE = re.compile(r"^\s*import\s+.*?(?:from\s+['\"][^'\"]+['\"]|['\"][^'\"]+['\"])\s*;?\s*$", re.MULTILINE)
+_IMPORT_RE = re.compile(r"^\s*import\s+[\s\S]*?(?:from\s+['\"][^'\"]+['\"]|['\"][^'\"]+['\"])\s*;?\s*$", re.MULTILINE)
 _EXPORT_RE = re.compile(r"^\s*export\s+(?=(?:function|class|const|let|var)\b)", re.MULTILINE)
 _REEXPORT_RE = re.compile(r"^\s*export\s*\{[\s\S]*?\}\s*;?\s*$", re.MULTILINE)
 

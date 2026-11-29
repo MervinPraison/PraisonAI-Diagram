@@ -77,7 +77,10 @@ export function compileGraph(spec) {
       code: e.code != null ? String(e.code) : undefined,
     }))
 
-  const direction = String(spec.direction ?? 'LR').toUpperCase() === 'TB' ? 'TB' : 'LR'
+  const dirUpper = String(spec.direction ?? 'LR').toUpperCase()
+  const isVertical = dirUpper === 'TB' || dirUpper === 'TD' || dirUpper === 'BT'
+  const isReversed = dirUpper === 'RL' || dirUpper === 'BT'
+  const direction = isVertical ? 'TB' : 'LR'
   const ranks = assignRanks(ids, validEdges)
   const maxRank = Math.max(...ranks.values(), 0)
   const layers = Array.from({ length: maxRank + 1 }, () => [])
@@ -90,11 +93,11 @@ export function compileGraph(spec) {
   let defaultW
   if (direction === 'LR') {
     const cols = layers.length
-    defaultW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : 880
+    defaultW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : cols <= 6 ? 880 : Math.min(1120, cols * 155)
   } else {
     const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
-    const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : 190
-    defaultW = Math.max(420, Math.min(860, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + (hasReturnArc ? 96 : 48)))
+    const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : maxPerRow <= 4 ? 190 : 168
+    defaultW = Math.max(420, Math.min(1040, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + (hasReturnArc ? 96 : 48)))
   }
   const W = clampWidth(spec.width, defaultW)
 
@@ -126,7 +129,8 @@ export function compileGraph(spec) {
     )
     const maxH = Math.max(...colHeights, 52)
     layers.forEach((layer, ci) => {
-      const x = PAD + ci * (bw + colGap)
+      const visualCol = isReversed ? cols - 1 - ci : ci
+      const x = PAD + visualCol * (bw + colGap)
       let y = top + groupPadTop + (maxH - colHeights[ci]) / 2
       for (const nd of layer) {
         const nh = metrics.get(nd.id).h
@@ -147,8 +151,9 @@ export function compileGraph(spec) {
       const nh = Math.max(52, Math.round(textH + 26))
       metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh, textH })
     }
+    const orderedLayers = isReversed ? [...layers].reverse() : layers
     let y = top + groupPadTop
-    for (const layer of layers) {
+    for (const layer of orderedLayers) {
       const rowH = Math.max(...layer.map((nd) => metrics.get(nd.id).h))
       const rowW = layer.length * bw + Math.max(layer.length - 1, 0) * colGap
       let x = (W - rowW) / 2
@@ -224,6 +229,19 @@ export function compileGraph(spec) {
         endTip = [ex, b.y + b.h + 1]
         endDir = [0, -1]
         H = Math.max(H, Math.round(arcY + 18))
+      } else if (isReversed) {
+        const sx = a.x - startInset
+        const sy = a.y + a.h / 2
+        const ex = b.x + b.w + endInset
+        const ey = b.y + b.h / 2
+        const dx = Math.max(Math.abs(ex - sx) * 0.48, 24)
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx - dx)} ${r1(sy)}, ${r1(ex + dx)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
+        mx = (sx + ex) / 2
+        my = (sy + ey) / 2
+        startTip = [a.x - 1, sy]
+        startDir = [1, 0]
+        endTip = [b.x + b.w + 1, ey]
+        endDir = [-1, 0]
       } else {
         const sx = a.x + a.w + startInset
         const sy = a.y + a.h / 2
@@ -253,6 +271,19 @@ export function compileGraph(spec) {
         startDir = [-1, 0]
         endTip = [b.x + b.w + 1, ey]
         endDir = [-1, 0]
+      } else if (isReversed) {
+        const sx = a.x + a.w / 2
+        const sy = a.y - startInset
+        const ex = b.x + b.w / 2
+        const ey = b.y + b.h + endInset
+        const dy = Math.max(Math.abs(ey - sy) * 0.48, 20)
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy - dy)}, ${r1(ex)} ${r1(ey + dy)}, ${r1(ex)} ${r1(ey)}`
+        mx = (sx + ex) / 2
+        my = (sy + ey) / 2
+        startTip = [sx, a.y - 1]
+        startDir = [0, 1]
+        endTip = [ex, b.y + b.h + 1]
+        endDir = [0, -1]
       } else {
         const sx = a.x + a.w / 2
         const sy = a.y + a.h + startInset

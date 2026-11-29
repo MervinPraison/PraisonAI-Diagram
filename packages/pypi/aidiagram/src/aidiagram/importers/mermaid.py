@@ -1,14 +1,62 @@
-"""Zero-dependency Mermaid -> PraisonAI Diagram importer (exact parity with web/src/importers/mermaid.js)."""
+"""Zero-dependency Mermaid -> PraisonAI Diagram importer (full 24-type parity with web/src/importers/)."""
+import math
 import re
 
-MAX_GRAPH_NODES = 14
-MAX_SEQ_ACTORS = 6
+MAX_GRAPH_NODES = 28
+MAX_SEQ_ACTORS = 10
 
 _FLOW_ANY_DIR_RE = re.compile(r"^(?:flowchart|graph)\s+([A-Za-z]+)\b", re.I)
-_FLOW_SUPPORTED_DIRS = {"LR", "TB", "TD"}
+_FLOW_SUPPORTED_DIRS = {"LR", "RL", "TB", "TD", "BT"}
 _SEQ_RE = re.compile(r"^sequenceDiagram\b", re.I)
+_STATE_RE = re.compile(r"^stateDiagram(?:-v2)?\b", re.I)
+_TIMELINE_RE = re.compile(r"^timeline\b", re.I)
+_ZENUML_RE = re.compile(r"^zenuml\b", re.I)
+_PIE_RE = re.compile(r"^pie\b", re.I)
+_XY_RE = re.compile(r"^xychart(?:-beta)?\b", re.I)
+_GANTT_RE = re.compile(r"^gantt\b", re.I)
+_JOURNEY_RE = re.compile(r"^journey\b", re.I)
+_QUADRANT_RE = re.compile(r"^quadrantChart\b", re.I)
+_PACKET_RE = re.compile(r"^packet(?:-beta)?\b", re.I)
+_RADAR_RE = re.compile(r"^radar(?:-beta)?\b", re.I)
+_TREEMAP_RE = re.compile(r"^treemap(?:-beta)?\b", re.I)
+_SANKEY_RE = re.compile(r"^sankey(?:-beta)?\b", re.I)
+_VENN_RE = re.compile(r"^venn(?:-beta)?\b", re.I)
+_CLASS_RE = re.compile(r"^classDiagram(?:-v2)?\b", re.I)
+_ER_RE = re.compile(r"^erDiagram\b", re.I)
+_MINDMAP_RE = re.compile(r"^mindmap\b", re.I)
+_GITGRAPH_RE = re.compile(r"^gitGraph\b", re.I)
+_KANBAN_RE = re.compile(r"^kanban\b", re.I)
+_BLOCK_RE = re.compile(r"^block(?:-beta)?\b", re.I)
+_ARCH_RE = re.compile(r"^architecture(?:-beta)?\b", re.I)
+_C4_RE = re.compile(r"^C4(?:Context|Container|Component|Dynamic|Deployment)\b", re.I)
+_REQ_RE = re.compile(r"^requirementDiagram\b", re.I)
+
 _OPT_OUT_RE = re.compile(r"^%%\s*(?:visual|diagram)\s*:\s*off\b", re.I)
 _DIRECTIVE_RE = re.compile(r"^%%\s*(?:visual|diagram)\s*:\s*(.+)$", re.I)
+_KNOWN_HEADER_RE = re.compile(
+    r"^(?:flowchart|graph|sequenceDiagram|classDiagram(?:-v2)?|stateDiagram(?:-v2)?|erDiagram|journey|"
+    r"gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|"
+    r"C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey(?:-beta)?|xychart(?:-beta)?|"
+    r"block(?:-beta)?|packet(?:-beta)?|kanban|architecture(?:-beta)?|radar(?:-beta)?|"
+    r"treemap(?:-beta)?|venn(?:-beta)?)\b",
+    re.I,
+)
+
+_NODE_PATTERNS = [
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[/([\s\S]*?)[/\\]\]$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)[/\\]\]$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*>([\s\S]*?)\]$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$"),
+    re.compile(r"^([A-Za-z0-9_.-]+)$"),
+]
 
 
 def parse_mermaid_directives(source):
@@ -40,25 +88,6 @@ def parse_mermaid_directives(source):
                 elif v in ("false", "off", "no"):
                     out["attribution"] = False
     return out
-_KNOWN_HEADER_RE = re.compile(
-    r"^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|"
-    r"gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|"
-    r"C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey-beta|xychart-beta|block-beta|"
-    r"packet-beta|kanban|architecture-beta)\b",
-    re.I,
-)
-
-_NODE_PATTERNS = [
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)$"),
-]
 
 
 def has_opt_out_comment(source):
@@ -79,7 +108,7 @@ def is_mermaid_source(source):
 
 
 def _unquote(s):
-    t = s.strip()
+    t = str(s or "").strip()
     if len(t) >= 2 and ((t[0] == '"' and t[-1] == '"') or (t[0] == "'" and t[-1] == "'")):
         return t[1:-1]
     return t
@@ -113,6 +142,39 @@ def _parse_node_token(token):
     return None
 
 
+def _split_top_level_amp(text):
+    parts, buf, quote, bracket = [], [], None, 0
+    for i, ch in enumerate(text):
+        if quote:
+            buf.append(ch)
+            if ch == quote and (i == 0 or text[i - 1] != "\\"):
+                quote = None
+            continue
+        if ch == '"' or (ch == "'" and bracket == 0):
+            quote = ch
+            buf.append(ch)
+            continue
+        if ch in "[({":
+            bracket += 1
+            buf.append(ch)
+            continue
+        if ch in "])}":
+            bracket = max(0, bracket - 1)
+            buf.append(ch)
+            continue
+        if bracket == 0 and ch == "&":
+            t = "".join(buf).strip()
+            if t:
+                parts.append(t)
+            buf = []
+            continue
+        buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
 def _split_edge_chain(line):
     tokens = []
     i, n = 0, len(line)
@@ -122,94 +184,36 @@ def _split_edge_chain(line):
         rest = line[pos:]
         if re.match(r"^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+|~{3,})", rest):
             return {"unsupported": True}
-        # Bidirectional pipe-labeled
         m = re.match(r"^(<-+\.+-*>|<={2,}>|<-{2,}>)\s*\|([^|]*)\|", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": "." in m.group(1),
-                "highlight": m.group(1).startswith("<="),
-                "bidirectional": True,
-                "undirected": False,
-                "label": _unquote(m.group(2)),
-            }
-        # Bidirectional inline text
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "undirected": False, "label": _unquote(m.group(2))}
         m = re.match(r"^<--\s+([^->\n]+?)\s+-->", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": False,
-                "highlight": False,
-                "bidirectional": True,
-                "undirected": False,
-                "label": _unquote(m.group(1)),
-            }
-        # Bidirectional plain
+            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": True, "undirected": False, "label": _unquote(m.group(1))}
         m = re.match(r"^(<-+\.+-*>|<={2,}>|<-{2,}>)", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": "." in m.group(1),
-                "highlight": m.group(1).startswith("<="),
-                "bidirectional": True,
-                "undirected": False,
-                "label": None,
-            }
-        # Directed pipe-labeled
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "undirected": False, "label": None}
         m = re.match(r"^(-+\.+-*>|={2,}>|-{2,}>)\s*\|([^|]*)\|", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": "." in m.group(1),
-                "highlight": m.group(1).startswith("="),
-                "bidirectional": False,
-                "undirected": False,
-                "label": _unquote(m.group(2)),
-            }
-        # Directed inline text
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": False, "label": _unquote(m.group(2))}
         m = re.match(r"^--\s+([^->\n]+?)\s+-->", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "undirected": False, "label": _unquote(m.group(1))}
         m = re.match(r"^-\.\s+([^.\n]+?)\s+\.->", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": True, "highlight": False, "bidirectional": False, "undirected": False, "label": _unquote(m.group(1))}
-        # Directed plain
         m = re.match(r"^(-+\.+-*>|={2,}>|-{2,}>)", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": "." in m.group(1),
-                "highlight": m.group(1).startswith("="),
-                "bidirectional": False,
-                "undirected": False,
-                "label": None,
-            }
-        # Undirected pipe-labeled
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": False, "label": None}
         m = re.match(r"^(-+\.+-+|={3,}|-{3,})\s*\|([^|]*)\|", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": "." in m.group(1),
-                "highlight": m.group(1).startswith("="),
-                "bidirectional": False,
-                "undirected": True,
-                "label": _unquote(m.group(2)),
-            }
-        # Undirected inline text
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": True, "label": _unquote(m.group(2))}
         m = re.match(r"^--\s+([^->\n]+?)\s+---", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "undirected": True, "label": _unquote(m.group(1))}
-        # Undirected plain
         m = re.match(r"^(-+\.+-+|={3,}|-{3,})", rest)
         if m:
-            return {
-                "len": len(m.group(0)),
-                "fallback": "." in m.group(1),
-                "highlight": m.group(1).startswith("="),
-                "bidirectional": False,
-                "undirected": True,
-                "label": None,
-            }
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": True, "label": None}
         return None
 
     while i < n:
@@ -223,7 +227,7 @@ def _split_edge_chain(line):
                 quote = None
             i += 1
             continue
-        if ch in ('"', "'"):
+        if ch == '"' or (ch == "'" and bracket == 0):
             quote = ch
             buf.append(ch)
             i += 1
@@ -263,12 +267,13 @@ def _parse_flowchart(lines, direction):
     upper = direction.upper()
     if upper not in _FLOW_SUPPORTED_DIRS:
         return None
-    d = "TB" if upper in ("TD", "TB") else "LR"
+    d = "TB" if upper in ("TD", "TB") else upper
     nodes_map = {}
     edges = []
     group_stack = []
     groups = []
     highlighted = set()
+    node_hrefs = {}
 
     def ensure_node(parsed):
         if not parsed:
@@ -295,9 +300,13 @@ def _parse_flowchart(lines, direction):
         line = raw.strip().rstrip(";").strip()
         if not line or line.startswith("%%"):
             continue
-        if re.match(r"^(?:linkStyle|click|direction|accTitle|accDescr)\b", line, re.I):
-            return None
-        if re.match(r"^classDef\b", line, re.I):
+        if re.match(r"^(?:classDef|linkStyle|direction|accTitle|accDescr)\b", line, re.I):
+            continue
+        click_m = re.match(r'^click\s+([A-Za-z0-9_.-]+)\s+(?:href\s+)?"([^"]+)"', line, re.I)
+        if click_m:
+            node_hrefs[click_m.group(1)] = click_m.group(2)
+            continue
+        if re.match(r"^click\b", line, re.I):
             continue
         sm = re.match(r"^style\s+([A-Za-z0-9_.-]+)\b", line, re.I)
         if sm:
@@ -311,17 +320,18 @@ def _parse_flowchart(lines, direction):
             continue
         sub = re.match(r"^subgraph\s+(.+)$", line, re.I)
         if sub:
-            if len(group_stack) >= 1:
-                return None
             rest = sub.group(1).strip()
             idm = re.match(r"^([A-Za-z0-9_.-]+)\s*\[(.+)\]$", rest)
             if idm:
                 gid, gtitle = idm.group(1), _unquote(idm.group(2))
             else:
                 gid, gtitle = f"g-{len(groups) + 1}", _unquote(rest)
-            grp = {"id": gid, "title": gtitle}
-            groups.append(grp)
-            group_stack.append(grp)
+            if not group_stack:
+                grp = {"id": gid, "title": gtitle}
+                groups.append(grp)
+                group_stack.append(grp)
+            else:
+                group_stack.append({"id": group_stack[0]["id"], "title": gtitle, "_nested": True})
             continue
         if re.match(r"^end$", line, re.I):
             if not group_stack:
@@ -341,8 +351,8 @@ def _parse_flowchart(lines, direction):
                 rk, rv = chain[i + 2]
                 if lk != "node" or ek != "edge" or rk != "node":
                     return None
-                left_nodes = [ensure_node(_parse_node_token(s)) for s in re.split(r"\s*&\s*", lv)]
-                right_nodes = [ensure_node(_parse_node_token(s)) for s in re.split(r"\s*&\s*", rv)]
+                left_nodes = [ensure_node(_parse_node_token(s)) for s in _split_top_level_amp(lv)]
+                right_nodes = [ensure_node(_parse_node_token(s)) for s in _split_top_level_amp(rv)]
                 if any(x is None for x in left_nodes) or any(x is None for x in right_nodes):
                     return None
                 for a in left_nodes:
@@ -373,6 +383,8 @@ def _parse_flowchart(lines, direction):
     for nd in nodes:
         if nd["id"] in highlighted:
             nd["highlight"] = True
+        if nd["id"] in node_hrefs:
+            nd["href"] = node_hrefs[nd["id"]]
     out = {
         "type": "graph",
         "label": f"Diagram with {len(nodes)} nodes and {len(edges)} connections.",
@@ -388,6 +400,9 @@ def _parse_flowchart(lines, direction):
 def _parse_sequence(lines):
     actors = {}
     messages = []
+    frames = []
+    frame_stack = []
+    box_depth = 0
     numbered = False
 
     def ensure_actor(aid, alias=None):
@@ -415,12 +430,35 @@ def _parse_sequence(lines):
         if re.match(r"^autonumber$", line, re.I):
             numbered = True
             continue
-        if re.match(
-            r"^(?:alt|else|opt|par|and|loop|rect|box|critical|option|break|end|activate|deactivate|"
-            r"create|destroy|link|links|properties|details|accTitle|accDescr)\b",
-            line,
-            re.I,
-        ):
+        if re.match(r"^(?:activate|deactivate|accTitle|accDescr|link|links|properties|details|create|destroy)\b", line, re.I):
+            continue
+        if re.match(r"^box\b", line, re.I):
+            box_depth += 1
+            continue
+        fm = re.match(r"^(alt|opt|loop|par|critical|break|rect)\b\s*(.*)$", line, re.I)
+        if fm:
+            frame_stack.append({
+                "kind": fm.group(1).lower(),
+                "label": _unquote(fm.group(2).strip()),
+                "start": len(messages),
+                "dividers": [],
+            })
+            continue
+        dm = re.match(r"^(else|and|option)\b\s*(.*)$", line, re.I)
+        if dm:
+            if frame_stack:
+                frame_stack[-1]["dividers"].append({"index": len(messages), "label": _unquote(dm.group(2).strip())})
+            continue
+        if re.match(r"^end$", line, re.I):
+            if frame_stack:
+                fr = frame_stack.pop()
+                if len(messages) > fr["start"]:
+                    fr["end"] = len(messages) - 1
+                    frames.append(fr)
+                continue
+            if box_depth > 0:
+                box_depth -= 1
+                continue
             return None
         nm = re.match(r"^Note\s+(over|left\s+of|right\s+of)\s+([^:]+)\s*:\s*(.+)$", line, re.I)
         if nm:
@@ -437,24 +475,17 @@ def _parse_sequence(lines):
             for aid in actor_ids:
                 if not ensure_actor(aid):
                     return None
-            messages.append({
-                "kind": "note",
-                "position": position,
-                "actors": actor_ids,
-                "from": actor_ids[0],
-                "to": actor_ids[-1],
-                "label": note_text,
-            })
+            messages.append({"kind": "note", "position": position, "actors": actor_ids, "from": actor_ids[0], "to": actor_ids[-1], "label": note_text})
             continue
-        pm = re.match(r"^(?:participant|actor)\s+([^\s]+)(?:\s+as\s+(.+))?$", line, re.I)
+        pm = re.match(r"^(?:participant|actor|boundary|control|entity|database|collections|queue)\s+([^\s]+)(?:\s+as\s+(.+))?$", line, re.I)
         if pm:
             if not ensure_actor(pm.group(1), pm.group(2)):
                 return None
             continue
-        mm = re.match(r"^([^\s:>-]+)\s*(-->>|--\)|-->|->>|-\)|->)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$", line)
+        mm = re.match(r"^([^\s:>-]+)\s*(-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$", line)
         if mm:
-            fr, arrow, to = mm.group(1).strip(), mm.group(2), mm.group(3).strip()
-            lbl = re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", " ", mm.group(4).strip(), flags=re.I)).strip()
+            fr, arrow, to = mm.group(1).strip(), mm.group(2), mm.group(4).strip()
+            lbl = re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", " ", mm.group(5).strip(), flags=re.I)).strip()
             if not ensure_actor(fr) or not ensure_actor(to):
                 return None
             msg = {"from": fr, "to": to, "label": lbl}
@@ -464,6 +495,8 @@ def _parse_sequence(lines):
             continue
         return None
 
+    if frame_stack or box_depth > 0:
+        return None
     actor_list = list(actors.values())
     if len(actor_list) < 2 or len(actor_list) > MAX_SEQ_ACTORS or not messages:
         return None
@@ -476,7 +509,733 @@ def _parse_sequence(lines):
     }
     if numbered:
         out["numbered"] = True
+    if frames:
+        out["frames"] = frames
     return out
+
+
+def _parse_state_diagram(lines):
+    nodes = {}
+    edges = []
+    group_stack = []
+    groups = []
+    start_seen, end_seen = 0, 0
+    direction = "TB"
+
+    def ensure_state(sid, title=None):
+        cid = sid.strip()
+        if cid == "[*]":
+            return None
+        if cid in nodes:
+            if title:
+                nodes[cid]["title"] = title
+            return nodes[cid]
+        nd = {"id": cid, "title": title or cid}
+        if group_stack:
+            nd["group"] = group_stack[-1]["id"]
+        nodes[cid] = nd
+        return nd
+
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        dm = re.match(r"^direction\s+(LR|RL|TB|TD|BT)$", line, re.I)
+        if dm:
+            u = dm.group(1).upper()
+            direction = "TB" if u == "TD" else u
+            continue
+        if re.match(r"^(?:note|end\s+note|classDef|class|style|accTitle|accDescr)\b", line, re.I):
+            continue
+        if line == "}":
+            if group_stack:
+                group_stack.pop()
+            continue
+        sm = re.match(r'^state\s+(?:"([^"]+)"\s+as\s+)?([A-Za-z0-9_.-]+)\s*\{$', line, re.I)
+        if sm:
+            grp = {"id": sm.group(2), "title": sm.group(1) or sm.group(2)}
+            if not group_stack:
+                groups.append(grp)
+            group_stack.append(grp)
+            continue
+        sd = re.match(r'^state\s+"([^"]+)"\s+as\s+([A-Za-z0-9_.-]+)', line, re.I)
+        if sd:
+            ensure_state(sd.group(2), sd.group(1))
+            continue
+        tr = re.match(r"^(\[\*\]|[A-Za-z0-9_.-]+)\s*-->\s*(\[\*\]|[A-Za-z0-9_.-]+)(?:\s*:\s*(.+))?$", line)
+        if tr:
+            fr, to = tr.group(1), tr.group(2)
+            lbl = tr.group(3).strip() if tr.group(3) else None
+            if fr == "[*]":
+                start_seen += 1
+                fr = "__start__"
+                nodes.setdefault("__start__", {"id": "__start__", "title": "Start", "highlight": True})
+            else:
+                ensure_state(fr)
+            if to == "[*]":
+                end_seen += 1
+                to = "__end__"
+                nodes.setdefault("__end__", {"id": "__end__", "title": "End"})
+            else:
+                ensure_state(to)
+            ed = {"from": fr, "to": to}
+            if lbl:
+                ed["label"] = lbl
+            edges.append(ed)
+            continue
+        desc = re.match(r"^([A-Za-z0-9_.-]+)\s*:\s*(.+)$", line)
+        if desc:
+            nd = ensure_state(desc.group(1))
+            if nd:
+                nd["note"] = f"{nd['note']} · {desc.group(2).strip()}" if nd.get("note") else desc.group(2).strip()
+            continue
+
+    node_list = list(nodes.values())
+    if len(node_list) < 2 or len(node_list) > MAX_GRAPH_NODES or not edges:
+        return None
+    out = {"type": "graph", "label": f"State diagram ({len(node_list)} states)", "direction": direction, "nodes": node_list, "edges": edges}
+    if groups:
+        out["groups"] = groups
+    return out
+
+
+def _parse_timeline(lines):
+    title = ""
+    current_section = ""
+    steps = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        sm = re.match(r"^section\s+(.+)$", line, re.I)
+        if sm:
+            current_section = _unquote(sm.group(1))
+            continue
+        if ":" in line:
+            parts = [p.strip() for p in line.split(":")]
+            period = parts[0]
+            events = [p for p in parts[1:] if p]
+            if not period and steps:
+                steps[-1]["note"] = f"{steps[-1]['note']} · {' · '.join(events)}" if steps[-1].get("note") else " · ".join(events)
+            elif period:
+                steps.append({"id": f"t-{len(steps) + 1}", "time": period, "title": events[0] if events else period, "note": " · ".join(events[1:]) or current_section or None})
+    if not steps:
+        return None
+    return {"type": "timeline", "label": title or "Timeline", "steps": steps}
+
+
+def _parse_zenuml(lines):
+    actors = {}
+    messages = []
+
+    def ensure_actor(aid):
+        cid = re.sub(r"[^A-Za-z0-9_.-]", "", aid)
+        if not cid:
+            return None
+        actors.setdefault(cid, {"id": cid, "title": cid})
+        return actors[cid]
+
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("//") or line.startswith("%%") or line in ("{", "}"):
+            continue
+        am = re.match(r"^(?:@\w+\s+)?([A-Za-z0-9_.-]+)$", line)
+        if am and not line.startswith("return"):
+            ensure_actor(am.group(1))
+            continue
+        cm = re.match(r"^([A-Za-z0-9_.-]+)\s*(?:->|-->)\s*([A-Za-z0-9_.-]+)\s*(?:\.|:)\s*(.+)$", line)
+        if cm:
+            ensure_actor(cm.group(1))
+            ensure_actor(cm.group(2))
+            messages.append({"from": cm.group(1), "to": cm.group(2), "label": re.sub(r"\s*\{$", "", cm.group(3)).strip()})
+            continue
+        dm = re.match(r"^(?:([A-Za-z0-9_.-]+)\s*=\s*)?([A-Za-z0-9_.-]+)\.([A-Za-z0-9_.-]+\([^)]*\))", line)
+        if dm:
+            caller = list(actors.keys())[0] if actors else "Client"
+            ensure_actor(caller)
+            ensure_actor(dm.group(2))
+            messages.append({"from": caller, "to": dm.group(2), "label": dm.group(3)})
+            continue
+        rm = re.match(r"^return\s+(.+)$", line, re.I)
+        if rm and messages:
+            last = messages[-1]
+            messages.append({"from": last["to"], "to": last["from"], "label": rm.group(1).strip(), "fallback": True})
+
+    actor_list = list(actors.values())
+    if len(actor_list) < 2 or not messages:
+        return None
+    return {"type": "sequence", "label": "ZenUML Sequence", "actors": actor_list, "messages": messages}
+
+
+def _parse_pie(lines, header):
+    title = ""
+    show_data = bool(re.search(r"\bshowData\b", header, re.I))
+    hm = re.search(r"\btitle\s+(.+)$", header, re.I)
+    if hm:
+        title = _unquote(hm.group(1))
+    slices = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        sm = re.match(r'^"([^"]+)"\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*$', line)
+        if sm:
+            val = float(sm.group(2))
+            if val > 0:
+                slices.append({"title": _unquote(sm.group(1)), "value": val})
+    if not slices:
+        return None
+    return {"type": "pie", "label": title or "Pie Chart", "title": title, "showData": show_data, "slices": slices}
+
+
+def _parse_xychart(lines, header):
+    title = ""
+    horizontal = bool(re.search(r"\bhorizontal\b", header, re.I))
+    x_label, y_label = "", ""
+    x_categories, y_range, series = [], None, []
+
+    def split_list(raw):
+        return [_unquote(p) for p in re.findall(r'"[^"]*"|\'[^\']*\'|[^,\s]+', raw) if _unquote(p)]
+
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        xm = re.match(r'^x-axis\s+(?:"([^"]+)"\s+)?\[([^\]]+)\]$', line, re.I)
+        if xm:
+            if xm.group(1):
+                x_label = xm.group(1)
+            x_categories = split_list(xm.group(2))
+            continue
+        xr = re.match(r'^x-axis\s+(?:"([^"]+)"\s+)?(-?[0-9.]+)\s*-->\s*(-?[0-9.]+)$', line, re.I)
+        if xr:
+            if xr.group(1):
+                x_label = xr.group(1)
+            continue
+        ym = re.match(r'^y-axis\s+(?:"([^"]+)"\s*)?(?:(-?[0-9.]+)\s*-->\s*(-?[0-9.]+))?$', line, re.I)
+        if ym:
+            if ym.group(1):
+                y_label = ym.group(1)
+            if ym.group(2) is not None and ym.group(3) is not None:
+                y_range = [float(ym.group(2)), float(ym.group(3))]
+            continue
+        sm = re.match(r'^(bar|line)\s+(?:"([^"]+)"\s+)?\[([^\]]+)\]$', line, re.I)
+        if sm:
+            vals = [float(v) for v in split_list(sm.group(3))]
+            if vals:
+                series.append({"kind": sm.group(1).lower(), "title": sm.group(2) or sm.group(1).lower(), "values": vals})
+    if not series:
+        return None
+    if not x_categories:
+        x_categories = [str(i + 1) for i in range(len(series[0]["values"]))]
+    return {"type": "xychart", "label": title or "XY Chart", "title": title, "horizontal": horizontal, "xLabel": x_label, "yLabel": y_label, "xCategories": x_categories, "yRange": y_range, "series": series}
+
+
+def _parse_gantt(lines):
+    title, section = "", "Schedule"
+    tasks = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        sm = re.match(r"^section\s+(.+)$", line, re.I)
+        if sm:
+            section = _unquote(sm.group(1))
+            continue
+        if re.match(r"^(?:dateFormat|axisFormat|excludes|includes|todayMarker|tickInterval|weekday)\b", line, re.I):
+            continue
+        if ":" in line:
+            name, rest = line.split(":", 1)
+            if name.strip():
+                tasks.append({"id": f"task-{len(tasks) + 1}", "title": name.strip(), "section": section, "start": len(tasks), "duration": 2, "raw": rest.strip()})
+    if not tasks:
+        return None
+    return {"type": "gantt", "label": title or "Gantt Chart", "title": title, "tasks": tasks}
+
+
+def _parse_journey(lines):
+    title, section = "", "Journey"
+    steps = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        sm = re.match(r"^section\s+(.+)$", line, re.I)
+        if sm:
+            section = _unquote(sm.group(1))
+            continue
+        jm = re.match(r"^([^:]+):\s*([1-5])(?:\s*:\s*(.*))?$", line)
+        if jm:
+            actors = [a.strip() for a in (jm.group(3) or "").split(",") if a.strip()]
+            steps.append({"title": jm.group(1).strip(), "score": int(jm.group(2)), "section": section, "actors": actors})
+    if not steps:
+        return None
+    return {"type": "journey", "label": title or "User Journey", "title": title, "steps": steps}
+
+
+def _parse_quadrant(lines):
+    title = ""
+    x_axis, y_axis = ["Low", "High"], ["Low", "High"]
+    quadrants = ["Q1", "Q2", "Q3", "Q4"]
+    points = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        xm = re.match(r"^x-axis\s+(.+?)\s*-->\s*(.+)$", line, re.I)
+        if xm:
+            x_axis = [xm.group(1).strip(), xm.group(2).strip()]
+            continue
+        ym = re.match(r"^y-axis\s+(.+?)\s*-->\s*(.+)$", line, re.I)
+        if ym:
+            y_axis = [ym.group(1).strip(), ym.group(2).strip()]
+            continue
+        qm = re.match(r"^quadrant-([1-4])\s+(.+)$", line, re.I)
+        if qm:
+            quadrants[int(qm.group(1)) - 1] = qm.group(2).strip()
+            continue
+        pm = re.match(r"^([^:]+):\s*\[\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\]", line)
+        if pm:
+            points.append({"title": _unquote(pm.group(1)), "x": float(pm.group(2)), "y": float(pm.group(3))})
+    if not points:
+        return None
+    return {"type": "quadrant", "label": title or "Quadrant Chart", "title": title, "xAxis": x_axis, "yAxis": y_axis, "quadrants": quadrants, "points": points}
+
+
+def _parse_packet(lines):
+    title = ""
+    fields = []
+    cursor = 0
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        rm = re.match(r"^(\d+)\s*-\s*(\d+)\s*:\s*(.+)$", line)
+        if rm:
+            s, e = int(rm.group(1)), int(rm.group(2))
+            fields.append({"start": s, "end": e, "title": _unquote(rm.group(3))})
+            cursor = e + 1
+            continue
+        pm = re.match(r"^\+(\d+)\s*:\s*(.+)$", line)
+        if pm:
+            ln = int(pm.group(1))
+            fields.append({"start": cursor, "end": cursor + ln - 1, "title": _unquote(pm.group(2))})
+            cursor += ln
+            continue
+        sm = re.match(r"^(\d+)\s*:\s*(.+)$", line)
+        if sm:
+            b = int(sm.group(1))
+            fields.append({"start": b, "end": b, "title": _unquote(sm.group(2))})
+            cursor = b + 1
+    if not fields:
+        return None
+    return {"type": "packet", "label": title or "Packet Diagram", "title": title, "fields": fields}
+
+
+def _parse_radar(lines):
+    title = ""
+    axes, curves = [], []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        am = re.match(r"^axis\s+(.+)$", line, re.I)
+        if am:
+            for part in am.group(1).split(","):
+                pm = re.match(r'^([A-Za-z0-9_.-]+)(?:\["([^"]+)"\]|\[([^\]]+)\])?$', part.strip())
+                if pm:
+                    axes.append({"id": pm.group(1), "label": pm.group(2) or pm.group(3) or pm.group(1)})
+            continue
+        cm = re.match(r'^curve\s+([A-Za-z0-9_.-]+)(?:\["([^"]+)"\]|\[([^\]]+)\])?\s*\{([^}]+)\}', line, re.I)
+        if cm:
+            vals = [float(x.strip()) for x in cm.group(4).split(",") if re.match(r"^-?[0-9.]+$", x.strip())]
+            curves.append({"id": cm.group(1), "title": cm.group(2) or cm.group(3) or cm.group(1), "values": vals})
+    if len(axes) < 3 or not curves:
+        return None
+    return {"type": "radar", "label": title or "Radar Chart", "title": title, "axes": axes, "curves": curves}
+
+
+def _parse_treemap(lines):
+    items = []
+    for raw in lines:
+        if not raw.strip() or raw.strip().startswith("%%"):
+            continue
+        lm = re.match(r'^"([^"]+)"\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*$', raw.strip())
+        if lm:
+            items.append({"title": _unquote(lm.group(1)), "value": float(lm.group(2))})
+    if not items:
+        return None
+    return {"type": "treemap", "label": "Treemap", "items": items}
+
+
+def _parse_sankey(lines):
+    links = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 3:
+            try:
+                val = float(parts[2])
+            except ValueError:
+                continue
+            if val > 0:
+                links.append({"from": _unquote(parts[0]), "to": _unquote(parts[1]), "value": val})
+    if not links:
+        return None
+    return {"type": "sankey", "label": "Sankey Diagram", "links": links}
+
+
+def _parse_venn(lines):
+    title, sets, overlaps = "", [], []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        sm = re.match(r'^set\s+([A-Za-z0-9_.-]+)(?:\["([^"]+)"\])?(?:\s*:\s*([0-9.]+))?', line, re.I)
+        if sm:
+            sets.append({"id": sm.group(1), "title": sm.group(2) or sm.group(1), "size": float(sm.group(3)) if sm.group(3) else 10})
+            continue
+        um = re.match(r'^union\s+([A-Za-z0-9_,.\s-]+?)(?:\["([^"]+)"\])?(?:\s*:\s*([0-9.]+))?$', line, re.I)
+        if um:
+            ids = [s.strip() for s in um.group(1).split(",") if s.strip()]
+            overlaps.append({"sets": ids, "label": um.group(2) or "", "size": float(um.group(3)) if um.group(3) else 3})
+    if len(sets) < 2:
+        return None
+    return {"type": "venn", "label": title or "Venn Diagram", "title": title, "sets": sets, "overlaps": overlaps}
+
+
+def _parse_class_diagram(lines):
+    classes = {}
+    relations = []
+    cur = None
+
+    def ensure_cls(cid, label=None):
+        classes.setdefault(cid, {"id": cid, "title": label or cid, "stereotype": "", "members": []})
+        return classes[cid]
+
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%") or re.match(r"^(?:direction|namespace|note|accTitle|accDescr)\b", line, re.I):
+            continue
+        if line == "}":
+            cur = None
+            continue
+        if cur:
+            st = re.match(r"^<<([^>]+)>>$", line)
+            if st:
+                cur["stereotype"] = st.group(1).strip()
+            else:
+                cur["members"].append(line)
+            continue
+        cm = re.match(r'^class\s+([A-Za-z0-9_~.-]+)(?:\s*\["([^"]+)"\])?\s*(\{)?$', line)
+        if cm:
+            c = ensure_cls(cm.group(1), cm.group(2))
+            if cm.group(3):
+                cur = c
+            continue
+        rm = re.match(r'^([A-Za-z0-9_~.-]+)\s*(?:"[^"]*"\s*)?(<\|--|--\|>|<\|\.\.|\.\.\|>|\*--|--\*|o--|--o|<--|-->|--|\.\.>|\.\.)\s*(?:"[^"]*"\s*)?([A-Za-z0-9_~.-]+)(?:\s*:\s*(.+))?$', line)
+        if rm:
+            ensure_cls(rm.group(1))
+            ensure_cls(rm.group(3))
+            relations.append({"from": rm.group(1), "to": rm.group(3), "kind": rm.group(2), "label": (rm.group(4) or "").strip()})
+            continue
+        mm = re.match(r"^([A-Za-z0-9_~.-]+)\s*:\s*(.+)$", line)
+        if mm:
+            ensure_cls(mm.group(1))["members"].append(mm.group(2).strip())
+
+    cls_list = list(classes.values())
+    if not cls_list:
+        return None
+    return {"type": "class", "label": f"Class diagram ({len(cls_list)} classes)", "classes": cls_list, "relations": relations}
+
+
+def _parse_er_diagram(lines):
+    entities = {}
+    relations = []
+    cur = None
+
+    def ensure_ent(eid):
+        entities.setdefault(eid, {"id": eid, "title": eid, "attributes": []})
+        return entities[eid]
+
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%") or re.match(r"^(?:direction|accTitle|accDescr)\b", line, re.I):
+            continue
+        if line == "}":
+            cur = None
+            continue
+        if cur:
+            cur["attributes"].append(line)
+            continue
+        em = re.match(r"^([A-Za-z0-9_.-]+)\s*\{$", line)
+        if em:
+            cur = ensure_ent(em.group(1))
+            continue
+        rm = re.match(r'^([A-Za-z0-9_.-]+)\s+([|o}][|o{])(--|\.\.)([|o{][|o}])\s+([A-Za-z0-9_.-]+)\s*:\s*(.+)$', line)
+        if rm:
+            ensure_ent(rm.group(1))
+            ensure_ent(rm.group(5))
+            relations.append({"from": rm.group(1), "to": rm.group(5), "label": _unquote(rm.group(6))})
+
+    ent_list = list(entities.values())
+    if not ent_list:
+        return None
+    return {"type": "er", "label": f"ER diagram ({len(ent_list)} entities)", "entities": ent_list, "relations": relations}
+
+
+def _parse_mindmap(lines):
+    stack = []
+    root = None
+    for raw in lines:
+        if not raw.strip() or raw.strip().startswith("%%"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" \t"))
+        text = raw.strip()
+        m = re.match(r"^[A-Za-z0-9_.-]*(?:\(\(|\(\[|\(\(\(|\[|\(|\{\{)(.+?)(?:\)\)|\]\)|\)\)\)|\]|\)|\}\})$", text)
+        title = _unquote(m.group(1) if m else text)
+        if not title or re.match(r"^::icon\(", title):
+            continue
+        node = {"title": title, "children": []}
+        if not root:
+            root = node
+            stack = [(indent, node)]
+            continue
+        while len(stack) > 1 and stack[-1][0] >= indent:
+            stack.pop()
+        stack[-1][1]["children"].append(node)
+        stack.append((indent, node))
+    if not root:
+        return None
+    return {"type": "mindmap", "label": f"Mindmap: {root['title']}", "root": root}
+
+
+def _parse_gitgraph(lines):
+    commits = []
+    branches = ["main"]
+    cur_branch = "main"
+    seq = 0
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        bm = re.match(r"^branch\s+(\S+)", line, re.I)
+        if bm:
+            name = _unquote(bm.group(1))
+            if name not in branches:
+                branches.append(name)
+            cur_branch = name
+            continue
+        cm = re.match(r"^(?:checkout|switch)\s+(\S+)", line, re.I)
+        if cm:
+            cur_branch = _unquote(cm.group(1))
+            continue
+        mm = re.match(r"^merge\s+(\S+)", line, re.I)
+        if mm:
+            seq += 1
+            commits.append({"id": f"merge-{seq}", "branch": cur_branch, "fromBranch": _unquote(mm.group(1)), "type": "MERGE"})
+            continue
+        if re.match(r"^commit\b", line, re.I):
+            seq += 1
+            idm = re.search(r'id:\s*"([^"]+)"', line, re.I)
+            commits.append({"id": idm.group(1) if idm else f"c{seq}", "branch": cur_branch, "type": "NORMAL"})
+    if not commits:
+        return None
+    return {"type": "gitgraph", "label": f"Git graph ({len(commits)} commits)", "branches": branches, "commits": commits}
+
+
+def _parse_kanban(lines):
+    columns = []
+    cur = None
+    for raw in lines:
+        if not raw.strip() or raw.strip().startswith("%%"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" \t"))
+        text = re.sub(r"@\{[^}]*\}", "", raw.strip()).strip()
+        m = re.match(r"^([A-Za-z0-9_.-]+)\s*\[([^\]]+)\]$", text)
+        title = _unquote(m.group(2) if m else text)
+        if not title:
+            continue
+        if indent <= 2 and (not cur or indent <= cur["_indent"]):
+            cur = {"id": m.group(1) if m else f"col-{len(columns) + 1}", "title": title, "cards": [], "_indent": indent}
+            columns.append(cur)
+        elif cur:
+            cur["cards"].append({"title": title})
+    if not columns:
+        return None
+    return {"type": "kanban", "label": f"Kanban ({len(columns)} columns)", "columns": [{k: v for k, v in c.items() if k != "_indent"} for c in columns]}
+
+
+def _parse_block(lines):
+    columns = 3
+    blocks, edges = [], []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%") or line in ("block", "end") or line.startswith("style "):
+            continue
+        cm = re.match(r"^columns\s+(\d+)$", line, re.I)
+        if cm:
+            columns = max(1, min(8, int(cm.group(1))))
+            continue
+        em = re.match(r"^([A-Za-z0-9_.-]+)\s*-->\s*([A-Za-z0-9_.-]+)$", line)
+        if em:
+            edges.append({"from": em.group(1), "to": em.group(2)})
+            continue
+        for tm in re.finditer(r'(space)(?::(\d+))?|([A-Za-z0-9_.-]+)(?:\["([^"]+)"\]|\[([^\]]+)\]|\("([^"]+)"\)|\(([^)]+)\))?(?::(\d+))?', line):
+            if tm.group(1) == "space":
+                blocks.append({"id": f"space-{len(blocks)}", "space": True, "span": int(tm.group(2) or 1)})
+            elif tm.group(3):
+                blocks.append({"id": tm.group(3), "title": _unquote(tm.group(4) or tm.group(5) or tm.group(6) or tm.group(7) or tm.group(3)), "span": int(tm.group(8) or 1)})
+    if not blocks:
+        return None
+    return {"type": "block", "label": "Block Diagram", "columns": columns, "blocks": blocks, "edges": edges}
+
+
+def _parse_architecture(lines):
+    nodes, edges, groups = {}, [], []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        gm = re.match(r"^group\s+([A-Za-z0-9_.-]+)(?:\([^)]*\))?(?:\[([^\]]+)\])?", line, re.I)
+        if gm:
+            groups.append({"id": gm.group(1), "title": _unquote(gm.group(2) or gm.group(1))})
+            continue
+        sm = re.match(r"^service\s+([A-Za-z0-9_.-]+)(?:\(([^)]*)\))?(?:\[([^\]]+)\])?(?:\s+in\s+([A-Za-z0-9_.-]+))?", line, re.I)
+        if sm:
+            nd = {"id": sm.group(1), "title": _unquote(sm.group(3) or sm.group(1))}
+            if sm.group(2):
+                nd["note"] = sm.group(2).strip()
+            if sm.group(4):
+                nd["group"] = sm.group(4)
+            nodes[nd["id"]] = nd
+            continue
+        em = re.match(r"^([A-Za-z0-9_.-]+):[LRTB]\s*(<?--?>?)\s*[LRTB]:([A-Za-z0-9_.-]+)$", line)
+        if em:
+            nodes.setdefault(em.group(1), {"id": em.group(1), "title": em.group(1)})
+            nodes.setdefault(em.group(3), {"id": em.group(3), "title": em.group(3)})
+            edges.append({"from": em.group(1), "to": em.group(3)})
+    node_list = list(nodes.values())
+    if len(node_list) < 2:
+        return None
+    out = {"type": "graph", "label": "Architecture Diagram", "direction": "LR", "nodes": node_list, "edges": edges}
+    if groups:
+        out["groups"] = groups
+    return out
+
+
+def _parse_c4(lines):
+    title, nodes, edges, groups, group_stack = "", {}, [], [], []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        tm = re.match(r"^title\s+(.+)$", line, re.I)
+        if tm:
+            title = _unquote(tm.group(1))
+            continue
+        if line == "}":
+            if group_stack:
+                group_stack.pop()
+            continue
+        bm = re.match(r"^(?:Boundary|System_Boundary|Enterprise_Boundary|Container_Boundary|Node|Deployment_Node)\s*\(([^)]+)\)\s*\{?", line, re.I)
+        if bm:
+            args = [_unquote(a) for a in bm.group(1).split(",")]
+            grp = {"id": args[0], "title": args[1] if len(args) > 1 else args[0]}
+            if not group_stack:
+                groups.append(grp)
+            group_stack.append(grp)
+            continue
+        rm = re.match(r"^Rel(?:_[A-Za-z]+)?\s*\(([^)]+)\)", line, re.I)
+        if rm:
+            args = [_unquote(a) for a in rm.group(1).split(",")]
+            if len(args) >= 2:
+                nodes.setdefault(args[0], {"id": args[0], "title": args[0]})
+                nodes.setdefault(args[1], {"id": args[1], "title": args[1]})
+                edges.append({"from": args[0], "to": args[1], "label": args[2] if len(args) > 2 else ""})
+            continue
+        nm = re.match(r"^(?:Person|Person_Ext|System|System_Ext|SystemDb|SystemDb_Ext|SystemQueue|Container|ContainerDb|ContainerQueue|Component|ComponentDb)\s*\(([^)]+)\)", line, re.I)
+        if nm:
+            args = [_unquote(a) for a in nm.group(1).split(",")]
+            if args:
+                nd = {"id": args[0], "title": args[1] if len(args) > 1 else args[0]}
+                if len(args) > 2:
+                    nd["note"] = args[2]
+                if group_stack:
+                    nd["group"] = group_stack[-1]["id"]
+                nodes[args[0]] = nd
+    node_list = list(nodes.values())
+    if len(node_list) < 2:
+        return None
+    out = {"type": "graph", "label": title or "C4 Diagram", "direction": "TB", "nodes": node_list, "edges": edges}
+    if groups:
+        out["groups"] = groups
+    return out
+
+
+def _parse_requirement(lines):
+    nodes, edges, cur = {}, [], None
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+        if line == "}":
+            cur = None
+            continue
+        if cur:
+            continue
+        bm = re.match(r"^(?:functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|requirement|element)\s+([A-Za-z0-9_.-]+)\s*\{$", line, re.I)
+        if bm:
+            cur = {"id": bm.group(1), "title": bm.group(1)}
+            nodes[cur["id"]] = cur
+            continue
+        rm = re.match(r"^([A-Za-z0-9_.-]+)\s*-\s*([A-Za-z]+)\s*->\s*([A-Za-z0-9_.-]+)$", line)
+        if rm:
+            nodes.setdefault(rm.group(1), {"id": rm.group(1), "title": rm.group(1)})
+            nodes.setdefault(rm.group(3), {"id": rm.group(3), "title": rm.group(3)})
+            edges.append({"from": rm.group(1), "to": rm.group(3), "label": rm.group(2)})
+    node_list = list(nodes.values())
+    if len(node_list) < 2:
+        return None
+    return {"type": "graph", "label": "Requirement Diagram", "direction": "TB", "nodes": node_list, "edges": edges}
 
 
 def mermaid_to_diagram(source):
@@ -495,13 +1254,59 @@ def mermaid_to_diagram(source):
         return None
     body = all_lines[start + 1:]
     directives = parse_mermaid_directives(source)
+
+    def wrap(res):
+        return {**res, **directives} if res else None
+
     fm = _FLOW_ANY_DIR_RE.match(header)
     if fm:
-        res = _parse_flowchart(body, fm.group(1))
-        return {**res, **directives} if res else None
+        return wrap(_parse_flowchart(body, fm.group(1)))
     if _SEQ_RE.match(header):
-        res = _parse_sequence(body)
-        return {**res, **directives} if res else None
+        return wrap(_parse_sequence(body))
+    if _STATE_RE.match(header):
+        return wrap(_parse_state_diagram(body))
+    if _TIMELINE_RE.match(header):
+        return wrap(_parse_timeline(body))
+    if _ZENUML_RE.match(header):
+        return wrap(_parse_zenuml(body))
+    if _PIE_RE.match(header):
+        return wrap(_parse_pie(body, header))
+    if _XY_RE.match(header):
+        return wrap(_parse_xychart(body, header))
+    if _GANTT_RE.match(header):
+        return wrap(_parse_gantt(body))
+    if _JOURNEY_RE.match(header):
+        return wrap(_parse_journey(body))
+    if _QUADRANT_RE.match(header):
+        return wrap(_parse_quadrant(body))
+    if _PACKET_RE.match(header):
+        return wrap(_parse_packet(body))
+    if _RADAR_RE.match(header):
+        return wrap(_parse_radar(body))
+    if _TREEMAP_RE.match(header):
+        return wrap(_parse_treemap(body))
+    if _SANKEY_RE.match(header):
+        return wrap(_parse_sankey(body))
+    if _VENN_RE.match(header):
+        return wrap(_parse_venn(body))
+    if _CLASS_RE.match(header):
+        return wrap(_parse_class_diagram(body))
+    if _ER_RE.match(header):
+        return wrap(_parse_er_diagram(body))
+    if _MINDMAP_RE.match(header):
+        return wrap(_parse_mindmap(body))
+    if _GITGRAPH_RE.match(header):
+        return wrap(_parse_gitgraph(body))
+    if _KANBAN_RE.match(header):
+        return wrap(_parse_kanban(body))
+    if _BLOCK_RE.match(header):
+        return wrap(_parse_block(body))
+    if _ARCH_RE.match(header):
+        return wrap(_parse_architecture(body))
+    if _C4_RE.match(header):
+        return wrap(_parse_c4(body))
+    if _REQ_RE.match(header):
+        return wrap(_parse_requirement(body))
     return None
 
 

@@ -1,11 +1,11 @@
 import { PAD, addEyebrow, boxCls, clampWidth, finalizeConnections, fitLines, normItem, r1, shrink, tw } from '../geometry.js'
 
-/** Sequence layout: 2-6 actors with lifelines, animated message arrows, self-calls, and participant notes. */
+/** Sequence layout: 2-10 actors with lifelines, shaded control frames, animated message arrows, self-calls, and participant notes. */
 export function compileSequence(spec) {
   const rawActors = Array.isArray(spec.actors) ? spec.actors : []
-  if (rawActors.length < 2 || rawActors.length > 6) throw new Error("sequence: 'actors' needs 2-6 items")
+  if (rawActors.length < 2 || rawActors.length > 10) throw new Error("sequence: 'actors' needs 2-10 items")
   const n = rawActors.length
-  const defaultW = n === 2 ? 580 : n === 3 ? 700 : n === 4 ? 780 : 880
+  const defaultW = n === 2 ? 580 : n === 3 ? 700 : n === 4 ? 780 : n <= 6 ? 880 : Math.min(1160, n * 140)
   const W = clampWidth(spec.width, defaultW)
   const actors = rawActors.map((a, i) => {
     const it = normItem(a, `actor-${i + 1}`)
@@ -59,6 +59,37 @@ export function compileSequence(spec) {
     }
   }
   const bottom = cursorY + 8
+
+  // Optional shaded control frames (`alt`/`opt`/`loop`/`par`/`rect`/`critical`/`break`) drawn behind lifelines & messages
+  const rawFrames = Array.isArray(spec.frames) ? spec.frames : []
+  for (const fr of rawFrames) {
+    if (!fr || typeof fr !== 'object') continue
+    const sIdx = Math.max(0, Math.min(msgs.length - 1, Number(fr.start ?? 0)))
+    const eIdx = Math.max(sIdx, Math.min(msgs.length - 1, Number(fr.end ?? sIdx)))
+    const sRow = rowMetrics[sIdx]
+    const eRow = rowMetrics[eIdx]
+    if (!sRow || !eRow) continue
+    const fy1 = sRow.y - 26
+    const fy2 = eRow.kind === 'note' ? eRow.y + eRow.noteH + 10 : eRow.y + 22
+    const fx1 = PAD - 8
+    const fw = W - 2 * PAD + 16
+    shapes.push({ kind: 'rect', x: r1(fx1), y: r1(fy1), w: r1(fw), h: r1(Math.max(44, fy2 - fy1)), rx: 8, cls: 'frameBox' })
+    const tabText = `${String(fr.kind || 'BLOCK').toUpperCase()}${fr.label ? `: ${fr.label}` : ''}`
+    const tabW = Math.min(fw - 16, Math.max(58, Math.round(tw(tabText, 11.5, true) + 16)))
+    shapes.push({ kind: 'rect', x: r1(fx1), y: r1(fy1), w: tabW, h: 20, rx: 6, cls: 'frameTab' })
+    shapes.push({ kind: 'text', x: r1(fx1 + 8), y: r1(fy1 + 14), text: tabText, cls: 'ebA', fontSize: 11 })
+    if (Array.isArray(fr.dividers)) {
+      for (const div of fr.dividers) {
+        const dRow = rowMetrics[Math.max(0, Math.min(msgs.length - 1, Number(div.at ?? 0)))]
+        if (!dRow) continue
+        const dy = dRow.y - 20
+        shapes.push({ kind: 'line', x1: r1(fx1), y1: r1(dy), x2: r1(fx1 + fw), y2: r1(dy), cls: 'grid' })
+        if (div.label) {
+          shapes.push({ kind: 'text', x: r1(fx1 + 10), y: r1(dy + 13), text: `[${div.label}]`, cls: 'sm', fontSize: 11.5 })
+        }
+      }
+    }
+  }
 
   actors.forEach((a, i) => {
     shapes.push({ kind: 'line', x1: r1(xs[i]), y1: top + bh, x2: r1(xs[i]), y2: bottom, cls: 'life', nodeId: a.id })

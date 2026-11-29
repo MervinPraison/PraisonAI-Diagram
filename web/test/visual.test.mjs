@@ -43,9 +43,13 @@ steps:
 back: {from: 4, to: 3, label: "needs changes"}
 `
 
-test('modular registry ships all 8 built-in layouts and supports custom layout plugins', () => {
+test('modular registry ships all 24 built-in layouts and supports custom layout plugins', () => {
   const builtIns = listLayouts()
-  assert.deepEqual(builtIns, ['fan', 'flow', 'graph', 'loop', 'map', 'sequence', 'stack', 'timeline'])
+  assert.deepEqual(builtIns, [
+    'block', 'class', 'er', 'fan', 'flow', 'gantt', 'gitgraph', 'graph',
+    'journey', 'kanban', 'loop', 'map', 'mindmap', 'packet', 'pie', 'quadrant',
+    'radar', 'sankey', 'sequence', 'stack', 'timeline', 'treemap', 'venn', 'xychart',
+  ])
 
   registerLayout('custom-badge', (spec) => ({
     type: 'custom-badge',
@@ -306,4 +310,45 @@ test('mermaidToDiagram preserves ampersands inside node labels while still split
   assert.equal(parsed.spec.nodes.find((n) => n.id === 'C')?.title, 'Network & Firewall')
   assert.equal(parsed.spec.nodes.find((n) => n.id === 'D')?.title, 'Auth & Secrets')
   assert.equal(parsed.spec.edges.length, 3)
+})
+
+test('all 24 Mermaid diagram types parse, compile, and export valid light & dark SVGs', () => {
+  const cases = {
+    flowchart: 'flowchart LR\n  A[Start] --> B[End]',
+    sequence: 'sequenceDiagram\n  participant A\n  participant B\n  rect rgb(200,220,255)\n    A->>+B: Call\n    B-->>-A: Reply\n  end',
+    timeline: 'timeline\n  title Roadmap\n  2024 : Alpha\n  2025 : Beta\n  2026 : GA',
+    state: 'stateDiagram-v2\n  [*] --> Idle\n  Idle --> Running : start\n  Running --> [*]',
+    class: 'classDiagram\n  class Animal {\n    +String name\n    +eat()\n  }\n  class Dog {\n    +bark()\n  }\n  Animal <|-- Dog',
+    er: 'erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  CUSTOMER {\n    string id PK\n    string email\n  }',
+    pie: 'pie showData title Pets\n  "Dogs" : 386\n  "Cats" : 85\n  "Rabbits" : 15',
+    xychart: 'xychart-beta\n  title "Revenue"\n  x-axis [Jan, Feb, Mar]\n  y-axis "USD" 0 --> 100\n  bar [40, 65, 90]\n  line [35, 60, 88]',
+    gantt: 'gantt\n  title Launch\n  dateFormat YYYY-MM-DD\n  section Core\n  Design :done, a1, 2026-06-01, 5d\n  Build :active, a2, after a1, 10d\n  Release :milestone, m1, after a2, 0d',
+    mindmap: 'mindmap\n  root((PraisonAI))\n    Agents\n      Memory\n      Tools\n    Diagrams\n      Mermaid\n      YAML',
+    gitgraph: 'gitGraph\n  commit id:"init"\n  branch feat\n  checkout feat\n  commit id:"work"\n  checkout main\n  merge feat tag:"v1.0"',
+    journey: 'journey\n  title Onboarding\n  section Sign Up\n    Visit page: 5: User\n    Install CLI: 4: User, Dev',
+    quadrant: 'quadrantChart\n  title Priority\n  x-axis Low Effort --> High Effort\n  y-axis Low Impact --> High Impact\n  quadrant-1 Quick Wins\n  quadrant-2 Big Bets\n  quadrant-3 Fill Ins\n  quadrant-4 Defer\n  Feature A: [0.3, 0.8]\n  Feature B: [0.75, 0.65]',
+    kanban: 'kanban\n  Todo\n    t1[Write docs]@{ assigned: "Mervin", priority: "High" }\n  Done\n    t2[Ship engine]',
+    packet: 'packet-beta\n  0-15: "Source Port"\n  16-31: "Destination Port"\n  32-63: "Sequence Number"',
+    radar: 'radar-beta\n  title Skills\n  axis a["Speed"], b["Clarity"], c["Offline"], d["Size"]\n  curve p["PraisonAI"]{95, 92, 100, 96}\n  curve m["Legacy"]{60, 70, 50, 40}',
+    treemap: 'treemap-beta\n  "Budget"\n    "Engineering"\n      "Core": 500\n      "Infra": 200\n    "Docs"\n      "Guides": 150',
+    sankey: 'sankey-beta\n  Input,Parser,100\n  Parser,SVG,70\n  Parser,PNG,30',
+    block: 'block-beta\n  columns 3\n  a["Frontend"]:1 b["API"]:1 c["DB"]:1\n  a --> b\n  b --> c',
+    architecture: 'architecture-beta\n  group api(cloud)[API Layer]\n  service web(internet)[Client]\n  service db(database)[Database] in api\n  web:R --> L:db',
+    c4: 'C4Context\n  title System Context\n  Person(u, "User", "Developer")\n  System(s, "PraisonAI", "Agent runtime")\n  Rel(u, s, "Runs")',
+    requirement: 'requirementDiagram\n  requirement r1 {\n    id: 1\n    text: Fast rendering\n    risk: high\n  }\n  element e1 {\n    type: module\n  }\n  e1 - satisfies -> r1',
+    zenuml: 'zenuml\n  @Actor Client\n  Client.request() {\n    API.query() {\n      return data\n    }\n  }',
+    venn: 'venn-beta\n  title Ecosystem\n  set A["Mermaid"]:50\n  set B["YAML"]:50\n  union A,B["Interactive"]:20',
+  }
+
+  for (const [name, src] of Object.entries(cases)) {
+    const parsed = parseDiagramSpec(src)
+    assert.equal(parsed.ok, true, `${name}: expected ok=true, got ${parsed.error}`)
+    const scene = compileDiagram(parsed.spec)
+    assert.ok(scene.nodes.length >= 1, `${name}: expected >=1 interactive node`)
+    for (const mode of ['light', 'dark']) {
+      const svg = sceneToSvg(scene, mode)
+      assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'), `${name} (${mode}): valid SVG header`)
+      assert.ok(svg.includes('</svg>'), `${name} (${mode}): closed SVG`)
+    }
+  }
 })

@@ -19,15 +19,39 @@
  *   `Note over/left of/right of <actor[,actor]>: <text>` (<= 6 actors).
  */
 
-const MAX_GRAPH_NODES = 14
-const MAX_SEQ_ACTORS = 6
+import {
+  parseGantt,
+  parseJourney,
+  parsePacket,
+  parsePie,
+  parseQuadrant,
+  parseRadar,
+  parseSankey,
+  parseTreemap,
+  parseVenn,
+  parseXyChart,
+} from './mermaidCharts.js'
+import {
+  parseArchitecture,
+  parseBlockDiagram,
+  parseC4,
+  parseClassDiagram,
+  parseErDiagram,
+  parseGitGraph,
+  parseKanban,
+  parseMindmap,
+  parseRequirement,
+} from './mermaidStructured.js'
+
+const MAX_GRAPH_NODES = 28
+const MAX_SEQ_ACTORS = 10
 
 const FLOW_ANY_DIR_RE = /^(?:flowchart|graph)\s+([A-Za-z]+)\b/i
-const FLOW_SUPPORTED_DIRS = new Set(['LR', 'TB', 'TD'])
+const FLOW_SUPPORTED_DIRS = new Set(['LR', 'RL', 'TB', 'TD', 'BT'])
 const SEQ_HEADER_RE = /^sequenceDiagram\b/i
 const OPT_OUT_RE = /^%%\s*(?:visual|diagram)\s*:\s*off\b/i
 const DIRECTIVE_RE = /^%%\s*(?:visual|diagram)\s*:\s*(.+)$/i
-const MERMAID_KNOWN_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta)\b/i
+const MERMAID_KNOWN_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey(?:-beta)?|xychart(?:-beta)?|block(?:-beta)?|packet(?:-beta)?|kanban|architecture(?:-beta)?|radar(?:-beta)?|treemap(?:-beta)?|venn(?:-beta)?)\b/i
 
 /** Parse optional `%% diagram: frame=minimal, attribution=false` comment directives. */
 export function parseMermaidDirectives(source) {
@@ -72,7 +96,7 @@ export function isMermaidSource(source) {
   return false
 }
 
-/** True if text looks like a Mermaid flowchart or sequenceDiagram (and is not opted out). */
+/** True if text starts with any supported Mermaid diagram header (and is not opted out). */
 export function looksLikeMermaid(source) {
   if (typeof source !== 'string') return false
   if (hasOptOutComment(source)) return false
@@ -82,7 +106,7 @@ export function looksLikeMermaid(source) {
     if (!t || t.startsWith('%%')) continue
     const fm = FLOW_ANY_DIR_RE.exec(t)
     if (fm) return FLOW_SUPPORTED_DIRS.has(fm[1].toUpperCase())
-    return SEQ_HEADER_RE.test(t)
+    return MERMAID_KNOWN_HEADER_RE.test(t)
   }
   return false
 }
@@ -115,11 +139,17 @@ function parseNodeToken(token) {
   if (/^[A-Za-z0-9_.-]+\s*@\{/.test(t)) return null
   // Order longest delimiters first
   const patterns = [
+    /^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$/,
     /^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$/,
     /^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$/,
     /^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$/,
     /^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$/,
     /^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$/,
+    /^([A-Za-z0-9_.-]+)\s*\[\/([\s\S]*?)\/\]$/,
+    /^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)\\\]$/,
+    /^([A-Za-z0-9_.-]+)\s*\[\/([\s\S]*?)\\\]$/,
+    /^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)\/\]$/,
+    /^([A-Za-z0-9_.-]+)\s*>([\s\S]*?)\]$/,
     /^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$/,
     /^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$/,
     /^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$/,
@@ -266,7 +296,7 @@ function splitEdgeChain(line) {
       i++
       continue
     }
-    if (ch === '"' || ch === "'") { quote = ch; buf += ch; i++; continue }
+    if (ch === '"' || (ch === "'" && bracket === 0)) { quote = ch; buf += ch; i++; continue }
     if (ch === '[' || ch === '(' || ch === '{') { bracket++; buf += ch; i++; continue }
     if (ch === ']' || ch === ')' || ch === '}') { bracket = Math.max(0, bracket - 1); buf += ch; i++; continue }
 
@@ -303,7 +333,7 @@ function splitTopLevelAmpersand(text) {
       if (ch === quote) quote = null
       continue
     }
-    if (ch === '"' || ch === "'") { quote = ch; buf += ch; continue }
+    if (ch === '"' || (ch === "'" && bracket === 0)) { quote = ch; buf += ch; continue }
     if (ch === '[' || ch === '(' || ch === '{') { bracket++; buf += ch; continue }
     if (ch === ']' || ch === ')' || ch === '}') { bracket = Math.max(0, bracket - 1); buf += ch; continue }
     if (ch === '&' && bracket === 0) {
@@ -320,12 +350,13 @@ function splitTopLevelAmpersand(text) {
 function parseFlowchart(lines, dirRaw) {
   const upper = dirRaw.toUpperCase()
   if (!FLOW_SUPPORTED_DIRS.has(upper)) return null
-  const dir = upper === 'TD' || upper === 'TB' ? 'TB' : 'LR'
+  const dir = upper === 'TD' ? 'TB' : upper
   const nodesMap = new Map()
   const edges = []
   const groupStack = []
   const groups = []
   const highlightedIds = new Set()
+  const clickHrefs = new Map()
 
   const ensureNode = (parsed) => {
     if (!parsed) return null
@@ -352,9 +383,13 @@ function parseFlowchart(lines, dirRaw) {
     const line = raw.trim().replace(/;$/, '').trim()
     if (!line || line.startsWith('%%')) continue
 
-    // Fail closed on directives whose semantics we do not render faithfully
-    if (/^(?:linkStyle|click|direction|accTitle|accDescr)\b/i.test(line)) return null
-    if (/^classDef\b/i.test(line)) continue
+    // Directives: accessibility, styling, direction inside subgraph, and click hrefs
+    if (/^(?:accTitle|accDescr)\b/i.test(line)) continue
+    if (/^(?:classDef|linkStyle|direction)\b/i.test(line)) continue
+
+    const clickM = /^click\s+([A-Za-z0-9_.-]+)\s+"([^"]+)"/i.exec(line)
+    if (clickM) { clickHrefs.set(clickM[1], clickM[2]); continue }
+    if (/^click\b/i.test(line)) continue
 
     // Track `style ID ...` or `class ID highlight` as a subtle highlight hint
     const styleM = /^style\s+([A-Za-z0-9_.-]+)\b/i.exec(line)
@@ -369,7 +404,6 @@ function parseFlowchart(lines, dirRaw) {
 
     const subM = /^subgraph\s+(.+)$/i.exec(line)
     if (subM) {
-      if (groupStack.length >= 1) return null // nested subgraphs -> fall back to Mermaid.js
       const rest = subM[1].trim()
       let gid; let gtitle
       const idBracket = /^([A-Za-z0-9_.-]+)\s*\[(.+)\]$/.exec(rest)
@@ -381,8 +415,9 @@ function parseFlowchart(lines, dirRaw) {
         gid = `g-${groups.length + 1}`
       }
       const grp = { id: gid, title: gtitle }
-      groups.push(grp)
-      groupStack.push(grp)
+      // For top-level groups add a visual frame; nested subgraphs push onto stack so `end` balances cleanly
+      if (groupStack.length === 0) groups.push(grp)
+      groupStack.push(groupStack.length === 0 ? grp : groupStack[0])
       continue
     }
     if (/^end$/i.test(line)) {
@@ -435,7 +470,10 @@ function parseFlowchart(lines, dirRaw) {
 
   const nodes = [...nodesMap.values()]
   if (nodes.length < 2 || nodes.length > MAX_GRAPH_NODES || edges.length < 1) return null
-  nodes.forEach((nd) => { if (highlightedIds.has(nd.id)) nd.highlight = true })
+  nodes.forEach((nd) => {
+    if (highlightedIds.has(nd.id)) nd.highlight = true
+    if (clickHrefs.has(nd.id)) nd.href = clickHrefs.get(nd.id)
+  })
 
   return {
     type: 'graph',
@@ -450,6 +488,8 @@ function parseFlowchart(lines, dirRaw) {
 function parseSequence(lines) {
   const actorsMap = new Map()
   const messages = []
+  const frames = []
+  const frameStack = []
   let numbered = false
 
   const ensureActor = (id, title = undefined) => {
@@ -474,10 +514,35 @@ function parseSequence(lines) {
     const line = raw.trim()
     if (!line || line.startsWith('%%')) continue
     if (/^autonumber$/i.test(line)) { numbered = true; continue }
+    if (/^(?:activate|deactivate|destroy|link|links|properties|details|accTitle|accDescr)\b/i.test(line)) continue
 
-    // Fail closed on control frames, boxes, activation bars, links, and lifecycle blocks
-    if (/^(?:alt|else|opt|par|and|loop|rect|box|critical|option|break|end|activate|deactivate|create|destroy|link|links|properties|details|accTitle|accDescr)\b/i.test(line)) {
-      return null
+    // Box grouping around participants: push dummy box frame so `end` balances
+    if (/^box\b/i.test(line)) {
+      frameStack.push({ isBox: true })
+      continue
+    }
+
+    // Control frames: alt / opt / loop / par / critical / break / rect
+    const frameOpen = /^(alt|opt|loop|par|critical|break|rect)\b(.*)$/i.exec(line)
+    if (frameOpen) {
+      const kind = frameOpen[1].toLowerCase()
+      const label = kind === 'rect' ? '' : frameOpen[2].trim()
+      frameStack.push({ kind, label, start: messages.length, dividers: [] })
+      continue
+    }
+    const frameDiv = /^(else|and|option)\b(.*)$/i.exec(line)
+    if (frameDiv) {
+      const top = frameStack[frameStack.length - 1]
+      if (top && !top.isBox) top.dividers.push({ at: messages.length, label: frameDiv[2].trim() || frameDiv[1].toLowerCase() })
+      continue
+    }
+    if (/^end$/i.test(line)) {
+      if (!frameStack.length) return null
+      const top = frameStack.pop()
+      if (!top.isBox && messages.length > top.start) {
+        frames.push({ kind: top.kind, label: top.label, start: top.start, end: messages.length - 1, ...(top.dividers.length ? { dividers: top.dividers } : {}) })
+      }
+      continue
     }
 
     // Native support for `Note over/left of/right of <actor[,actor]>: <text>`
@@ -504,25 +569,25 @@ function parseSequence(lines) {
       continue
     }
 
-    const partM = /^(?:participant|actor)\s+([^\s]+)(?:\s+as\s+(.+))?$/i.exec(line)
+    const partM = /^(?:create\s+)?(?:participant|actor)\s+([^\s]+)(?:\s+as\s+(.+))?$/i.exec(line)
     if (partM) {
       if (!ensureActor(partM[1], partM[2])) return null
       continue
     }
 
-    // Reject activation shorthand (`->>+`, `-->>-`), cross (`-x`), or bidirectional (`<<->>`) arrows
-    const msgM = /^([^\s:>-]+)\s*(-->>|--\)|-->|->>|-\)|->)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$/.exec(line)
+    // Sequence arrows including optional +/- activation suffix (`->>+`, `-->>-`, `-x`, `--x`)
+    const msgM = /^([^\s:>-]+)\s*(-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$/.exec(line)
     if (msgM) {
       const from = msgM[1].trim()
       const arrow = msgM[2]
-      const to = msgM[3].trim()
-      const label = msgM[4].trim().replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim()
+      const to = msgM[4].trim()
+      const label = msgM[5].trim().replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim()
       if (!ensureActor(from) || !ensureActor(to)) return null
       messages.push({
         from,
         to,
         label,
-        ...(arrow.startsWith('--') ? { fallback: true } : {}),
+        ...(arrow.startsWith('--') || arrow.endsWith('x') ? { fallback: true } : {}),
       })
       continue
     }
@@ -531,6 +596,7 @@ function parseSequence(lines) {
     return null
   }
 
+  if (frameStack.length !== 0) return null
   const actors = [...actorsMap.values()]
   if (actors.length < 2 || actors.length > MAX_SEQ_ACTORS || messages.length < 1) return null
   if (actors.length >= 2) actors[Math.floor(actors.length / 2)].highlight = true
@@ -539,9 +605,170 @@ function parseSequence(lines) {
     type: 'sequence',
     label: `Sequence across ${actors.map((a) => a.title).join(', ')}.`,
     ...(numbered ? { numbered: true } : {}),
+    ...(frames.length ? { frames } : {}),
     actors,
     messages,
   }
+}
+
+function parseTimeline(lines) {
+  let title = ''
+  let section = ''
+  const events = []
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line || line.startsWith('%%')) continue
+    let m = /^title\s+(.+)$/i.exec(line)
+    if (m) { title = unquoteLabel(m[1]); continue }
+    m = /^section\s+(.+)$/i.exec(line)
+    if (m) { section = unquoteLabel(m[1]); continue }
+
+    if (line.startsWith(':')) {
+      const note = line.slice(1).trim()
+      if (events.length && note) {
+        const prev = events[events.length - 1]
+        prev.note = prev.note ? `${prev.note} · ${note}` : note
+      }
+      continue
+    }
+    const parts = line.split(':').map((s) => s.trim()).filter(Boolean)
+    if (parts.length >= 2) {
+      events.push({
+        title: parts[0],
+        note: parts.slice(1).join(' · '),
+        ...(section ? { description: section } : {}),
+      })
+    } else if (parts.length === 1) {
+      events.push({ title: parts[0], ...(section ? { note: section } : {}) })
+    }
+  }
+  if (events.length < 2) return null
+  return {
+    type: 'timeline',
+    label: title || `Timeline with ${events.length} milestones.`,
+    ...(title ? { eyebrow: title } : {}),
+    events,
+  }
+}
+
+function parseStateDiagram(lines) {
+  const nodesMap = new Map()
+  const edges = []
+  const groups = []
+  const groupStack = []
+  let direction = 'TB'
+  let startCount = 0
+  let endCount = 0
+
+  const ensureState = (id, title = undefined) => {
+    const clean = id.trim()
+    if (!clean) return null
+    let nd = nodesMap.get(clean)
+    if (!nd) {
+      nd = {
+        id: clean,
+        title: title || clean,
+        ...(groupStack.length ? { group: groupStack[0].id } : {}),
+      }
+      nodesMap.set(clean, nd)
+    } else if (title) {
+      nd.title = title
+    }
+    return nd
+  }
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line || line.startsWith('%%') || /^(?:note|end note|classDef|class)\b/i.test(line)) continue
+    const dirM = /^direction\s+(LR|RL|TB|TD|BT)$/i.exec(line)
+    if (dirM) { direction = dirM[1].toUpperCase() === 'TD' ? 'TB' : dirM[1].toUpperCase(); continue }
+
+    if (line === '}') { if (groupStack.length) groupStack.pop(); continue }
+    const compM = /^state\s+(?:"([^"]+)"\s+as\s+)?([A-Za-z0-9_.-]+)\s*\{$/i.exec(line)
+    if (compM) {
+      const grp = { id: compM[2], title: compM[1] || compM[2] }
+      if (groupStack.length === 0) groups.push(grp)
+      groupStack.push(groupStack.length === 0 ? grp : groupStack[0])
+      continue
+    }
+    const aliasM = /^state\s+"([^"]+)"\s+as\s+([A-Za-z0-9_.-]+)$/i.exec(line)
+    if (aliasM) { ensureState(aliasM[2], aliasM[1]); continue }
+
+    const transM = /^(\[\*\]|[A-Za-z0-9_.-]+)\s*-->\s*(\[\*\]|[A-Za-z0-9_.-]+)(?:\s*:\s*(.+))?$/.exec(line)
+    if (transM) {
+      let from = transM[1]
+      let to = transM[2]
+      if (from === '[*]') {
+        from = `__start_${++startCount}`
+        ensureState(from, 'Start').highlight = true
+      } else {
+        ensureState(from)
+      }
+      if (to === '[*]') {
+        to = `__end_${++endCount}`
+        ensureState(to, 'End').fallback = true
+      } else {
+        ensureState(to)
+      }
+      edges.push({ from, to, ...(transM[3] ? { label: transM[3].trim() } : {}) })
+      continue
+    }
+
+    const descM = /^([A-Za-z0-9_.-]+)\s*:\s*(.+)$/.exec(line)
+    if (descM) {
+      const st = ensureState(descM[1])
+      if (st) st.note = st.note ? `${st.note} · ${descM[2].trim()}` : descM[2].trim()
+    }
+  }
+  const nodes = [...nodesMap.values()]
+  if (nodes.length < 2 || edges.length < 1) return null
+  return { type: 'graph', direction, label: `State diagram (${nodes.length} states).`, nodes, edges, ...(groups.length ? { groups } : {}) }
+}
+
+function parseZenUml(lines) {
+  const actorsMap = new Map()
+  const messages = []
+  const stack = ['Client']
+
+  const ensure = (id) => {
+    const clean = id.trim()
+    if (!clean) return
+    if (!actorsMap.has(clean)) actorsMap.set(clean, { id: clean, title: clean })
+  }
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line || line.startsWith('//') || line.startsWith('%%') || /^title\b/i.test(line)) continue
+    if (line === '}') { if (stack.length > 1) stack.pop(); continue }
+    const annoM = /^@\w+\s+([A-Za-z0-9_.-]+)/.exec(line)
+    if (annoM) { ensure(annoM[1]); continue }
+    const arrowM = /^([A-Za-z0-9_.-]+)\s*->\s*([A-Za-z0-9_.-]+)\s*:\s*(.+)$/.exec(line)
+    if (arrowM) {
+      ensure(arrowM[1]); ensure(arrowM[2])
+      messages.push({ from: arrowM[1], to: arrowM[2], label: arrowM[3].trim() })
+      continue
+    }
+    const callM = /^(?:([A-Za-z0-9_.-]+)\s*=\s*)?([A-Za-z0-9_.-]+)\.([A-Za-z0-9_.-]+)\(([^)]*)\)\s*(\{)?/.exec(line)
+    if (callM) {
+      const caller = stack[stack.length - 1]
+      const target = callM[2]
+      const msg = `${callM[3]}(${callM[4].trim()})`
+      ensure(caller); ensure(target)
+      messages.push({ from: caller, to: target, label: msg })
+      if (callM[5]) stack.push(target)
+      continue
+    }
+    const retM = /^return\s+(.+)$/i.exec(line)
+    if (retM && stack.length > 1) {
+      const cur = stack[stack.length - 1]
+      const prev = stack[stack.length - 2]
+      messages.push({ from: cur, to: prev, label: retM[1].trim(), fallback: true })
+    }
+  }
+  const actors = [...actorsMap.values()]
+  if (actors.length < 2 || messages.length < 1) return null
+  return { type: 'sequence', label: `ZenUML sequence (${actors.length} actors).`, actors, messages }
 }
 
 /**
@@ -563,17 +790,34 @@ export function mermaidToDiagram(source) {
   }
   if (startIdx < 0) return null
   const body = allLines.slice(startIdx + 1)
-
   const directives = parseMermaidDirectives(source)
+  const finish = (res) => (res ? { ...res, ...directives } : null)
+
   const flowM = FLOW_ANY_DIR_RE.exec(header)
-  if (flowM) {
-    const res = parseFlowchart(body, flowM[1])
-    return res ? { ...res, ...directives } : null
-  }
-  if (SEQ_HEADER_RE.test(header)) {
-    const res = parseSequence(body)
-    return res ? { ...res, ...directives } : null
-  }
+  if (flowM) return finish(parseFlowchart(body, flowM[1]))
+  if (SEQ_HEADER_RE.test(header)) return finish(parseSequence(body))
+  if (/^timeline\b/i.test(header)) return finish(parseTimeline(body))
+  if (/^stateDiagram(?:-v2)?\b/i.test(header)) return finish(parseStateDiagram(body))
+  if (/^classDiagram\b/i.test(header)) return finish(parseClassDiagram(body))
+  if (/^erDiagram\b/i.test(header)) return finish(parseErDiagram(body))
+  if (/^pie\b/i.test(header)) return finish(parsePie(body, header.replace(/^pie\b/i, '').trim()))
+  if (/^xychart(?:-beta)?\b/i.test(header)) return finish(parseXyChart(body))
+  if (/^gantt\b/i.test(header)) return finish(parseGantt(body))
+  if (/^journey\b/i.test(header)) return finish(parseJourney(body))
+  if (/^quadrantChart\b/i.test(header)) return finish(parseQuadrant(body))
+  if (/^mindmap\b/i.test(header)) return finish(parseMindmap(body))
+  if (/^gitGraph\b/i.test(header)) return finish(parseGitGraph(body))
+  if (/^kanban\b/i.test(header)) return finish(parseKanban(body))
+  if (/^packet(?:-beta)?\b/i.test(header)) return finish(parsePacket(body))
+  if (/^radar(?:-beta)?\b/i.test(header)) return finish(parseRadar(body))
+  if (/^treemap(?:-beta)?\b/i.test(header)) return finish(parseTreemap(body))
+  if (/^sankey(?:-beta)?\b/i.test(header)) return finish(parseSankey(body))
+  if (/^block(?:-beta)?\b/i.test(header)) return finish(parseBlockDiagram(body))
+  if (/^architecture(?:-beta)?\b/i.test(header)) return finish(parseArchitecture(body))
+  if (/^(C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)\b/i.test(header)) return finish(parseC4(body, header.split(/\s+/)[0]))
+  if (/^requirementDiagram\b/i.test(header)) return finish(parseRequirement(body))
+  if (/^zenuml\b/i.test(header)) return finish(parseZenUml(body))
+  if (/^venn(?:-beta)?\b/i.test(header)) return finish(parseVenn(body))
   return null
 }
 

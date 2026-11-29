@@ -261,6 +261,32 @@ export const ELEMENT_CSS = `
 .pv-svg .dot { fill: var(--v-acc); }
 .pv-svg .arr { fill: var(--v-acc); }
 .pv-svg .arrBack { fill: var(--v-back); }
+.pv-svg .grid { fill: none; stroke: color-mix(in srgb, var(--v-line) 55%, transparent); stroke-width: 1; stroke-dasharray: 3 4; }
+.pv-svg .axis { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
+.pv-svg .divider { fill: none; stroke: var(--v-line); stroke-width: 1.1; }
+.pv-svg .frameBox { fill: color-mix(in srgb, var(--v-acc) 6%, var(--v-soft)); stroke: color-mix(in srgb, var(--v-acc) 45%, var(--v-line)); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.pv-svg .frameTab { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.1; }
+.pv-svg .s0 { fill: none; stroke: var(--v-acc); stroke-width: 2.2; }
+.pv-svg .s1 { fill: none; stroke: #4f7cff; stroke-width: 2.2; }
+.pv-svg .s2 { fill: none; stroke: #10b981; stroke-width: 2.2; }
+.pv-svg .s3 { fill: none; stroke: #e11d48; stroke-width: 2.2; }
+.pv-svg .s4 { fill: none; stroke: #8b5cf6; stroke-width: 2.2; }
+.pv-svg .s5 { fill: none; stroke: #06b6d4; stroke-width: 2.2; }
+.pv-svg .s0b { fill: var(--v-acc); stroke: var(--v-card); stroke-width: 1.4; }
+.pv-svg .s1b { fill: #4f7cff; stroke: var(--v-card); stroke-width: 1.4; }
+.pv-svg .s2b { fill: #10b981; stroke: var(--v-card); stroke-width: 1.4; }
+.pv-svg .s3b { fill: #e11d48; stroke: var(--v-card); stroke-width: 1.4; }
+.pv-svg .s4b { fill: #8b5cf6; stroke: var(--v-card); stroke-width: 1.4; }
+.pv-svg .s5b { fill: #06b6d4; stroke: var(--v-card); stroke-width: 1.4; }
+.pv-svg .s0f { fill: color-mix(in srgb, var(--v-acc) 22%, var(--v-card)); stroke: var(--v-acc); stroke-width: 1.4; }
+.pv-svg .s1f { fill: color-mix(in srgb, #4f7cff 20%, var(--v-card)); stroke: #4f7cff; stroke-width: 1.4; }
+.pv-svg .s2f { fill: color-mix(in srgb, #10b981 20%, var(--v-card)); stroke: #10b981; stroke-width: 1.4; }
+.pv-svg .s3f { fill: color-mix(in srgb, #e11d48 18%, var(--v-card)); stroke: #e11d48; stroke-width: 1.4; }
+.pv-svg .s4f { fill: color-mix(in srgb, #8b5cf6 20%, var(--v-card)); stroke: #8b5cf6; stroke-width: 1.4; }
+.pv-svg .s5f { fill: color-mix(in srgb, #06b6d4 20%, var(--v-card)); stroke: #06b6d4; stroke-width: 1.4; }
+.pv-svg .s0v { fill: color-mix(in srgb, var(--v-acc) 26%, transparent); stroke: var(--v-acc); stroke-width: 1.8; }
+.pv-svg .s1v { fill: color-mix(in srgb, #4f7cff 24%, transparent); stroke: #4f7cff; stroke-width: 1.8; }
+.pv-svg .s2v { fill: color-mix(in srgb, #10b981 24%, transparent); stroke: #10b981; stroke-width: 1.8; }
 
 .pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
 .pv-svg .life { fill: none; stroke: var(--v-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
@@ -294,7 +320,19 @@ export const ELEMENT_CSS = `
 .pv-svg [data-state='active'] .nodeHi,
 .pv-svg [data-state='active'] .ring,
 .pv-svg [data-state='active'] .inner,
-.pv-svg [data-state='active'] .noteBox {
+.pv-svg [data-state='active'] .noteBox,
+.pv-svg [data-state='active'] .s0b,
+.pv-svg [data-state='active'] .s1b,
+.pv-svg [data-state='active'] .s2b,
+.pv-svg [data-state='active'] .s3b,
+.pv-svg [data-state='active'] .s4b,
+.pv-svg [data-state='active'] .s5b,
+.pv-svg [data-state='active'] .s0f,
+.pv-svg [data-state='active'] .s1f,
+.pv-svg [data-state='active'] .s2f,
+.pv-svg [data-state='active'] .s3f,
+.pv-svg [data-state='active'] .s4f,
+.pv-svg [data-state='active'] .s5f {
   stroke: var(--v-acc);
   stroke-width: 2.5;
 }
