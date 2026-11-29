@@ -30,7 +30,11 @@ export function compileTimeline(spec) {
   ev.forEach((it, i) => {
     const id = it.id
     const x = n > 1 ? x0 + i * slot : W / 2
-    if (i > 0) edges.push({ index: i - 1, from: ev[i - 1].id, to: id })
+    if (i > 0) {
+      const prevX = x0 + (i - 1) * slot
+      edges.push({ index: i - 1, from: ev[i - 1].id, to: id })
+      shapes.push({ kind: 'path', d: `M${r1(prevX + 8)} ${ly} H${r1(x - 8)}`, cls: 'flow', edgeIndex: i - 1, fromId: ev[i - 1].id, toId: id })
+    }
 
     shapes.push({ kind: 'circle', cx: r1(x), cy: ly, r: 8, cls: boxCls(it), nodeId: id })
     shapes.push({ kind: 'circle', cx: r1(x), cy: ly, r: 13, cls: 'hl', delayIndex: n - 1 - i, nodeId: id })

@@ -126,19 +126,39 @@ export function parseErDiagram(lines) {
       continue
     }
 
-    const openM = /^([A-Za-z0-9_.-]+)\s*\{\s*$/.exec(line)
-    if (openM) { curEnt = ensureEnt(openM[1]); continue }
+    const openM = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\{\s*$/.exec(line)
+    if (openM) { curEnt = ensureEnt(openM[1] || openM[2]); continue }
 
-    const rm = ER_OP_RE.exec(line)
+    const rm = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s+([|o}][|o{])(--|\.\.)([|o{][|o}])\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*:\s*(.+)$/.exec(line)
     if (rm) {
-      ensureEnt(rm[1])
-      ensureEnt(rm[5])
+      const left = rm[1] || rm[2]
+      const right = rm[6] || rm[7]
+      ensureEnt(left)
+      ensureEnt(right)
       relations.push({
-        from: rm[1],
-        to: rm[5],
-        cardinality: erCardLabel(rm[2], rm[4]),
-        dashed: rm[3] === '..',
-        label: _msUnquote(rm[6]),
+        from: left,
+        to: right,
+        cardinality: erCardLabel(rm[3], rm[5]),
+        dashed: rm[4] === '..',
+        label: _msUnquote(rm[8]),
+      })
+      continue
+    }
+
+    // Mermaid v11 natural-language ER syntax: `CAR 1 to zero or more NAMED-DRIVER : allows`
+    const wordM = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s+(1|one|only one|zero or one|one or more|zero or more|many|1\+|0\+|0\.\.1|1\.\.1)\s+(to|optionally to)\s+(1|one|only one|zero or one|one or more|zero or more|many|1\+|0\+|0\.\.1|1\.\.1)\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*:\s*(.+)$/i.exec(line)
+    if (wordM) {
+      const left = wordM[1] || wordM[2]
+      const right = wordM[6] || wordM[7]
+      const mapWord = (w) => (/more|many|\+/i.test(w) ? 'N' : /zero/i.test(w) ? '0..1' : '1')
+      ensureEnt(left)
+      ensureEnt(right)
+      relations.push({
+        from: left,
+        to: right,
+        cardinality: `${mapWord(wordM[3])} : ${mapWord(wordM[5])}`,
+        dashed: /optionally/i.test(wordM[4]),
+        label: _msUnquote(wordM[8]),
       })
     }
   }
@@ -468,17 +488,20 @@ export function parseRequirement(lines) {
       }
       continue
     }
-    const blkM = /^(requirement|functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|element)\s+([A-Za-z0-9_.-]+)\s*\{$/i.exec(line)
+    const blkM = /^(requirement|functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|element)\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\{$/i.exec(line)
     if (blkM) {
-      cur = { id: blkM[2], title: blkM[2], note: blkM[1] }
+      const name = blkM[2] || blkM[3]
+      cur = { id: name, title: name, note: blkM[1] }
       nodesMap.set(cur.id, cur)
       continue
     }
-    const relM = /^([A-Za-z0-9_.-]+)\s*-\s*([a-zA-Z]+)\s*->\s*([A-Za-z0-9_.-]+)$/.exec(line)
+    const relM = /^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*-\s*([a-zA-Z]+)\s*->\s*(?:"([^"]+)"|([A-Za-z0-9_.-]+))$/.exec(line)
     if (relM) {
-      if (!nodesMap.has(relM[1])) nodesMap.set(relM[1], { id: relM[1], title: relM[1] })
-      if (!nodesMap.has(relM[3])) nodesMap.set(relM[3], { id: relM[3], title: relM[3] })
-      edges.push({ from: relM[1], to: relM[3], label: relM[2] })
+      const from = relM[1] || relM[2]
+      const to = relM[4] || relM[5]
+      if (!nodesMap.has(from)) nodesMap.set(from, { id: from, title: from })
+      if (!nodesMap.has(to)) nodesMap.set(to, { id: to, title: to })
+      edges.push({ from, to, label: relM[3] })
     }
   }
   const nodes = [...nodesMap.values()]

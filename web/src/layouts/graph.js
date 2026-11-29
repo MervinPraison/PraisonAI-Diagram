@@ -73,6 +73,7 @@ export function compileGraph(spec) {
       fallback: Boolean(e.fallback),
       bidirectional: Boolean(e.bidirectional),
       undirected: Boolean(e.undirected),
+      invisible: Boolean(e.invisible),
       description: e.description != null ? String(e.description) : undefined,
       code: e.code != null ? String(e.code) : undefined,
     }))
@@ -81,13 +82,26 @@ export function compileGraph(spec) {
   const isVertical = dirUpper === 'TB' || dirUpper === 'TD' || dirUpper === 'BT'
   const isReversed = dirUpper === 'RL' || dirUpper === 'BT'
   const direction = isVertical ? 'TB' : 'LR'
+  const hasGroups = Array.isArray(spec.groups) && spec.groups.length > 0
   const ranks = assignRanks(ids, validEdges)
+  if (validEdges.length === 0 && hasGroups) {
+    const groupOrder = new Map(spec.groups.map((g, gi) => [g.id, gi]))
+    if (spec.groups.length > 1) {
+      items.forEach((it, idx) => {
+        const raw = rawNodes[idx]
+        const gid = raw && typeof raw === 'object' ? raw.group : undefined
+        ranks.set(it.id, gid && groupOrder.has(gid) ? groupOrder.get(gid) : spec.groups.length)
+      })
+    } else if (items.length > 4) {
+      const cols = Math.min(3, Math.ceil(items.length / 3))
+      items.forEach((it, idx) => ranks.set(it.id, idx % cols))
+    }
+  }
   const maxRank = Math.max(...ranks.values(), 0)
   const layers = Array.from({ length: maxRank + 1 }, () => [])
   items.forEach((it) => layers[ranks.get(it.id) ?? 0].push(it))
 
-  const hasGroups = Array.isArray(spec.groups) && spec.groups.length > 0
-  const hasReturnArc = validEdges.some((e) => (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0))
+  const hasReturnArc = validEdges.some((e) => !e.invisible && (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0))
 
   // Content-driven default width keeps SVG scale near 1.0x in docs columns so text matches Mermaid 16px legibility.
   let defaultW
@@ -198,7 +212,8 @@ export function compileGraph(spec) {
   const edges = []
   const maxBottom = H - PAD
   let backIdx = 0
-  validEdges.forEach((e, idx) => {
+  const visibleEdges = validEdges.filter((e) => !e.invisible)
+  visibleEdges.forEach((e, idx) => {
     const a = pos.get(e.from)
     const b = pos.get(e.to)
     const isReturnArc = (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0)

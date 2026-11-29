@@ -2,7 +2,7 @@
 import math
 import re
 
-MAX_GRAPH_NODES = 28
+MAX_GRAPH_NODES = 36
 MAX_SEQ_ACTORS = 10
 
 _FLOW_ANY_DIR_RE = re.compile(r"^(?:flowchart|graph)\s+([A-Za-z]+)\b", re.I)
@@ -128,8 +128,15 @@ def _split_title_note(raw):
 
 def _parse_node_token(token):
     t = re.sub(r":::[A-Za-z0-9_-]+$", "", token.strip()).strip()
-    if not t or re.match(r"^[A-Za-z0-9_.-]+\s*@\{", t):
+    if not t:
         return None
+    v11 = re.match(r"^([A-Za-z0-9_.-]+)\s*@\{([\s\S]*)\}$", t)
+    if v11:
+        nid = v11.group(1)
+        lm = re.search(r'label\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^,}\n]+))', v11.group(2), re.I)
+        raw_lbl = (lm.group(1) or lm.group(2) or lm.group(3) or "").strip() if lm else nid
+        title, note = _split_title_note(raw_lbl)
+        return {"id": nid, "title": title or nid, "note": note, "explicit": True}
     for pat in _NODE_PATTERNS:
         m = pat.match(t)
         if not m:
@@ -182,8 +189,11 @@ def _split_edge_chain(line):
 
     def match_conn(pos):
         rest = line[pos:]
-        if re.match(r"^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+|~{3,})", rest):
+        if re.match(r"^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+)", rest):
             return {"unsupported": True}
+        m = re.match(r"^~{3,}", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "undirected": True, "invisible": True, "label": None}
         m = re.match(r"^(<-+\.+-*>|<={2,}>|<-{2,}>)\s*\|([^|]*)\|", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "undirected": False, "label": _unquote(m.group(2))}
@@ -193,13 +203,19 @@ def _split_edge_chain(line):
         m = re.match(r"^(<-+\.+-*>|<={2,}>|<-{2,}>)", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("<="), "bidirectional": True, "undirected": False, "label": None}
+        m = re.match(r"^(--|==|-\.)\s*\|([^|]*)\|\s*(-->|==>|\.->)", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": "." in m.group(1) or "." in m.group(3), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": False, "label": _unquote(m.group(2))}
         m = re.match(r"^(-+\.+-*>|={2,}>|-{2,}>)\s*\|([^|]*)\|", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": False, "label": _unquote(m.group(2))}
         m = re.match(r"^--\s+([^->\n]+?)\s+-->", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "undirected": False, "label": _unquote(m.group(1))}
-        m = re.match(r"^-\.\s+([^.\n]+?)\s+\.->", rest)
+        m = re.match(r"^==\s+([^=>\n]+?)\s+==>", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": False, "highlight": True, "bidirectional": False, "undirected": False, "label": _unquote(m.group(1))}
+        m = re.match(r"^-\.(?!-)\s*([^\n]+?)\s*\.->", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": True, "highlight": False, "bidirectional": False, "undirected": False, "label": _unquote(m.group(1))}
         m = re.match(r"^(-+\.+-*>|={2,}>|-{2,}>)", rest)
@@ -211,6 +227,12 @@ def _split_edge_chain(line):
         m = re.match(r"^--\s+([^->\n]+?)\s+---", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": False, "highlight": False, "bidirectional": False, "undirected": True, "label": _unquote(m.group(1))}
+        m = re.match(r"^==\s+([^=>\n]+?)\s+===", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": False, "highlight": True, "bidirectional": False, "undirected": True, "label": _unquote(m.group(1))}
+        m = re.match(r"^-\.(?!-)\s*([^\n]+?)\s*\.-", rest)
+        if m:
+            return {"len": len(m.group(0)), "fallback": True, "highlight": False, "bidirectional": False, "undirected": True, "label": _unquote(m.group(1))}
         m = re.match(r"^(-+\.+-+|={3,}|-{3,})", rest)
         if m:
             return {"len": len(m.group(0)), "fallback": "." in m.group(1), "highlight": m.group(1).startswith("="), "bidirectional": False, "undirected": True, "label": None}
@@ -263,6 +285,88 @@ def _split_edge_chain(line):
     return tokens
 
 
+def _normalize_flow_statements(lines):
+    joined, pending, quote, bracket = [], "", None, 0
+
+    def scan(s):
+        nonlocal quote, bracket
+        i, n = 0, len(s)
+        while i < n:
+            ch = s[i]
+            if quote:
+                if ch == "\\" and quote == '"' and i + 1 < n:
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = None
+            elif ch == '"':
+                quote = '"'
+            elif ch in "[({":
+                bracket += 1
+            elif ch in "])}":
+                bracket = max(0, bracket - 1)
+            i += 1
+
+    for raw in lines:
+        t = raw.strip()
+        if not pending:
+            if not t or t.startswith("%%"):
+                continue
+            pending = t
+            scan(t)
+        else:
+            pending += "<br/>" + t
+            scan(t)
+        if not quote and bracket == 0:
+            joined.append(pending)
+            pending = ""
+    if pending:
+        joined.append(pending)
+
+    out = []
+    for stmt in joined:
+        buf, q, b, in_pipe = [], None, 0, False
+        i, n = 0, len(stmt)
+        while i < n:
+            ch = stmt[i]
+            if q:
+                buf.append(ch)
+                if ch == "\\" and q == '"' and i + 1 < n:
+                    i += 1
+                    buf.append(stmt[i])
+                elif ch == q:
+                    q = None
+                i += 1
+                continue
+            if ch == '"':
+                q = '"'
+                buf.append(ch)
+            elif ch == "|" and b == 0:
+                in_pipe = not in_pipe
+                buf.append(ch)
+            elif ch in "[({":
+                b += 1
+                buf.append(ch)
+            elif ch in "])}":
+                b = max(0, b - 1)
+                buf.append(ch)
+            elif ch == ";" and b == 0 and not in_pipe:
+                cur = "".join(buf)
+                if re.search(r"&(?:#\d+|#x[0-9a-f]+|[a-z]+)$", cur, re.I):
+                    buf.append(ch)
+                else:
+                    if cur.strip():
+                        out.append(cur.strip())
+                    buf = []
+            else:
+                buf.append(ch)
+            i += 1
+        tail = "".join(buf).strip()
+        if tail:
+            out.append(tail)
+    return out
+
+
 def _parse_flowchart(lines, direction):
     upper = direction.upper()
     if upper not in _FLOW_SUPPORTED_DIRS:
@@ -272,6 +376,7 @@ def _parse_flowchart(lines, direction):
     edges = []
     group_stack = []
     groups = []
+    all_subgraphs = []
     highlighted = set()
     node_hrefs = {}
 
@@ -296,7 +401,7 @@ def _parse_flowchart(lines, direction):
         nodes_map[nid] = nd
         return nd
 
-    for raw in lines:
+    for raw in _normalize_flow_statements(lines):
         line = raw.strip().rstrip(";").strip()
         if not line or line.startswith("%%"):
             continue
@@ -326,8 +431,9 @@ def _parse_flowchart(lines, direction):
                 gid, gtitle = idm.group(1), _unquote(idm.group(2))
             else:
                 gid, gtitle = f"g-{len(groups) + 1}", _unquote(rest)
+            grp = {"id": gid, "title": gtitle}
+            all_subgraphs.append(grp)
             if not group_stack:
-                grp = {"id": gid, "title": gtitle}
                 groups.append(grp)
                 group_stack.append(grp)
             else:
@@ -368,6 +474,8 @@ def _parse_flowchart(lines, direction):
                             ed["bidirectional"] = True
                         if ev["undirected"]:
                             ed["undirected"] = True
+                        if ev.get("invisible"):
+                            ed["invisible"] = True
                         edges.append(ed)
             continue
         single = _parse_node_token(line)
@@ -378,7 +486,10 @@ def _parse_flowchart(lines, direction):
     if group_stack:
         return None
     nodes = list(nodes_map.values())
-    if len(nodes) < 2 or len(nodes) > MAX_GRAPH_NODES or not edges:
+    if len(nodes) == 1 and not edges and len(all_subgraphs) >= 2:
+        layers = [{"id": g["id"], "title": g["title"]} for g in all_subgraphs] + [{**nodes[0], "highlight": True}]
+        return {"type": "stack", "label": f"Layered stack ({len(layers)} layers).", "layers": layers}
+    if len(nodes) < 2 or len(nodes) > MAX_GRAPH_NODES or (not edges and not groups):
         return None
     for nd in nodes:
         if nd["id"] in highlighted:
@@ -404,10 +515,12 @@ def _parse_sequence(lines):
     frame_stack = []
     box_depth = 0
     numbered = False
+    seq_title = ""
+    arrow_re = re.compile(r"<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->")
 
     def ensure_actor(aid, alias=None):
         cid = aid.strip()
-        if not cid or not re.match(r"^[A-Za-z0-9_.-]+$", cid):
+        if not cid or re.search(r"[:;<>]", cid):
             return None
         if cid in actors:
             if alias:
@@ -430,36 +543,42 @@ def _parse_sequence(lines):
         if re.match(r"^autonumber$", line, re.I):
             numbered = True
             continue
-        if re.match(r"^(?:activate|deactivate|accTitle|accDescr|link|links|properties|details|create|destroy)\b", line, re.I):
-            continue
-        if re.match(r"^box\b", line, re.I):
-            box_depth += 1
-            continue
-        fm = re.match(r"^(alt|opt|loop|par|critical|break|rect)\b\s*(.*)$", line, re.I)
-        if fm:
-            frame_stack.append({
-                "kind": fm.group(1).lower(),
-                "label": _unquote(fm.group(2).strip()),
-                "start": len(messages),
-                "dividers": [],
-            })
-            continue
-        dm = re.match(r"^(else|and|option)\b\s*(.*)$", line, re.I)
-        if dm:
-            if frame_stack:
-                frame_stack[-1]["dividers"].append({"index": len(messages), "label": _unquote(dm.group(2).strip())})
-            continue
-        if re.match(r"^end$", line, re.I):
-            if frame_stack:
-                fr = frame_stack.pop()
-                if len(messages) > fr["start"]:
-                    fr["end"] = len(messages) - 1
-                    frames.append(fr)
+        has_arrow = bool(arrow_re.search(line))
+        if not has_arrow:
+            tm = re.match(r"^title\s*:\s*(.+)$|^title\s+(.+)$", line, re.I)
+            if tm:
+                seq_title = _unquote(tm.group(1) or tm.group(2))
                 continue
-            if box_depth > 0:
-                box_depth -= 1
+            if re.match(r"^(?:activate|deactivate|accTitle|accDescr|link|links|properties|details|destroy|classDef|class|style)\b", line, re.I):
                 continue
-            return None
+            if re.match(r"^box(?:\s+|$)", line, re.I):
+                box_depth += 1
+                continue
+            fm = re.match(r"^(alt|opt|loop|par|critical|break|rect)(?:\s+(.*))?$", line, re.I)
+            if fm:
+                frame_stack.append({
+                    "kind": fm.group(1).lower(),
+                    "label": _unquote((fm.group(2) or "").strip()),
+                    "start": len(messages),
+                    "dividers": [],
+                })
+                continue
+            dm = re.match(r"^(else|and|option)(?:\s+(.*))?$", line, re.I)
+            if dm:
+                if frame_stack:
+                    frame_stack[-1]["dividers"].append({"index": len(messages), "label": _unquote((dm.group(2) or "").strip())})
+                continue
+            if re.match(r"^end$", line, re.I):
+                if frame_stack:
+                    fr = frame_stack.pop()
+                    if len(messages) > fr["start"]:
+                        fr["end"] = len(messages) - 1
+                        frames.append(fr)
+                    continue
+                if box_depth > 0:
+                    box_depth -= 1
+                    continue
+                return None
         nm = re.match(r"^Note\s+(over|left\s+of|right\s+of)\s+([^:]+)\s*:\s*(.+)$", line, re.I)
         if nm:
             pos_raw = nm.group(1).lower()
@@ -477,20 +596,22 @@ def _parse_sequence(lines):
                     return None
             messages.append({"kind": "note", "position": position, "actors": actor_ids, "from": actor_ids[0], "to": actor_ids[-1], "label": note_text})
             continue
-        pm = re.match(r"^(?:participant|actor|boundary|control|entity|database|collections|queue)\s+([^\s]+)(?:\s+as\s+(.+))?$", line, re.I)
+        pm = re.match(r"^(?:create\s+)?(?:participant|actor|boundary|control|entity|database|collections|queue)\s+(.+?)(?:\s+as\s+(.+))?$", line, re.I)
         if pm:
             if not ensure_actor(pm.group(1), pm.group(2)):
                 return None
             continue
-        mm = re.match(r"^([^\s:>-]+)\s*(-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$", line)
+        mm = re.match(r"^([^:>-]+?)\s*(<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^:+-][^:]*?)\s*:\s*(.*)$", line)
         if mm:
             fr, arrow, to = mm.group(1).strip(), mm.group(2), mm.group(4).strip()
             lbl = re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", " ", mm.group(5).strip(), flags=re.I)).strip()
             if not ensure_actor(fr) or not ensure_actor(to):
                 return None
             msg = {"from": fr, "to": to, "label": lbl}
-            if arrow.startswith("--"):
+            if arrow.startswith("--") or arrow.startswith("<<--") or arrow.endswith("x"):
                 msg["fallback"] = True
+            if arrow.startswith("<<"):
+                msg["bidirectional"] = True
             messages.append(msg)
             continue
         return None
@@ -503,10 +624,12 @@ def _parse_sequence(lines):
     actor_list[len(actor_list) // 2]["highlight"] = True
     out = {
         "type": "sequence",
-        "label": f"Sequence across {', '.join(a['title'] for a in actor_list)}.",
+        "label": seq_title or f"Sequence across {', '.join(a['title'] for a in actor_list)}.",
         "actors": actor_list,
         "messages": messages,
     }
+    if seq_title:
+        out["eyebrow"] = seq_title
     if numbered:
         out["numbered"] = True
     if frames:
@@ -880,8 +1003,18 @@ def _parse_radar(lines):
             continue
         cm = re.match(r'^curve\s+([A-Za-z0-9_.-]+)(?:\["([^"]+)"\]|\[([^\]]+)\])?\s*\{([^}]+)\}', line, re.I)
         if cm:
-            vals = [float(x.strip()) for x in cm.group(4).split(",") if re.match(r"^-?[0-9.]+$", x.strip())]
-            curves.append({"id": cm.group(1), "title": cm.group(2) or cm.group(3) or cm.group(1), "values": vals})
+            inner = cm.group(4).strip()
+            if ":" in inner:
+                kv_map = {}
+                for p in inner.split(","):
+                    kv = re.match(r"^([A-Za-z0-9_.-]+)\s*:\s*(-?[0-9]+(?:\.[0-9]+)?)$", p.strip())
+                    if kv:
+                        kv_map[kv.group(1)] = float(kv.group(2))
+                vals = [kv_map.get(ax["id"], 0.0) for ax in axes] if kv_map else []
+            else:
+                vals = [float(x.strip()) for x in inner.split(",") if re.match(r"^-?[0-9.]+$", x.strip())]
+            if vals:
+                curves.append({"id": cm.group(1), "title": cm.group(2) or cm.group(3) or cm.group(1), "values": vals})
     if len(axes) < 3 or not curves:
         return None
     return {"type": "radar", "label": title or "Radar Chart", "title": title, "axes": axes, "curves": curves}
@@ -1006,15 +1139,23 @@ def _parse_er_diagram(lines):
         if cur:
             cur["attributes"].append(line)
             continue
-        em = re.match(r"^([A-Za-z0-9_.-]+)\s*\{$", line)
+        em = re.match(r'^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\{$', line)
         if em:
-            cur = ensure_ent(em.group(1))
+            cur = ensure_ent(em.group(1) or em.group(2))
             continue
-        rm = re.match(r'^([A-Za-z0-9_.-]+)\s+([|o}][|o{])(--|\.\.)([|o{][|o}])\s+([A-Za-z0-9_.-]+)\s*:\s*(.+)$', line)
+        rm = re.match(r'^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s+([|o}][|o{])(--|\.\.)([|o{][|o}])\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*:\s*(.+)$', line)
         if rm:
-            ensure_ent(rm.group(1))
-            ensure_ent(rm.group(5))
-            relations.append({"from": rm.group(1), "to": rm.group(5), "label": _unquote(rm.group(6))})
+            left, right = rm.group(1) or rm.group(2), rm.group(6) or rm.group(7)
+            ensure_ent(left)
+            ensure_ent(right)
+            relations.append({"from": left, "to": right, "label": _unquote(rm.group(8))})
+            continue
+        wm = re.match(r'^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s+(1|one|only one|zero or one|one or more|zero or more|many|1\+|0\+|0\.\.1|1\.\.1)\s+(?:to|optionally to)\s+(1|one|only one|zero or one|one or more|zero or more|many|1\+|0\+|0\.\.1|1\.\.1)\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*:\s*(.+)$', line, re.I)
+        if wm:
+            left, right = wm.group(1) or wm.group(2), wm.group(5) or wm.group(6)
+            ensure_ent(left)
+            ensure_ent(right)
+            relations.append({"from": left, "to": right, "label": _unquote(wm.group(7))})
 
     ent_list = list(entities.values())
     if not ent_list:
@@ -1222,16 +1363,18 @@ def _parse_requirement(lines):
             continue
         if cur:
             continue
-        bm = re.match(r"^(?:functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|requirement|element)\s+([A-Za-z0-9_.-]+)\s*\{$", line, re.I)
+        bm = re.match(r'^(?:functionalRequirement|interfaceRequirement|performanceRequirement|physicalRequirement|designConstraint|requirement|element)\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\{$', line, re.I)
         if bm:
-            cur = {"id": bm.group(1), "title": bm.group(1)}
+            name = bm.group(1) or bm.group(2)
+            cur = {"id": name, "title": name}
             nodes[cur["id"]] = cur
             continue
-        rm = re.match(r"^([A-Za-z0-9_.-]+)\s*-\s*([A-Za-z]+)\s*->\s*([A-Za-z0-9_.-]+)$", line)
+        rm = re.match(r'^(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*-\s*([A-Za-z]+)\s*->\s*(?:"([^"]+)"|([A-Za-z0-9_.-]+))$', line)
         if rm:
-            nodes.setdefault(rm.group(1), {"id": rm.group(1), "title": rm.group(1)})
-            nodes.setdefault(rm.group(3), {"id": rm.group(3), "title": rm.group(3)})
-            edges.append({"from": rm.group(1), "to": rm.group(3), "label": rm.group(2)})
+            fr, to = rm.group(1) or rm.group(2), rm.group(4) or rm.group(5)
+            nodes.setdefault(fr, {"id": fr, "title": fr})
+            nodes.setdefault(to, {"id": to, "title": to})
+            edges.append({"from": fr, "to": to, "label": rm.group(3)})
     node_list = list(nodes.values())
     if len(node_list) < 2:
         return None

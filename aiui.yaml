@@ -38,7 +38,7 @@ navigation:
             - reference/spec
     - tab: "Layouts"
       groups:
-        - group: "Layout Gallery"
+        - group: "Flow & Systems"
           icon: sparkles
           pages:
             - layouts/index
@@ -50,6 +50,28 @@ navigation:
             - layouts/fan
             - layouts/timeline
             - layouts/map
+        - group: "Charts & Data"
+          icon: bar-chart-2
+          pages:
+            - layouts/pie
+            - layouts/xychart
+            - layouts/gantt
+            - layouts/quadrant
+            - layouts/radar
+            - layouts/treemap
+            - layouts/sankey
+            - layouts/venn
+        - group: "Engineering & Workflows"
+          icon: layers
+          pages:
+            - layouts/class
+            - layouts/er
+            - layouts/mindmap
+            - layouts/gitgraph
+            - layouts/journey
+            - layouts/kanban
+            - layouts/packet
+            - layouts/block
 
 footer:
   socials:

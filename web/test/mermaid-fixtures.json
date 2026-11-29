@@ -97,8 +97,129 @@
     },
     {
       "name": "gantt-chart",
-      "source": "gantt\n  title Release\n  dateFormat YYYY-MM-DD\n  section Build\n  Ship :a1, 2026-11-28, 3d\n",
+      "source": "gantt\n  title Release\n  dateFormat YYYY-MM-DD\n  section Build\n  Code :a1, 2026-11-25, 3d\n  Ship :after a1, 2d\n",
       "expectedType": "gantt"
+    },
+    {
+      "name": "flowchart-multiline-dotted-semicolon-v11",
+      "source": "flowchart LR\n  A@{ shape: cyl, label: \"Database\" } -.sync.-> B[Targets this\ngateway?]; B --|blocks|--> C[Deny]\n",
+      "expectedType": "graph",
+      "expectedDirection": "LR"
+    },
+    {
+      "name": "flowchart-concentric-stack",
+      "source": "graph TB\n  subgraph G3[\"Outer\"]\n    subgraph G2[\"Middle\"]\n      G1[Core]\n    end\n  end\n",
+      "expectedType": "stack"
+    },
+    {
+      "name": "sequence-loop-actor-spaced-classdef",
+      "source": "sequenceDiagram\n  title Auth Flow\n  participant Loop as Event Loop\n  participant API Server\n  Loop->>API Server: dispatch\n  API Server<<->>Loop: sync\n  classDef x fill:#6366F1\n",
+      "expectedType": "sequence"
+    },
+    {
+      "name": "pie-chart",
+      "source": "pie title Traffic\n  \"Docs\" : 60\n  \"Blog\" : 40\n",
+      "expectedType": "pie"
+    },
+    {
+      "name": "xychart-beta",
+      "source": "xychart-beta\n  title Revenue\n  x-axis [Q1, Q2]\n  y-axis 0 --> 100\n  bar [40, 80]\n",
+      "expectedType": "xychart"
+    },
+    {
+      "name": "quadrant-chart",
+      "source": "quadrantChart\n  x-axis Low --> High\n  y-axis Low --> High\n  Task A: [0.8, 0.9]\n  Task B: [0.2, 0.3]\n",
+      "expectedType": "quadrant"
+    },
+    {
+      "name": "radar-keyed",
+      "source": "radar-beta\n  axis s[Speed], q[Quality], c[Cost]\n  curve a[V1]{s: 90, q: 80, c: 70}\n  curve b[V2]{s: 80, q: 95, c: 85}\n",
+      "expectedType": "radar"
+    },
+    {
+      "name": "treemap-beta",
+      "source": "treemap-beta\n\"Root\"\n  \"A\": 60\n  \"B\": 40\n",
+      "expectedType": "treemap"
+    },
+    {
+      "name": "sankey-beta",
+      "source": "sankey-beta\nA,B,10\nB,C,10\n",
+      "expectedType": "sankey"
+    },
+    {
+      "name": "venn-beta",
+      "source": "venn-beta\n  set A[\"Frontend\"]: 10\n  set B[\"Backend\"]: 10\n  union A,B[\"Fullstack\"]: 4\n",
+      "expectedType": "venn"
+    },
+    {
+      "name": "class-diagram",
+      "source": "classDiagram\n  class Animal {\n    +int age\n  }\n  Animal <|-- Dog\n",
+      "expectedType": "class"
+    },
+    {
+      "name": "er-diagram-words",
+      "source": "erDiagram\n  CAR 1 to zero or more DRIVER : drives\n",
+      "expectedType": "er"
+    },
+    {
+      "name": "state-diagram",
+      "source": "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Active\n",
+      "expectedType": "graph"
+    },
+    {
+      "name": "mindmap-diagram",
+      "source": "mindmap\n  root((Core))\n    Branch A\n    Branch B\n",
+      "expectedType": "mindmap"
+    },
+    {
+      "name": "timeline-diagram",
+      "source": "timeline\n  2024 : Launch\n  2025 : Scale\n",
+      "expectedType": "timeline"
+    },
+    {
+      "name": "gitgraph-diagram",
+      "source": "gitGraph\n  commit id: \"init\"\n  branch dev\n  commit id: \"feat\"\n",
+      "expectedType": "gitgraph"
+    },
+    {
+      "name": "journey-diagram",
+      "source": "journey\n  title Day\n  section Work\n    Code: 5: Dev\n    Review: 4: Dev\n",
+      "expectedType": "journey"
+    },
+    {
+      "name": "kanban-diagram",
+      "source": "kanban\n  todo[To Do]\n    t1[Design]\n  done[Done]\n    t2[Ship]\n",
+      "expectedType": "kanban"
+    },
+    {
+      "name": "packet-diagram",
+      "source": "packet-beta\n  0-15: \"Src\"\n  16-31: \"Dst\"\n",
+      "expectedType": "packet"
+    },
+    {
+      "name": "block-diagram",
+      "source": "block-beta\n  columns 2\n  a[\"API\"] b[\"DB\"]\n  a --> b\n",
+      "expectedType": "block"
+    },
+    {
+      "name": "architecture-diagram",
+      "source": "architecture-beta\n  service api(server)[API]\n  service db(database)[DB]\n  api:R -- L:db\n",
+      "expectedType": "graph"
+    },
+    {
+      "name": "c4-diagram",
+      "source": "C4Context\n  Person(u, \"User\")\n  System(s, \"App\")\n  Rel(u, s, \"Uses\")\n",
+      "expectedType": "graph"
+    },
+    {
+      "name": "requirement-quoted",
+      "source": "requirementDiagram\n  functionalRequirement \"Auth\" {\n    id: 1\n  }\n  element \"GW\" {\n    type: service\n  }\n  \"GW\" - verifies -> \"Auth\"\n",
+      "expectedType": "graph"
+    },
+    {
+      "name": "zenuml-diagram",
+      "source": "zenuml\n  Client->Server: ping()\n  return pong\n",
+      "expectedType": "sequence"
     }
   ],
   "fallback": [
@@ -125,10 +246,6 @@
     {
       "name": "unclosed-sequence-frame",
       "source": "sequenceDiagram\n  alt incomplete\n    A->>B: hi\n"
-    },
-    {
-      "name": "extended-v11-shape",
-      "source": "flowchart LR\n  A@{ shape: cyl, label: \"DB\" } --> B\n"
     }
   ]
 }

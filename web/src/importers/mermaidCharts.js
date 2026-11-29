@@ -348,7 +348,19 @@ export function parseRadar(lines) {
       const re = /([A-Za-z0-9_.-]+)(?:\s*\["([^"]+)"\]|\s*\[([^\]]+)\])?\s*\{([^}]+)\}/g
       let cm
       while ((cm = re.exec(body)) !== null) {
-        const vals = parseNumberList(cm[4])
+        const inner = cm[4].trim()
+        let vals
+        if (inner.includes(':')) {
+          const kvMap = new Map()
+          for (const part of inner.split(',')) {
+            const kv = /^([A-Za-z0-9_.-]+)\s*:\s*(-?[0-9]+(?:\.[0-9]+)?)$/.exec(part.trim())
+            if (kv) kvMap.set(kv[1], Number(kv[2]))
+          }
+          vals = axes.map((ax) => (kvMap.has(ax.id) ? kvMap.get(ax.id) : 0))
+          if (!kvMap.size) vals = []
+        } else {
+          vals = parseNumberList(inner)
+        }
         if (vals.length) curves.push({ id: cm[1], title: cm[2] || cm[3] || cm[1], values: vals })
       }
     }

@@ -43,7 +43,7 @@ import {
   parseRequirement,
 } from './mermaidStructured.js'
 
-const MAX_GRAPH_NODES = 28
+const MAX_GRAPH_NODES = 36
 const MAX_SEQ_ACTORS = 10
 
 const FLOW_ANY_DIR_RE = /^(?:flowchart|graph)\s+([A-Za-z]+)\b/i
@@ -51,7 +51,7 @@ const FLOW_SUPPORTED_DIRS = new Set(['LR', 'RL', 'TB', 'TD', 'BT'])
 const SEQ_HEADER_RE = /^sequenceDiagram\b/i
 const OPT_OUT_RE = /^%%\s*(?:visual|diagram)\s*:\s*off\b/i
 const DIRECTIVE_RE = /^%%\s*(?:visual|diagram)\s*:\s*(.+)$/i
-const MERMAID_KNOWN_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey(?:-beta)?|xychart(?:-beta)?|block(?:-beta)?|packet(?:-beta)?|kanban|architecture(?:-beta)?|radar(?:-beta)?|treemap(?:-beta)?|venn(?:-beta)?)\b/i
+const MERMAID_KNOWN_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram(?:-v2)?|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|mindmap|timeline|zenuml|sankey(?:-beta)?|xychart(?:-beta)?|block(?:-beta)?|packet(?:-beta)?|kanban|architecture(?:-beta)?|radar(?:-beta)?|treemap(?:-beta)?|venn(?:-beta)?)\b/i
 
 /** Parse optional `%% diagram: frame=minimal, attribution=false` comment directives. */
 export function parseMermaidDirectives(source) {
@@ -131,12 +131,20 @@ function splitTitleNote(raw) {
   return { title: parts[0], note: parts.slice(1).join(' · ') }
 }
 
-/** Parse one node token like `A["Label<br/>Sub"]`, `B(Round)`, `C{Decide}`, `D[(DB)]`, or bare `A`. */
+/** Parse one node token like `A["Label<br/>Sub"]`, `B(Round)`, `C{Decide}`, `D[(DB)]`, `E@{ shape: cyl, label: "DB" }`, or bare `A`. */
 function parseNodeToken(token) {
   const t = token.trim().replace(/:::[A-Za-z0-9_-]+$/, '').trim()
   if (!t) return null
-  // Reject Mermaid v11 `A@{ shape: ... }` extended node syntax so it falls back faithfully
-  if (/^[A-Za-z0-9_.-]+\s*@\{/.test(t)) return null
+  // Support Mermaid v11 `A@{ shape: cyl, label: "DB" }` extended node syntax
+  const v11 = /^([A-Za-z0-9_.-]+)\s*@\{([\s\S]*)\}$/.exec(t)
+  if (v11) {
+    const id = v11[1]
+    const body = v11[2]
+    const lblM = /label\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}\n]+))/i.exec(body)
+    const rawLbl = lblM ? (lblM[1] ?? lblM[2] ?? lblM[3] ?? '').trim() : id
+    const { title, note } = splitTitleNote(rawLbl)
+    return { id, title: title || id, note, explicit: true }
+  }
   // Order longest delimiters first
   const patterns = [
     /^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$/,
@@ -183,11 +191,24 @@ function splitEdgeChain(line) {
   const matchConnector = (pos) => {
     const rest = line.slice(pos)
     // Unsupported Mermaid endpoints -> fail closed so Mermaid.js renders exact markers
-    if (/^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+|~{3,})/.test(rest)) {
+    if (/^(?:o-+o|x-+x|-+o|-+x|o-+|x-+|<---+|<==+)/.test(rest)) {
       return { unsupported: true }
     }
+    // Invisible layout link: ~~~
+    let m = /^~{3,}/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: false,
+        highlight: false,
+        bidirectional: false,
+        undirected: true,
+        invisible: true,
+        label: undefined,
+      }
+    }
     // Bidirectional pipe-labeled: <-->|text|, <-.->|text|, <==>|text|
-    let m = /^(<-+\.+-*>|<={2,}>|<-{2,}>)\s*\|([^|]*)\|/.exec(rest)
+    m = /^(<-+\.+-*>|<={2,}>|<-{2,}>)\s*\|([^|]*)\|/.exec(rest)
     if (m) {
       return {
         len: m[0].length,
@@ -222,6 +243,18 @@ function splitEdgeChain(line) {
         label: undefined,
       }
     }
+    // Directed double-dash/thick/dotted pipe-labeled: --|label|-->  ==|label|==>  -.|label|.->
+    m = /^(--|==|-\.)\s*\|([^|]*)\|\s*(-->|==>|\.->)/.exec(rest)
+    if (m) {
+      return {
+        len: m[0].length,
+        fallback: m[1].includes('.') || m[3].includes('.'),
+        highlight: m[1].startsWith('='),
+        bidirectional: false,
+        undirected: false,
+        label: unquoteLabel(m[2]),
+      }
+    }
     // Directed pipe-labeled: -->|"x"|  -.->|x|  ==>|x|
     m = /^(-+\.+-*>|={2,}>|-{2,}>)\s*\|([^|]*)\|/.exec(rest)
     if (m) {
@@ -234,12 +267,16 @@ function splitEdgeChain(line) {
         label: unquoteLabel(m[2]),
       }
     }
-    // Directed inline text: -- label --> or -. label .->
+    // Directed inline text: -- label -->, == label ==>, -. label .->, or -.label.->
     m = /^--\s+([^->\n]+?)\s+-->/.exec(rest)
     if (m) {
       return { len: m[0].length, fallback: false, highlight: false, bidirectional: false, undirected: false, label: unquoteLabel(m[1]) }
     }
-    m = /^-\.\s+([^.\n]+?)\s+\.->/.exec(rest)
+    m = /^==\s+([^=>\n]+?)\s+==>/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: true, bidirectional: false, undirected: false, label: unquoteLabel(m[1]) }
+    }
+    m = /^-\.(?!-)\s*([^\n]+?)\s*\.->/.exec(rest)
     if (m) {
       return { len: m[0].length, fallback: true, highlight: false, bidirectional: false, undirected: false, label: unquoteLabel(m[1]) }
     }
@@ -267,10 +304,18 @@ function splitEdgeChain(line) {
         label: unquoteLabel(m[2]),
       }
     }
-    // Undirected inline text: -- text ---
+    // Undirected inline text: -- text ---, == text ===, -. text .-
     m = /^--\s+([^->\n]+?)\s+---/.exec(rest)
     if (m) {
       return { len: m[0].length, fallback: false, highlight: false, bidirectional: false, undirected: true, label: unquoteLabel(m[1]) }
+    }
+    m = /^==\s+([^=>\n]+?)\s+===/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: false, highlight: true, bidirectional: false, undirected: true, label: unquoteLabel(m[1]) }
+    }
+    m = /^-\.(?!-)\s*([^\n]+?)\s*\.-/.exec(rest)
+    if (m) {
+      return { len: m[0].length, fallback: true, highlight: false, bidirectional: false, undirected: true, label: unquoteLabel(m[1]) }
     }
     // Undirected plain: ---  -.-  ===
     m = /^(-+\.+-+|={3,}|-{3,})/.exec(rest)
@@ -347,6 +392,76 @@ function splitTopLevelAmpersand(text) {
   return parts
 }
 
+/** Join multiline bracketed/quoted flowchart statements and split top-level semicolons. */
+function normalizeFlowStatements(lines) {
+  const joined = []
+  let pending = ''
+  let quote = null
+  let bracket = 0
+
+  const scanBalance = (str) => {
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i]
+      if (quote) {
+        if (ch === '\\' && quote === '"' && i + 1 < str.length) { i++; continue }
+        if (ch === quote) quote = null
+        continue
+      }
+      if (ch === '"') { quote = '"'; continue }
+      if (ch === '[' || ch === '(' || ch === '{') bracket++
+      else if (ch === ']' || ch === ')' || ch === '}') bracket = Math.max(0, bracket - 1)
+    }
+  }
+
+  for (const raw of lines) {
+    const t = raw.trim()
+    if (!pending) {
+      if (!t || t.startsWith('%%')) continue
+      pending = t
+      scanBalance(t)
+    } else {
+      pending += '<br/>' + t
+      scanBalance(t)
+    }
+    if (!quote && bracket === 0) {
+      joined.push(pending)
+      pending = ''
+    }
+  }
+  if (pending) joined.push(pending) // Unclosed -> splitEdgeChain fails closed!
+
+  // Split top-level semicolons (outside quotes, brackets, pipe labels, and HTML entities like &gt;)
+  const out = []
+  for (const stmt of joined) {
+    let buf = ''
+    let q = null
+    let b = 0
+    let inPipe = false
+    for (let i = 0; i < stmt.length; i++) {
+      const ch = stmt[i]
+      if (q) {
+        buf += ch
+        if (ch === '\\' && q === '"' && i + 1 < stmt.length) { buf += stmt[++i]; continue }
+        if (ch === q) q = null
+        continue
+      }
+      if (ch === '"') { q = '"'; buf += ch; continue }
+      if (ch === '|' && b === 0) { inPipe = !inPipe; buf += ch; continue }
+      if (ch === '[' || ch === '(' || ch === '{') { b++; buf += ch; continue }
+      if (ch === ']' || ch === ')' || ch === '}') { b = Math.max(0, b - 1); buf += ch; continue }
+      if (ch === ';' && b === 0 && !inPipe) {
+        if (/&(?:#\d+|#x[0-9a-f]+|[a-z]+)$/i.test(buf)) { buf += ch; continue }
+        if (buf.trim()) out.push(buf.trim())
+        buf = ''
+        continue
+      }
+      buf += ch
+    }
+    if (buf.trim()) out.push(buf.trim())
+  }
+  return out
+}
+
 function parseFlowchart(lines, dirRaw) {
   const upper = dirRaw.toUpperCase()
   if (!FLOW_SUPPORTED_DIRS.has(upper)) return null
@@ -355,6 +470,7 @@ function parseFlowchart(lines, dirRaw) {
   const edges = []
   const groupStack = []
   const groups = []
+  const allSubgraphs = []
   const highlightedIds = new Set()
   const clickHrefs = new Map()
 
@@ -379,7 +495,7 @@ function parseFlowchart(lines, dirRaw) {
     return nd
   }
 
-  for (const raw of lines) {
+  for (const raw of normalizeFlowStatements(lines)) {
     const line = raw.trim().replace(/;$/, '').trim()
     if (!line || line.startsWith('%%')) continue
 
@@ -415,6 +531,7 @@ function parseFlowchart(lines, dirRaw) {
         gid = `g-${groups.length + 1}`
       }
       const grp = { id: gid, title: gtitle }
+      allSubgraphs.push(grp)
       // For top-level groups add a visual frame; nested subgraphs push onto stack so `end` balances cleanly
       if (groupStack.length === 0) groups.push(grp)
       groupStack.push(groupStack.length === 0 ? grp : groupStack[0])
@@ -452,6 +569,7 @@ function parseFlowchart(lines, dirRaw) {
               ...(edge.highlight ? { highlight: true } : {}),
               ...(edge.bidirectional ? { bidirectional: true } : {}),
               ...(edge.undirected ? { undirected: true } : {}),
+              ...(edge.invisible ? { invisible: true } : {}),
             })
           }
         }
@@ -469,7 +587,16 @@ function parseFlowchart(lines, dirRaw) {
   if (groupStack.length !== 0) return null
 
   const nodes = [...nodesMap.values()]
-  if (nodes.length < 2 || nodes.length > MAX_GRAPH_NODES || edges.length < 1) return null
+  // Concentric nested subgraphs around a single core node (e.g. 5-layer stack) -> native `stack` layout
+  if (nodes.length === 1 && edges.length === 0 && allSubgraphs.length >= 2) {
+    const layers = [...allSubgraphs.map((g) => ({ id: g.id, title: g.title })), { ...nodes[0], highlight: true }]
+    return {
+      type: 'stack',
+      label: `Layered stack (${layers.length} layers).`,
+      layers,
+    }
+  }
+  if (nodes.length < 2 || nodes.length > MAX_GRAPH_NODES || (edges.length < 1 && groups.length < 1)) return null
   nodes.forEach((nd) => {
     if (highlightedIds.has(nd.id)) nd.highlight = true
     if (clickHrefs.has(nd.id)) nd.href = clickHrefs.get(nd.id)
@@ -491,10 +618,12 @@ function parseSequence(lines) {
   const frames = []
   const frameStack = []
   let numbered = false
+  let seqTitle = ''
+  const SEQ_ARROW_RE = /<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->/
 
   const ensureActor = (id, title = undefined) => {
     const cleanId = id.trim()
-    if (!cleanId || !/^[A-Za-z0-9_.-]+$/.test(cleanId)) return null
+    if (!cleanId || /[:;<>]/.test(cleanId)) return null
     const existing = actorsMap.get(cleanId)
     if (existing) {
       if (title) {
@@ -514,35 +643,39 @@ function parseSequence(lines) {
     const line = raw.trim()
     if (!line || line.startsWith('%%')) continue
     if (/^autonumber$/i.test(line)) { numbered = true; continue }
-    if (/^(?:activate|deactivate|destroy|link|links|properties|details|accTitle|accDescr)\b/i.test(line)) continue
+    const titleM = /^title\s*:\s*(.+)$|^title\s+(.+)$/i.exec(line)
+    if (titleM && !SEQ_ARROW_RE.test(line)) { seqTitle = unquoteLabel(titleM[1] || titleM[2]); continue }
+    if (/^(?:activate|deactivate|destroy|link|links|properties|details|accTitle|accDescr|classDef|class|style)\b/i.test(line) && !SEQ_ARROW_RE.test(line)) continue
 
     // Box grouping around participants: push dummy box frame so `end` balances
-    if (/^box\b/i.test(line)) {
+    if (/^box(?:\s+|$)/i.test(line) && !SEQ_ARROW_RE.test(line)) {
       frameStack.push({ isBox: true })
       continue
     }
 
-    // Control frames: alt / opt / loop / par / critical / break / rect
-    const frameOpen = /^(alt|opt|loop|par|critical|break|rect)\b(.*)$/i.exec(line)
-    if (frameOpen) {
-      const kind = frameOpen[1].toLowerCase()
-      const label = kind === 'rect' ? '' : frameOpen[2].trim()
-      frameStack.push({ kind, label, start: messages.length, dividers: [] })
-      continue
-    }
-    const frameDiv = /^(else|and|option)\b(.*)$/i.exec(line)
-    if (frameDiv) {
-      const top = frameStack[frameStack.length - 1]
-      if (top && !top.isBox) top.dividers.push({ at: messages.length, label: frameDiv[2].trim() || frameDiv[1].toLowerCase() })
-      continue
-    }
-    if (/^end$/i.test(line)) {
-      if (!frameStack.length) return null
-      const top = frameStack.pop()
-      if (!top.isBox && messages.length > top.start) {
-        frames.push({ kind: top.kind, label: top.label, start: top.start, end: messages.length - 1, ...(top.dividers.length ? { dividers: top.dividers } : {}) })
+    // Control frames: alt / opt / loop / par / critical / break / rect (never match participant names like `Loop->>Worker:`)
+    if (!SEQ_ARROW_RE.test(line)) {
+      const frameOpen = /^(alt|opt|loop|par|critical|break|rect)(?:\s+(.*))?$/i.exec(line)
+      if (frameOpen) {
+        const kind = frameOpen[1].toLowerCase()
+        const label = kind === 'rect' ? '' : (frameOpen[2] || '').trim()
+        frameStack.push({ kind, label, start: messages.length, dividers: [] })
+        continue
       }
-      continue
+      const frameDiv = /^(else|and|option)(?:\s+(.*))?$/i.exec(line)
+      if (frameDiv) {
+        const top = frameStack[frameStack.length - 1]
+        if (top && !top.isBox) top.dividers.push({ at: messages.length, label: (frameDiv[2] || '').trim() || frameDiv[1].toLowerCase() })
+        continue
+      }
+      if (/^end$/i.test(line)) {
+        if (!frameStack.length) return null
+        const top = frameStack.pop()
+        if (!top.isBox && messages.length > top.start) {
+          frames.push({ kind: top.kind, label: top.label, start: top.start, end: messages.length - 1, ...(top.dividers.length ? { dividers: top.dividers } : {}) })
+        }
+        continue
+      }
     }
 
     // Native support for `Note over/left of/right of <actor[,actor]>: <text>`
@@ -569,14 +702,14 @@ function parseSequence(lines) {
       continue
     }
 
-    const partM = /^(?:create\s+)?(?:participant|actor)\s+([^\s]+)(?:\s+as\s+(.+))?$/i.exec(line)
+    const partM = /^(?:create\s+)?(?:participant|actor|boundary|control|entity|database|collections|queue)\s+(.+?)(?:\s+as\s+(.+))?$/i.exec(line)
     if (partM) {
       if (!ensureActor(partM[1], partM[2])) return null
       continue
     }
 
-    // Sequence arrows including optional +/- activation suffix (`->>+`, `-->>-`, `-x`, `--x`)
-    const msgM = /^([^\s:>-]+)\s*(-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^\s:+-][^\s:]*)\s*:\s*(.*)$/.exec(line)
+    // Sequence arrows including bidirectional (`<<->>`, `<<-->>`), optional +/- activation suffix, and spaced actor names
+    const msgM = /^([^:>-]+?)\s*(<<-->>|<<->>|-->>|--\)|--x|-->|->>|-\)|-x|->)([+-]?)\s*([^:+-][^:]*?)\s*:\s*(.*)$/.exec(line)
     if (msgM) {
       const from = msgM[1].trim()
       const arrow = msgM[2]
@@ -587,7 +720,8 @@ function parseSequence(lines) {
         from,
         to,
         label,
-        ...(arrow.startsWith('--') || arrow.endsWith('x') ? { fallback: true } : {}),
+        ...(arrow.startsWith('--') || arrow.startsWith('<<--') || arrow.endsWith('x') ? { fallback: true } : {}),
+        ...(arrow.startsWith('<<') ? { bidirectional: true } : {}),
       })
       continue
     }
@@ -603,7 +737,8 @@ function parseSequence(lines) {
 
   return {
     type: 'sequence',
-    label: `Sequence across ${actors.map((a) => a.title).join(', ')}.`,
+    label: seqTitle || `Sequence across ${actors.map((a) => a.title).join(', ')}.`,
+    ...(seqTitle ? { eyebrow: seqTitle } : {}),
     ...(numbered ? { numbered: true } : {}),
     ...(frames.length ? { frames } : {}),
     actors,
@@ -743,6 +878,13 @@ function parseZenUml(lines) {
     if (line === '}') { if (stack.length > 1) stack.pop(); continue }
     const annoM = /^@\w+\s+([A-Za-z0-9_.-]+)/.exec(line)
     if (annoM) { ensure(annoM[1]); continue }
+    const arrowCallM = /^([A-Za-z0-9_.-]+)\s*->\s*([A-Za-z0-9_.-]+)\.([A-Za-z0-9_.-]+\([^)]*\))\s*(\{)?$/.exec(line)
+    if (arrowCallM) {
+      ensure(arrowCallM[1]); ensure(arrowCallM[2])
+      messages.push({ from: arrowCallM[1], to: arrowCallM[2], label: arrowCallM[3].trim() })
+      if (arrowCallM[4]) stack.push(arrowCallM[2])
+      continue
+    }
     const arrowM = /^([A-Za-z0-9_.-]+)\s*->\s*([A-Za-z0-9_.-]+)\s*:\s*(.+)$/.exec(line)
     if (arrowM) {
       ensure(arrowM[1]); ensure(arrowM[2])
@@ -760,10 +902,15 @@ function parseZenUml(lines) {
       continue
     }
     const retM = /^return\s+(.+)$/i.exec(line)
-    if (retM && stack.length > 1) {
-      const cur = stack[stack.length - 1]
-      const prev = stack[stack.length - 2]
-      messages.push({ from: cur, to: prev, label: retM[1].trim(), fallback: true })
+    if (retM) {
+      if (stack.length > 1) {
+        const cur = stack[stack.length - 1]
+        const prev = stack[stack.length - 2]
+        messages.push({ from: cur, to: prev, label: retM[1].trim(), fallback: true })
+      } else if (messages.length > 0) {
+        const last = messages[messages.length - 1]
+        messages.push({ from: last.to, to: last.from, label: retM[1].trim(), fallback: true })
+      }
     }
   }
   const actors = [...actorsMap.values()]
