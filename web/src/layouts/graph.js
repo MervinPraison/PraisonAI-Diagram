@@ -173,6 +173,13 @@ export function compileGraph(spec) {
   const isReversed = dirUpper === 'RL' || dirUpper === 'BT'
   const direction = isVertical ? 'TB' : 'LR'
 
+  // Pre-compute edge label statistics so spacing breathes cleanly around edge pills
+  const edgePairLookup = new Set(validEdges.filter((e) => !e.invisible).map((e) => `${e.from}->${e.to}`))
+  const labeledEdges = validEdges.filter((e) => !e.invisible && e.label)
+  const hasAnyLabel = labeledEdges.length > 0
+  const maxGlobalLabelW = labeledEdges.reduce((m, e) => Math.max(m, Math.max(40, tw(e.label, 13.5) + 16)), 0)
+  const hasAnyPairedLabel = labeledEdges.some((e) => edgePairLookup.has(`${e.to}->${e.from}`))
+
   const shapes = []
   const pos = new Map()
   const groupRects = new Map()
@@ -196,20 +203,26 @@ export function compileGraph(spec) {
     let defaultW
     if (direction === 'LR') {
       const cols = layers.length
-      defaultW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : cols <= 6 ? 880 : Math.min(1120, cols * 155)
+      const baseGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
+      const labelGap = hasAnyLabel ? Math.max(baseGap, Math.min(112, Math.round(maxGlobalLabelW + 16))) : baseGap
+      const extraGapW = Math.max(0, (labelGap - baseGap) * Math.max(cols - 1, 0))
+      const baseW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : cols <= 6 ? 880 : Math.min(1120, cols * 155)
+      defaultW = Math.min(1360, baseW + extraGapW)
     } else {
       const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
       const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : maxPerRow <= 4 ? 190 : 168
-      defaultW = Math.max(420, Math.min(1040, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + (hasReturnArc ? 96 : 48)))
+      const sideRoom = hasAnyPairedLabel ? Math.max(140, Math.round(maxGlobalLabelW * 1.4)) : hasReturnArc ? 96 : 48
+      defaultW = Math.max(420, Math.min(1120, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + sideRoom))
     }
     W = clampWidth(spec.width, defaultW)
     const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
 
     if (direction === 'LR') {
       const cols = layers.length
-      const colGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
+      const baseGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
+      const colGap = hasAnyLabel ? Math.max(baseGap, Math.min(112, Math.round(maxGlobalLabelW + 16))) : baseGap
       const bw = Math.max(108, (W - 2 * PAD - (cols - 1) * colGap) / cols)
-      const rowGap = 18
+      const rowGap = hasAnyPairedLabel ? 26 : 18
       for (const nd of items) {
         metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
       }
@@ -230,8 +243,8 @@ export function compileGraph(spec) {
       H = Math.round(top + maxH + PAD)
     } else {
       const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
-      const colGap = 24
-      const rowGap = 48
+      const colGap = hasAnyLabel ? 34 : 24
+      const rowGap = hasAnyPairedLabel ? 72 : hasAnyLabel ? 62 : 48
       const bw = Math.max(120, Math.min(260, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
       for (const nd of items) {
         metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
@@ -395,7 +408,31 @@ export function compileGraph(spec) {
       }
 
       const isRoot = scopeId === null
-      const mainGap = layoutVert ? (isRoot ? 52 : 42) : isRoot ? 56 : 44
+      // Compute label requirements for edges inside this scope so pills never crowd nodes
+      let scopeMaxLabelW = 0
+      let scopeHasLabel = false
+      let scopeHasPairedLabel = false
+      const liftPairSet = new Set(liftedEdges.map((le) => `${le.from}->${le.to}`))
+      for (const e of validEdges) {
+        if (e.invisible || !e.label) continue
+        const u = ownerInScope(e.from, scopeId)
+        const v = ownerInScope(e.to, scopeId)
+        if (!u || !v || u === v) continue
+        scopeHasLabel = true
+        const lw = Math.max(40, tw(e.label, 13.5) + 16)
+        scopeMaxLabelW = Math.max(scopeMaxLabelW, lw)
+        if (liftPairSet.has(`${v}->${u}`)) scopeHasPairedLabel = true
+      }
+      const baseMainGap = layoutVert ? (isRoot ? 52 : 42) : isRoot ? 56 : 44
+      const mainGap = layoutVert
+        ? scopeHasPairedLabel
+          ? Math.max(baseMainGap, 70)
+          : scopeHasLabel
+            ? Math.max(baseMainGap, 60)
+            : baseMainGap
+        : scopeHasLabel
+          ? Math.max(baseMainGap, Math.min(112, Math.round(scopeMaxLabelW + 18)))
+          : baseMainGap
       const crossGap = layoutVert ? (isRoot ? 26 : 18) : isRoot ? 22 : 16
       const placed = new Map()
       let totalW = 0
@@ -435,14 +472,23 @@ export function compileGraph(spec) {
         totalH = Math.max(0, y - mainGap)
       }
 
-      // Reserve right-side margin inside a vertical subgraph if it contains a multi-step internal return arc
+      // Reserve side margin inside a vertical subgraph for multi-step return arcs OR paired bowed edge labels
+      let extraLeft = 0
       let extraRight = 0
       if (scopeId !== null && layoutVert && liftedEdges.length > 0) {
         const hasInternalBackArc = liftedEdges.some((le) => (scopeRanks.get(le.to) ?? 0) < (scopeRanks.get(le.from) ?? 0) - 1)
-        if (hasInternalBackArc) extraRight = 88
+        if (hasInternalBackArc) extraRight = Math.max(extraRight, 88)
+        if (scopeHasPairedLabel) {
+          const sidePad = Math.max(46, Math.round(scopeMaxLabelW * 0.52))
+          extraLeft = Math.max(extraLeft, sidePad)
+          extraRight = Math.max(extraRight, sidePad)
+        }
+      }
+      if (extraLeft > 0) {
+        for (const p of placed.values()) p.x += extraLeft
       }
 
-      return { w: totalW + extraRight, h: totalH, placed, scopeRanks, dirUpper: scopeDirUpper, extraRight }
+      return { w: totalW + extraLeft + extraRight, h: totalH, placed, scopeRanks, dirUpper: scopeDirUpper, extraLeft, extraRight }
     }
 
     const rootLayout = layoutScope(null, dirUpper)
@@ -558,7 +604,27 @@ export function compileGraph(spec) {
     return null
   }
 
+  // Map unordered endpoint pairs to their widest label so paired opposite-direction edges bow symmetrically
+  const pairLabelW = new Map()
+  for (const e of visibleEdges) {
+    if (!e.label) continue
+    const pairKey = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`
+    const lw = Math.max(40, tw(e.label, 13.5) + 16)
+    pairLabelW.set(pairKey, Math.max(pairLabelW.get(pairKey) ?? 0, lw))
+  }
+
+  const evalCubic = (c, t) => {
+    const mt = 1 - t
+    const x = mt * mt * mt * c.sx + 3 * mt * mt * t * c.c1x + 3 * mt * t * t * c.c2x + t * t * t * c.ex
+    const y = mt * mt * mt * c.sy + 3 * mt * mt * t * c.c1y + 3 * mt * t * t * c.c2y + t * t * t * c.ey
+    const tx = 3 * mt * mt * (c.c1x - c.sx) + 6 * mt * t * (c.c2x - c.c1x) + 3 * t * t * (c.ex - c.c2x)
+    const ty = 3 * mt * mt * (c.c1y - c.sy) + 6 * mt * t * (c.c2y - c.c1y) + 3 * t * t * (c.ey - c.c2y)
+    const len = Math.hypot(tx, ty) || 1
+    return { x, y, nx: -ty / len, ny: tx / len }
+  }
+
   const edges = []
+  const pendingLabels = []
   let backIdx = 0
   const defaultArrow = spec.arrow ?? 'forward'
 
@@ -566,6 +632,8 @@ export function compileGraph(spec) {
     const a = rectOf(e.from)
     const b = rectOf(e.to)
     const isPaired = hasEdgeKey.has(`${e.to}->${e.from}`)
+    const pairKey = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`
+    const pairMaxW = isPaired ? (pairLabelW.get(pairKey) ?? 0) : 0
     const horizRight = b.x >= a.x + a.w - 2
     const horizLeft = a.x >= b.x + b.w - 2
     const vertDown = b.y >= a.y + a.h - 2
@@ -599,7 +667,7 @@ export function compileGraph(spec) {
     const hasStartArrow = st.hasStartArrow
     const arrCls = st.arrCls
 
-    let d; let mx; let my
+    let d; let curve
     let startTip; let startDir; let endTip; let endDir
     const startInset = hasStartArrow ? 7 : 0
     const endInset = hasEndArrow ? 7 : 0
@@ -613,9 +681,8 @@ export function compileGraph(spec) {
       const baseBot = scopeBox ? scopeBox.y + scopeBox.h : maxBottom
       const arcY = baseBot + 30 + backIdx * 26
       backIdx++
+      curve = { sx, sy, c1x: sx, c1y: arcY, c2x: ex, c2y: arcY, ex, ey }
       d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(arcY)}, ${r1(ex)} ${r1(arcY)}, ${r1(ex)} ${r1(ey)}`
-      mx = (sx + ex) / 2
-      my = arcY - 6
       startTip = [sx, a.y + a.h + 1]
       startDir = [0, -1]
       endTip = [ex, b.y + b.h + 1]
@@ -631,9 +698,8 @@ export function compileGraph(spec) {
         ? Math.min(scopeBox.x + scopeBox.w - 36, Math.max(sx, ex) + 56)
         : Math.max(maxRight + 32, Math.max(sx, ex) + 42) + backIdx * 24
       backIdx++
+      curve = { sx, sy, c1x: arcX, c1y: sy, c2x: arcX, c2y: ey, ex, ey }
       d = `M${r1(sx)} ${r1(sy)} C ${r1(arcX)} ${r1(sy)}, ${r1(arcX)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
-      mx = arcX - 8
-      my = (sy + ey) / 2
       startTip = [a.x + a.w + 1, sy]
       startDir = [-1, 0]
       endTip = [b.x + b.w + 1, ey]
@@ -641,8 +707,8 @@ export function compileGraph(spec) {
       W = Math.max(W, Math.round(arcX + 24))
     } else {
       // Scope-aware geometric routing: follow the common scope's primary flow axis whenever
-      // endpoints are separated along it, so diagonal fan-out arrows in TB enter top edges
-      // cleanly and diagonal fan-out arrows in LR enter left edges cleanly.
+      // endpoints are separated along it, and bow paired opposite-direction edges outward so
+      // labels sit cleanly side-by-side without overlapping.
       const acx = a.x + a.w / 2
       const acy = a.y + a.h / 2
       const bcx = b.x + b.w / 2
@@ -652,57 +718,57 @@ export function compileGraph(spec) {
         : (vertDown || vertUp) && !(horizRight || horizLeft)
 
       if (preferVert && vertDown) {
-        const xOff = adjacentPair ? -12 : 0
-        const sx = acx + xOff
+        const anchorOff = adjacentPair ? (pairMaxW > 0 ? -Math.min(a.w * 0.22, 28) : -14) : 0
+        const bowX = adjacentPair && pairMaxW > 0 ? -Math.max(44, Math.min(82, Math.round(pairMaxW * 0.42 + 18))) : 0
+        const sx = acx + anchorOff
         const sy = a.y + a.h + startInset
-        const ex = bcx + xOff
+        const ex = bcx + anchorOff
         const ey = b.y - endInset
-        const dy = Math.max(Math.abs(ey - sy) * 0.48, 18)
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy + dy)}, ${r1(ex)} ${r1(ey - dy)}, ${r1(ex)} ${r1(ey)}`
-        mx = (sx + ex) / 2
-        my = (sy + ey) / 2
+        const dy = Math.max(Math.abs(ey - sy) * 0.42, 18)
+        curve = { sx, sy, c1x: sx + bowX, c1y: sy + dy, c2x: ex + bowX, c2y: ey - dy, ex, ey }
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(curve.c1x)} ${r1(curve.c1y)}, ${r1(curve.c2x)} ${r1(curve.c2y)}, ${r1(ex)} ${r1(ey)}`
         startTip = [sx, a.y + a.h + 1]
         startDir = [0, -1]
         endTip = [ex, b.y - 1]
         endDir = [0, 1]
       } else if (preferVert && vertUp) {
-        const xOff = adjacentPair ? 12 : 0
-        const sx = acx + xOff
+        const anchorOff = adjacentPair ? (pairMaxW > 0 ? Math.min(a.w * 0.22, 28) : 14) : 0
+        const bowX = adjacentPair && pairMaxW > 0 ? Math.max(44, Math.min(82, Math.round(pairMaxW * 0.42 + 18))) : 0
+        const sx = acx + anchorOff
         const sy = a.y - startInset
-        const ex = bcx + xOff
+        const ex = bcx + anchorOff
         const ey = b.y + b.h + endInset
-        const dy = Math.max(Math.abs(ey - sy) * 0.48, 18)
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy - dy)}, ${r1(ex)} ${r1(ey + dy)}, ${r1(ex)} ${r1(ey)}`
-        mx = (sx + ex) / 2
-        my = (sy + ey) / 2
+        const dy = Math.max(Math.abs(ey - sy) * 0.42, 18)
+        curve = { sx, sy, c1x: sx + bowX, c1y: sy - dy, c2x: ex + bowX, c2y: ey + dy, ex, ey }
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(curve.c1x)} ${r1(curve.c1y)}, ${r1(curve.c2x)} ${r1(curve.c2y)}, ${r1(ex)} ${r1(ey)}`
         startTip = [sx, a.y - 1]
         startDir = [0, 1]
         endTip = [ex, b.y + b.h + 1]
         endDir = [0, -1]
       } else if (horizLeft) {
-        const yOff = adjacentPair ? 11 : 0
+        const yOff = adjacentPair ? (pairMaxW > 0 ? 15 : 11) : 0
+        const bowY = adjacentPair && pairMaxW > 0 ? 14 : 0
         const sx = a.x - startInset
         const sy = acy + yOff
         const ex = b.x + b.w + endInset
         const ey = bcy + yOff
         const dx = Math.max(Math.abs(ex - sx) * 0.48, 22)
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx - dx)} ${r1(sy)}, ${r1(ex + dx)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
-        mx = (sx + ex) / 2
-        my = (sy + ey) / 2
+        curve = { sx, sy, c1x: sx - dx, c1y: sy + bowY, c2x: ex + dx, c2y: ey + bowY, ex, ey }
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(curve.c1x)} ${r1(curve.c1y)}, ${r1(curve.c2x)} ${r1(curve.c2y)}, ${r1(ex)} ${r1(ey)}`
         startTip = [a.x - 1, sy]
         startDir = [1, 0]
         endTip = [b.x + b.w + 1, ey]
         endDir = [-1, 0]
       } else {
-        const yOff = adjacentPair ? -11 : 0
+        const yOff = adjacentPair ? (pairMaxW > 0 ? -15 : -11) : 0
+        const bowY = adjacentPair && pairMaxW > 0 ? -14 : 0
         const sx = a.x + a.w + startInset
         const sy = acy + yOff
         const ex = b.x - endInset
         const ey = bcy + yOff
         const dx = Math.max(Math.abs(ex - sx) * 0.48, 22)
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx + dx)} ${r1(sy)}, ${r1(ex - dx)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
-        mx = (sx + ex) / 2
-        my = (sy + ey) / 2
+        curve = { sx, sy, c1x: sx + dx, c1y: sy + bowY, c2x: ex - dx, c2y: ey + bowY, ex, ey }
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(curve.c1x)} ${r1(curve.c1y)}, ${r1(curve.c2x)} ${r1(curve.c2y)}, ${r1(ex)} ${r1(ey)}`
         startTip = [a.x + a.w + 1, sy]
         startDir = [-1, 0]
         endTip = [b.x - 1, ey]
@@ -753,9 +819,13 @@ export function compileGraph(spec) {
       })
     }
     if (e.label) {
-      const lw = Math.max(40, tw(e.label, 13.5) + 16)
-      shapes.push({ kind: 'rect', x: r1(mx - lw / 2), y: r1(my - 12), w: r1(lw), h: 24, rx: 12, cls: 'edgeTag', edgeIndex: idx, fromId: e.from, toId: e.to })
-      shapes.push({ kind: 'text', x: r1(mx), y: r1(my + 4.5), text: e.label, cls: 'sm', anchor: 'middle', edgeIndex: idx, fromId: e.from, toId: e.to })
+      const alignY =
+        adjacentPair && (vertDown || vertUp)
+          ? vertDown
+            ? (a.y + a.h + b.y) / 2
+            : (b.y + b.h + a.y) / 2
+          : null
+      pendingLabels.push({ idx, e, curve, lw: Math.max(40, tw(e.label, 13.5) + 16), lh: 24, alignY })
     }
   })
 
@@ -765,6 +835,72 @@ export function compileGraph(spec) {
     emitNodeShape(shapes, nd, p, m, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH)
     return { ...nd, index: idx, x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), connectedNodeIds: [], connectedEdgeIndices: [] }
   })
+
+  // Collision-free edge label placement along each edge's actual cubic Bezier curve
+  if (pendingLabels.length > 0) {
+    const nodeBoxes = [...pos.values()]
+    const placedTags = []
+    const overlapArea = (r, boxes, pad = 2) => {
+      let area = 0
+      for (const b of boxes) {
+        const ix = Math.min(r.x + r.w, b.x + b.w + pad) - Math.max(r.x, b.x - pad)
+        const iy = Math.min(r.y + r.h, b.y + b.h + pad) - Math.max(r.y, b.y - pad)
+        if (ix > 0 && iy > 0) area += ix * iy
+      }
+      return area
+    }
+    const tSteps = [0.5, 0.36, 0.64, 0.28, 0.72, 0.42, 0.58]
+    const nOffs = [0, 18, -18, 34, -34]
+    for (const pl of pendingLabels) {
+      let best = null
+      for (const off of nOffs) {
+        for (const t of tSteps) {
+          const pt = evalCubic(pl.curve, t)
+          const cx = pt.x + pt.nx * off
+          const cy = pt.y + pt.ny * off
+          const rect = { x: cx - pl.lw / 2, y: cy - pl.lh / 2, w: pl.lw, h: pl.lh }
+          const outPenalty = (rect.x < 4 ? (4 - rect.x) * 40 : 0) + (rect.y < 4 ? (4 - rect.y) * 40 : 0)
+          const nodePen = overlapArea(rect, nodeBoxes, 3) * 4
+          const tagPen = overlapArea(rect, placedTags, 3) * 3
+          const distPen = Math.abs(t - 0.5) * 20 + Math.abs(off) * 0.5
+          const score = outPenalty + nodePen + tagPen + distPen
+          if (!best || score < best.score) best = { cx, cy, rect, score }
+          if (outPenalty === 0 && nodePen === 0 && tagPen === 0 && off === 0 && t === 0.5) break
+        }
+        if (best && best.score < 1) break
+      }
+      const { cx, cy: rawCy, rect } = best
+      // Keep symmetrically bowed vertical paired labels aligned on the same horizontal baseline
+      const cy = pl.alignY != null && best.score < 1 ? pl.alignY : rawCy
+      const alignedRect = { ...rect, y: cy - pl.lh / 2 }
+      placedTags.push(alignedRect)
+      W = Math.max(W, Math.ceil(alignedRect.x + alignedRect.w + 8))
+      H = Math.max(H, Math.ceil(alignedRect.y + alignedRect.h + 8))
+      shapes.push({
+        kind: 'rect',
+        x: r1(alignedRect.x),
+        y: r1(alignedRect.y),
+        w: r1(pl.lw),
+        h: pl.lh,
+        rx: 12,
+        cls: 'edgeTag',
+        edgeIndex: pl.idx,
+        fromId: pl.e.from,
+        toId: pl.e.to,
+      })
+      shapes.push({
+        kind: 'text',
+        x: r1(cx),
+        y: r1(cy + 4.5),
+        text: pl.e.label,
+        cls: 'sm',
+        anchor: 'middle',
+        edgeIndex: pl.idx,
+        fromId: pl.e.from,
+        toId: pl.e.to,
+      })
+    }
+  }
 
   finalizeConnections(nodes, edges)
   // Also connect group-endpoint edges to each group's member nodes for interactive hover/step highlight

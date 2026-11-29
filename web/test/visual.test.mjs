@@ -622,4 +622,26 @@ test('compound subgraphs: disjoint boxes never overlap, subgraph-ID edges create
   assert.ok(!discSpec.nodes.some((n) => n.id === 'Discussion'), 'duplicate Discussion node removed')
   const discScene = compileDiagram(discSpec)
   assert.ok(discScene.nodes.length === 5)
+
+  // 6. Paired labeled vertical edges (BotOS) bow cleanly outward with zero overlapping edge pills
+  const botOs = `graph LR
+    subgraph "BotOS"
+      U["User"] -->|"sends message"| P["Messaging App"]
+      P -->|"delivers to"| B["Your Bot"]
+      B -->|"asks"| A["AI Agent"]
+      A -->|"replies"| B
+      B -->|"sends reply"| P
+      P -->|"shows reply"| U
+    end`
+  const botScene = compileDiagram(mermaidToDiagram(botOs))
+  const botTags = botScene.shapes.filter((s) => s.kind === 'rect' && s.cls === 'edgeTag')
+  assert.equal(botTags.length, 6, 'all 6 BotOS edge labels emitted')
+  for (let i = 0; i < botTags.length; i++) {
+    for (let j = i + 1; j < botTags.length; j++) {
+      const t1 = botTags[i]; const t2 = botTags[j]
+      const ox = Math.min(t1.x + t1.w, t2.x + t2.w) - Math.max(t1.x, t2.x)
+      const oy = Math.min(t1.y + t1.h, t2.y + t2.h) - Math.max(t1.y, t2.y)
+      assert.ok(ox <= 0 || oy <= 0, `BotOS edge tags must not overlap: ${JSON.stringify([t1, t2])}`)
+    }
+  }
 })

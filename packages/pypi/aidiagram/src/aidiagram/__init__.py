@@ -7,7 +7,7 @@ from .importers.mermaid import (
     mermaid_to_visual,
 )
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 
 __all__ = [
     "__version__",
