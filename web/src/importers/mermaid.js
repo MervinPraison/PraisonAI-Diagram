@@ -142,34 +142,42 @@ function parseNodeToken(token) {
     const body = v11[2]
     const lblM = /label\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}\n]+))/i.exec(body)
     const rawLbl = lblM ? (lblM[1] ?? lblM[2] ?? lblM[3] ?? '').trim() : id
+    const shpM = /shape\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}\n]+))/i.exec(body)
+    const rawShp = shpM ? (shpM[1] ?? shpM[2] ?? shpM[3] ?? '').trim().toLowerCase() : ''
+    const v11Shape =
+      /^(?:cyl|cylinder|db|database|lin-cyl|h-cyl)$/.test(rawShp) ? 'cylinder'
+        : /^(?:diam|diamond|decision|question)$/.test(rawShp) ? 'diamond'
+          : /^(?:stadium|pill|terminal|start|stop)$/.test(rawShp) ? 'pill'
+            : /^(?:circ|circle|dbl-circ|sm-circ|f-circ|fr-circ)$/.test(rawShp) ? 'circle'
+              : undefined
     const { title, note } = splitTitleNote(rawLbl)
-    return { id, title: title || id, note, explicit: true }
+    return { id, title: title || id, note, ...(v11Shape ? { shape: v11Shape } : {}), explicit: true }
   }
   // Order longest delimiters first
   const patterns = [
-    /^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$/,
-    /^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$/,
-    /^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$/,
-    /^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$/,
-    /^([A-Za-z0-9_.-]+)\s*\[\/([\s\S]*?)\/\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)\\\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\[\/([\s\S]*?)\\\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)\/\]$/,
-    /^([A-Za-z0-9_.-]+)\s*>([\s\S]*?)\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$/,
-    /^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$/,
-    /^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$/,
-    /^([A-Za-z0-9_.-]+)$/,
+    [/^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$/, 'circle'],
+    [/^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$/, 'cylinder'],
+    [/^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$/, 'circle'],
+    [/^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$/, 'pill'],
+    [/^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\[\/([\s\S]*?)\/\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)\\\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\[\/([\s\S]*?)\\\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)\/\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*>([\s\S]*?)\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$/, undefined],
+    [/^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$/, 'diamond'],
+    [/^([A-Za-z0-9_.-]+)$/, undefined],
   ]
-  for (const re of patterns) {
+  for (const [re, shape] of patterns) {
     const m = re.exec(t)
     if (!m) continue
     const id = m[1]
     if (m[2] !== undefined) {
       const { title, note } = splitTitleNote(m[2])
-      return { id, title: title || id, note, explicit: true }
+      return { id, title: title || id, note, ...(shape ? { shape } : {}), explicit: true }
     }
     return { id, title: id, explicit: false }
   }
@@ -515,15 +523,22 @@ function parseFlowchart(lines, dirRaw) {
   const groups = []
   const allSubgraphs = []
   const highlightedIds = new Set()
+  const styledIds = new Set()
+  const transparentClasses = new Set()
+  const transparentIds = new Set()
+  const classAssignments = []
   const clickHrefs = new Map()
+  const explicitNodeIds = new Set()
 
   const ensureNode = (parsed) => {
     if (!parsed) return null
+    if (parsed.explicit) explicitNodeIds.add(parsed.id)
     const existing = nodesMap.get(parsed.id)
     if (existing) {
       if (parsed.explicit) {
         existing.title = parsed.title
         if (parsed.note) existing.note = parsed.note
+        if (parsed.shape) existing.shape = parsed.shape
       }
       if (!existing.group && groupStack.length > 0) existing.group = groupStack[groupStack.length - 1].id
       return existing
@@ -532,32 +547,51 @@ function parseFlowchart(lines, dirRaw) {
       id: parsed.id,
       title: parsed.title,
       ...(parsed.note ? { note: parsed.note } : {}),
+      ...(parsed.shape ? { shape: parsed.shape } : {}),
       ...(groupStack.length > 0 ? { group: groupStack[groupStack.length - 1].id } : {}),
     }
     nodesMap.set(parsed.id, nd)
     return nd
   }
 
+  const isTransparentStyle = (css) => /fill\s*:\s*none\b/i.test(css) && /(?:stroke\s*:\s*none\b|stroke-width\s*:\s*0(?:px)?\b)/i.test(css)
+
   for (const raw of normalizeFlowStatements(lines)) {
     const line = raw.trim().replace(/;$/, '').trim()
     if (!line || line.startsWith('%%')) continue
 
-    // Directives: accessibility, styling, direction inside subgraph, and click hrefs
-    if (/^(?:accTitle|accDescr)\b/i.test(line)) continue
-    if (/^(?:classDef|linkStyle|direction)\b/i.test(line)) continue
+    // Directives: accessibility, linkStyle, classDef, per-subgraph direction, and click hrefs
+    if (/^(?:accTitle|accDescr|linkStyle)\b/i.test(line)) continue
+
+    const classDefM = /^classDef\s+([A-Za-z0-9_-]+)\s+(.+)$/i.exec(line)
+    if (classDefM) {
+      if (isTransparentStyle(classDefM[2])) transparentClasses.add(classDefM[1])
+      continue
+    }
+    if (/^classDef\b/i.test(line)) continue
+
+    const dirM = /^direction\s+(LR|RL|TB|TD|BT)\b/i.exec(line)
+    if (dirM) {
+      const subDir = dirM[1].toUpperCase() === 'TD' ? 'TB' : dirM[1].toUpperCase()
+      if (groupStack.length > 0) groupStack[groupStack.length - 1].direction = subDir
+      continue
+    }
 
     const clickM = /^click\s+([A-Za-z0-9_.-]+)\s+"([^"]+)"/i.exec(line)
     if (clickM) { clickHrefs.set(clickM[1], clickM[2]); continue }
     if (/^click\b/i.test(line)) continue
 
-    // Track `style ID ...` or `class ID highlight` as a subtle highlight hint
-    const styleM = /^style\s+([A-Za-z0-9_.-]+)\b/i.exec(line)
-    if (styleM) { highlightedIds.add(styleM[1]); continue }
+    // Track `style ID ...` or `class ID cls` for transparency and selective highlight hints
+    const styleM = /^style\s+([A-Za-z0-9_.-]+)\s+(.+)$/i.exec(line)
+    if (styleM) {
+      if (isTransparentStyle(styleM[2])) transparentIds.add(styleM[1])
+      else styledIds.add(styleM[1])
+      continue
+    }
+    if (/^style\b/i.test(line)) continue
     const classM = /^class\s+([A-Za-z0-9_,.-]+)\s+(\S+)/i.exec(line)
     if (classM) {
-      if (/hi|accent|primary|active/i.test(classM[2])) {
-        classM[1].split(',').forEach((id) => highlightedIds.add(id.trim()))
-      }
+      classAssignments.push({ ids: classM[1].split(',').map((id) => id.trim()).filter(Boolean), cls: classM[2] })
       continue
     }
 
@@ -565,19 +599,26 @@ function parseFlowchart(lines, dirRaw) {
     if (subM) {
       const rest = subM[1].trim()
       let gid; let gtitle
-      const idBracket = /^([A-Za-z0-9_.-]+)\s*\[(.+)\]$/.exec(rest)
+      const idBracket = /^([A-Za-z0-9_.-]+)\s*\[([\s\S]*)\]$/.exec(rest)
       if (idBracket) {
         gid = idBracket[1]
-        gtitle = unquoteLabel(idBracket[2])
+        gtitle = unquoteLabel(idBracket[2]).trim()
+      } else if (/^[A-Za-z0-9_.-]+$/.test(rest)) {
+        gid = rest
+        gtitle = rest
       } else {
-        gtitle = unquoteLabel(rest)
-        gid = `g-${groups.length + 1}`
+        gtitle = unquoteLabel(rest).trim()
+        gid = `g-${allSubgraphs.length + 1}`
       }
-      const grp = { id: gid, title: gtitle }
+      const parent = groupStack.length > 0 ? groupStack[groupStack.length - 1].id : undefined
+      const grp = {
+        id: gid,
+        title: gtitle,
+        ...(parent ? { parent } : {}),
+      }
       allSubgraphs.push(grp)
-      // For top-level groups add a visual frame; nested subgraphs push onto stack so `end` balances cleanly
-      if (groupStack.length === 0) groups.push(grp)
-      groupStack.push(groupStack.length === 0 ? grp : groupStack[0])
+      groups.push(grp)
+      groupStack.push(grp)
       continue
     }
     if (/^end$/i.test(line)) {
@@ -630,6 +671,40 @@ function parseFlowchart(lines, dirRaw) {
   // Unclosed subgraph (including truncated streaming fences) -> fail closed
   if (groupStack.length !== 0) return null
 
+  // Resolve class assignments (classDef may appear after or before `class`)
+  for (const { ids, cls } of classAssignments) {
+    if (transparentClasses.has(cls) || /^transparent$/i.test(cls)) {
+      ids.forEach((id) => transparentIds.add(id))
+    } else if (/hi|accent|primary|active/i.test(cls)) {
+      ids.forEach((id) => highlightedIds.add(id))
+    }
+  }
+
+  // Remove phantom nodes that were only created because an edge referenced a subgraph ID
+  // (e.g., `Input --> AgentTeam` or forward-ref `Start --> Agent1` before `subgraph Agent1[ ]`).
+  const groupById = new Map(groups.map((g) => [g.id, g]))
+  const hasDescendantNode = (gid) => {
+    for (const nd of nodesMap.values()) {
+      if (nd.id === gid) continue
+      let cur = nd.group
+      while (cur) {
+        if (cur === gid) return true
+        cur = groupById.get(cur)?.parent
+      }
+    }
+    return false
+  }
+  for (const grp of groups) {
+    if (transparentIds.has(grp.id)) grp.transparent = true
+    const dupNode = nodesMap.get(grp.id)
+    if (dupNode && hasDescendantNode(grp.id) && (!explicitNodeIds.has(grp.id) || dupNode.title === grp.title || !grp.title)) {
+      if (!grp.title && dupNode.title) grp.title = dupNode.title
+      nodesMap.delete(grp.id)
+    }
+  }
+  // Drop completely empty groups (no descendant nodes)
+  const activeGroups = groups.filter((g) => hasDescendantNode(g.id))
+
   const nodes = [...nodesMap.values()]
   // Concentric nested subgraphs around a single core node (e.g. 5-layer stack) -> native `stack` layout
   if (nodes.length === 1 && edges.length === 0 && allSubgraphs.length >= 2) {
@@ -640,9 +715,12 @@ function parseFlowchart(lines, dirRaw) {
       layers,
     }
   }
-  if (nodes.length < 2 || nodes.length > MAX_GRAPH_NODES || (edges.length < 1 && groups.length < 1)) return null
+  if (nodes.length < 2 || nodes.length > MAX_GRAPH_NODES || (edges.length < 1 && activeGroups.length < 1)) return null
+  // Only treat inline `style ID ...` as a highlight hint when selective (not uniformly styling every node).
+  const nodeStyleCount = nodes.filter((nd) => styledIds.has(nd.id)).length
+  const applySelectiveStyles = nodeStyleCount > 0 && nodeStyleCount < nodes.length
   nodes.forEach((nd) => {
-    if (highlightedIds.has(nd.id)) nd.highlight = true
+    if (highlightedIds.has(nd.id) || (applySelectiveStyles && styledIds.has(nd.id))) nd.highlight = true
     if (clickHrefs.has(nd.id)) nd.href = clickHrefs.get(nd.id)
   })
 
@@ -652,7 +730,7 @@ function parseFlowchart(lines, dirRaw) {
     direction: dir,
     nodes,
     edges,
-    ...(groups.length ? { groups } : {}),
+    ...(activeGroups.length ? { groups: activeGroups } : {}),
   }
 }
 

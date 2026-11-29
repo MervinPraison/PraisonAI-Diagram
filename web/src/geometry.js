@@ -60,6 +60,7 @@ export function normItem(raw, fallbackId) {
       href: safeHref(raw.href),
       highlight: Boolean(raw.highlight),
       fallback: Boolean(raw.fallback),
+      shape: raw.shape != null ? String(raw.shape).trim().toLowerCase() : undefined,
       link: raw.link !== false,
     }
   }

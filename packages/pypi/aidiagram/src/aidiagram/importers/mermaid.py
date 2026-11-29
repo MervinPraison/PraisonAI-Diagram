@@ -43,19 +43,19 @@ _KNOWN_HEADER_RE = re.compile(
 )
 
 _NODE_PATTERNS = [
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[/([\s\S]*?)[/\\]\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)[/\\]\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*>([\s\S]*?)\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$"),
-    re.compile(r"^([A-Za-z0-9_.-]+)$"),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(\(([\s\S]*?)\)\)\)$"), "circle"),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\(([\s\S]*?)\)\]$"), "cylinder"),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\(([\s\S]*?)\)\)$"), "circle"),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\(\[([\s\S]*?)\]\)$"), "pill"),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\[([\s\S]*?)\]\]$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\{\{([\s\S]*?)\}\}$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\[/([\s\S]*?)[/\\]\]$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\[\\([\s\S]*?)[/\\]\]$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*>([\s\S]*?)\]$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\[([\s\S]*?)\]$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\(([\s\S]*?)\)$"), None),
+    (re.compile(r"^([A-Za-z0-9_.-]+)\s*\{([\s\S]*?)\}$"), "diamond"),
+    (re.compile(r"^([A-Za-z0-9_.-]+)$"), None),
 ]
 
 
@@ -133,18 +133,34 @@ def _parse_node_token(token):
     v11 = re.match(r"^([A-Za-z0-9_.-]+)\s*@\{([\s\S]*)\}$", t)
     if v11:
         nid = v11.group(1)
-        lm = re.search(r'label\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^,}\n]+))', v11.group(2), re.I)
+        body = v11.group(2)
+        lm = re.search(r'label\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^,}\n]+))', body, re.I)
         raw_lbl = (lm.group(1) or lm.group(2) or lm.group(3) or "").strip() if lm else nid
+        sm = re.search(r'shape\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^,}\n]+))', body, re.I)
+        raw_shp = (sm.group(1) or sm.group(2) or sm.group(3) or "").strip().lower() if sm else ""
+        v11_shape = (
+            "cylinder" if re.match(r"^(?:cyl|cylinder|db|database|lin-cyl|h-cyl)$", raw_shp)
+            else "diamond" if re.match(r"^(?:diam|diamond|decision|question)$", raw_shp)
+            else "pill" if re.match(r"^(?:stadium|pill|terminal|start|stop)$", raw_shp)
+            else "circle" if re.match(r"^(?:circ|circle|dbl-circ|sm-circ|f-circ|fr-circ)$", raw_shp)
+            else None
+        )
         title, note = _split_title_note(raw_lbl)
-        return {"id": nid, "title": title or nid, "note": note, "explicit": True}
-    for pat in _NODE_PATTERNS:
+        out = {"id": nid, "title": title or nid, "note": note, "explicit": True}
+        if v11_shape:
+            out["shape"] = v11_shape
+        return out
+    for pat, shape in _NODE_PATTERNS:
         m = pat.match(t)
         if not m:
             continue
         nid = m.group(1)
         if m.lastindex and m.lastindex >= 2:
             title, note = _split_title_note(m.group(2))
-            return {"id": nid, "title": title or nid, "note": note, "explicit": True}
+            out = {"id": nid, "title": title or nid, "note": note, "explicit": True}
+            if shape:
+                out["shape"] = shape
+            return out
         return {"id": nid, "title": nid, "note": None, "explicit": False}
     return None
 
@@ -399,24 +415,38 @@ def _parse_flowchart(lines, direction):
     groups = []
     all_subgraphs = []
     highlighted = set()
+    styled_ids = set()
+    transparent_classes = set()
+    transparent_ids = set()
+    class_assignments = []
     node_hrefs = {}
+    explicit_node_ids = set()
+
+    def is_transparent_style(css):
+        return bool(re.search(r"fill\s*:\s*none\b", css, re.I) and re.search(r"(?:stroke\s*:\s*none\b|stroke-width\s*:\s*0(?:px)?\b)", css, re.I))
 
     def ensure_node(parsed):
         if not parsed:
             return None
         nid = parsed["id"]
+        if parsed["explicit"]:
+            explicit_node_ids.add(nid)
         if nid in nodes_map:
             nd = nodes_map[nid]
             if parsed["explicit"]:
                 nd["title"] = parsed["title"]
                 if parsed["note"]:
                     nd["note"] = parsed["note"]
+                if parsed.get("shape"):
+                    nd["shape"] = parsed["shape"]
             if "group" not in nd and group_stack:
                 nd["group"] = group_stack[-1]["id"]
             return nd
         nd = {"id": nid, "title": parsed["title"]}
         if parsed["note"]:
             nd["note"] = parsed["note"]
+        if parsed.get("shape"):
+            nd["shape"] = parsed["shape"]
         if group_stack:
             nd["group"] = group_stack[-1]["id"]
         nodes_map[nid] = nd
@@ -426,7 +456,20 @@ def _parse_flowchart(lines, direction):
         line = raw.strip().rstrip(";").strip()
         if not line or line.startswith("%%"):
             continue
-        if re.match(r"^(?:classDef|linkStyle|direction|accTitle|accDescr)\b", line, re.I):
+        if re.match(r"^(?:linkStyle|accTitle|accDescr)\b", line, re.I):
+            continue
+        cdm = re.match(r"^classDef\s+([A-Za-z0-9_-]+)\s+(.+)$", line, re.I)
+        if cdm:
+            if is_transparent_style(cdm.group(2)):
+                transparent_classes.add(cdm.group(1))
+            continue
+        if re.match(r"^classDef\b", line, re.I):
+            continue
+        dir_m = re.match(r"^direction\s+(LR|RL|TB|TD|BT)\b", line, re.I)
+        if dir_m:
+            sub_dir = "TB" if dir_m.group(1).upper() == "TD" else dir_m.group(1).upper()
+            if group_stack:
+                group_stack[-1]["direction"] = sub_dir
             continue
         click_m = re.match(r'^click\s+([A-Za-z0-9_.-]+)\s+(?:href\s+)?"([^"]+)"', line, re.I)
         if click_m:
@@ -434,31 +477,35 @@ def _parse_flowchart(lines, direction):
             continue
         if re.match(r"^click\b", line, re.I):
             continue
-        sm = re.match(r"^style\s+([A-Za-z0-9_.-]+)\b", line, re.I)
+        sm = re.match(r"^style\s+([A-Za-z0-9_.-]+)\s+(.+)$", line, re.I)
         if sm:
-            highlighted.add(sm.group(1))
+            if is_transparent_style(sm.group(2)):
+                transparent_ids.add(sm.group(1))
+            else:
+                styled_ids.add(sm.group(1))
+            continue
+        if re.match(r"^style\b", line, re.I):
             continue
         cm = re.match(r"^class\s+([A-Za-z0-9_,.-]+)\s+(\S+)", line, re.I)
         if cm:
-            if re.search(r"hi|accent|primary|active", cm.group(2), re.I):
-                for nid in cm.group(1).split(","):
-                    highlighted.add(nid.strip())
+            class_assignments.append(([nid.strip() for nid in cm.group(1).split(",") if nid.strip()], cm.group(2)))
             continue
         sub = re.match(r"^subgraph\s+(.+)$", line, re.I)
         if sub:
             rest = sub.group(1).strip()
-            idm = re.match(r"^([A-Za-z0-9_.-]+)\s*\[(.+)\]$", rest)
+            idm = re.match(r"^([A-Za-z0-9_.-]+)\s*\[([\s\S]*)\]$", rest)
             if idm:
-                gid, gtitle = idm.group(1), _unquote(idm.group(2))
+                gid, gtitle = idm.group(1), _unquote(idm.group(2)).strip()
+            elif re.match(r"^[A-Za-z0-9_.-]+$", rest):
+                gid, gtitle = rest, rest
             else:
-                gid, gtitle = f"g-{len(groups) + 1}", _unquote(rest)
+                gid, gtitle = f"g-{len(all_subgraphs) + 1}", _unquote(rest).strip()
             grp = {"id": gid, "title": gtitle}
+            if group_stack:
+                grp["parent"] = group_stack[-1]["id"]
             all_subgraphs.append(grp)
-            if not group_stack:
-                groups.append(grp)
-                group_stack.append(grp)
-            else:
-                group_stack.append({"id": group_stack[0]["id"], "title": gtitle, "_nested": True})
+            groups.append(grp)
+            group_stack.append(grp)
             continue
         if re.match(r"^end$", line, re.I):
             if not group_stack:
@@ -508,14 +555,47 @@ def _parse_flowchart(lines, direction):
 
     if group_stack:
         return None
+    for id_list, cls in class_assignments:
+        if cls in transparent_classes or cls.lower() == "transparent":
+            transparent_ids.update(id_list)
+        elif re.search(r"hi|accent|primary|active", cls, re.I):
+            highlighted.update(id_list)
+
+    group_by_id = {g["id"]: g for g in groups}
+
+    def has_descendant_node(gid):
+        for nd in nodes_map.values():
+            if nd["id"] == gid:
+                continue
+            cur = nd.get("group")
+            seen = set()
+            while cur and cur not in seen:
+                if cur == gid:
+                    return True
+                seen.add(cur)
+                cur = group_by_id.get(cur, {}).get("parent")
+        return False
+
+    for grp in groups:
+        if grp["id"] in transparent_ids:
+            grp["transparent"] = True
+        dup = nodes_map.get(grp["id"])
+        if dup and has_descendant_node(grp["id"]) and (grp["id"] not in explicit_node_ids or dup["title"] == grp["title"] or not grp["title"]):
+            if not grp["title"] and dup["title"]:
+                grp["title"] = dup["title"]
+            del nodes_map[grp["id"]]
+
+    active_groups = [g for g in groups if has_descendant_node(g["id"])]
     nodes = list(nodes_map.values())
     if len(nodes) == 1 and not edges and len(all_subgraphs) >= 2:
         layers = [{"id": g["id"], "title": g["title"]} for g in all_subgraphs] + [{**nodes[0], "highlight": True}]
         return {"type": "stack", "label": f"Layered stack ({len(layers)} layers).", "layers": layers}
-    if len(nodes) < 2 or len(nodes) > MAX_GRAPH_NODES or (not edges and not groups):
+    if len(nodes) < 2 or len(nodes) > MAX_GRAPH_NODES or (not edges and not active_groups):
         return None
+    node_style_count = sum(1 for nd in nodes if nd["id"] in styled_ids)
+    apply_selective_styles = 0 < node_style_count < len(nodes)
     for nd in nodes:
-        if nd["id"] in highlighted:
+        if nd["id"] in highlighted or (apply_selective_styles and nd["id"] in styled_ids):
             nd["highlight"] = True
         if nd["id"] in node_hrefs:
             nd["href"] = node_hrefs[nd["id"]]
@@ -526,8 +606,8 @@ def _parse_flowchart(lines, direction):
         "nodes": nodes,
         "edges": edges,
     }
-    if groups:
-        out["groups"] = groups
+    if active_groups:
+        out["groups"] = active_groups
     return out
 
 

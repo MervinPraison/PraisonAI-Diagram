@@ -66,3 +66,56 @@ def test_frame_modes_attribution_directives_and_cli(tmp_path):
     rendered = out_html.read_text(encoding="utf-8")
     assert 'frame="none"' in rendered
     assert 'attribution="false"' in rendered
+
+
+def test_compound_subgraph_edge_direction_transparent_and_nested_parity():
+    agent_team = """flowchart LR
+    subgraph AgentTeam["AgentTeam"]
+        direction TB
+        A1["Agent 1"]
+        A2["Agent 2"]
+        A3["Agent 3"]
+    end
+    Input["Input"] --> AgentTeam
+    AgentTeam --> Output["Output"]
+    A1 --> A2
+    A2 --> A3
+    """
+    spec = mermaid_to_diagram(agent_team)
+    assert spec is not None
+    assert not any(n["id"] == "AgentTeam" for n in spec["nodes"])
+    assert spec["groups"][0]["id"] == "AgentTeam"
+    assert spec["groups"][0]["direction"] == "TB"
+    assert any(e["from"] == "Input" and e["to"] == "AgentTeam" for e in spec["edges"])
+
+    arch = """graph LR
+    Start([Start]) --> Agent1
+    Agent1 --> Process[Process]
+    subgraph Agent1[ ]
+        Task1[Task] --- AgentIcon1[AI Agent]
+        AgentIcon1 --- Tools1[Tools]
+    end
+    classDef transparent fill:none,stroke:none
+    class Agent1 transparent
+    """
+    arch_spec = mermaid_to_diagram(arch)
+    assert arch_spec is not None
+    assert not any(n["id"] == "Agent1" for n in arch_spec["nodes"])
+    assert arch_spec["groups"][0]["transparent"] is True
+    assert next(n for n in arch_spec["nodes"] if n["id"] == "Start")["shape"] == "pill"
+
+    nested = """graph TB
+    subgraph Dev["Development"]
+        subgraph S["Single"]
+            A[Agent]
+        end
+        subgraph T["Team"]
+            B[AgentTeam]
+        end
+    end
+    A --> B
+    """
+    nested_spec = mermaid_to_diagram(nested)
+    assert nested_spec is not None
+    assert len(nested_spec["groups"]) == 3
+    assert next(g for g in nested_spec["groups"] if g["id"] == "S")["parent"] == "Dev"

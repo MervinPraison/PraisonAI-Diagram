@@ -46,25 +46,110 @@ function assignRanks(nodeIds, edges) {
   return rank
 }
 
-/** Build an arrowhead triangle pointing in unit direction (ux, uy) with tip at (tx, ty). */
-function arrowPoints(tx, ty, ux, uy, len = 9, halfW = 4.6) {
-  const bx = tx - ux * len
-  const by = ty - uy * len
-  const px = -uy * halfW
-  const py = ux * halfW
-  return `${r1(tx)},${r1(ty)} ${r1(bx + px)},${r1(by + py)} ${r1(bx - px)},${r1(by - py)}`
+function measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH) {
+  const isDiamond = nd.shape === 'diamond'
+  const isCylinder = nd.shape === 'cylinder'
+  const padW = isDiamond ? 44 : 22
+  const t = fitLines(nd.title, Math.max(48, bw - padW), TITLE_PX)
+  const n = nd.note ? fitLines(nd.note, Math.max(48, bw - padW), NOTE_PX) : { lines: [], px: NOTE_PX }
+  const textH = TITLE_LH * t.lines.length + (n.lines.length ? 4 + NOTE_LH * n.lines.length : 0)
+  const extraH = isDiamond ? 38 : isCylinder ? 34 : 26
+  const minH = isDiamond ? 68 : isCylinder ? 58 : 52
+  const nh = Math.max(minH, Math.round(textH + extraH))
+  return { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh, textH }
 }
 
-/** Graph layout: arbitrary directed/bidirectional/undirected graph (LR or TB) with cycle handling and animated Bezier flows. */
+function emitNodeShape(shapes, nd, p, m, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH) {
+  const cls = boxCls(nd)
+  const cx = p.x + p.w / 2
+  const cy = p.y + p.h / 2
+  if (nd.shape === 'diamond') {
+    const pts = `${r1(cx)},${r1(p.y)} ${r1(p.x + p.w)},${r1(cy)} ${r1(cx)},${r1(p.y + p.h)} ${r1(p.x)},${r1(cy)}`
+    shapes.push({ kind: 'polygon', points: pts, cls, nodeId: nd.id })
+  } else if (nd.shape === 'cylinder') {
+    const ry = 8
+    const topY = p.y + ry
+    const botY = p.y + p.h - ry
+    const bodyD = `M${r1(p.x)} ${r1(topY)} A${r1(p.w / 2)} ${ry} 0 0 1 ${r1(p.x + p.w)} ${r1(topY)} L${r1(p.x + p.w)} ${r1(botY)} A${r1(p.w / 2)} ${ry} 0 0 1 ${r1(p.x)} ${r1(botY)} Z`
+    const rimD = `M${r1(p.x)} ${r1(topY)} A${r1(p.w / 2)} ${ry} 0 0 0 ${r1(p.x + p.w)} ${r1(topY)}`
+    shapes.push({ kind: 'path', d: bodyD, cls, nodeId: nd.id })
+    shapes.push({ kind: 'path', d: rimD, cls: 'wire', nodeId: nd.id })
+  } else {
+    const rx = nd.shape === 'pill' || nd.shape === 'circle' ? r1(Math.min(p.w, p.h) / 2) : 10
+    shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), rx, cls, nodeId: nd.id })
+  }
+  const cyOffset = nd.shape === 'cylinder' ? 4 : 0
+  const y0 = p.y + cyOffset + (p.h - cyOffset - m.textH) / 2 + 15.5
+  addLines(shapes, cx, y0, m.tl, 'h2', 'middle', TITLE_LH, m.tpx, TITLE_PX, nd.id)
+  if (m.nl.length) addLines(shapes, cx, y0 + TITLE_LH * m.tl.length + 3, m.nl, 'sm', 'middle', NOTE_LH, m.npx, NOTE_PX, nd.id)
+}
+
+/** Graph layout: arbitrary directed/bidirectional/undirected graph (LR/RL/TB/BT) with compound subgraphs, per-subgraph direction, cycle handling, and animated Bezier flows. */
 export function compileGraph(spec) {
   const rawNodes = Array.isArray(spec.nodes) ? spec.nodes : []
   if (rawNodes.length < 2) throw new Error("graph: 'nodes' needs at least 2 items")
   const items = rawNodes.map((n, i) => normItem(n, `n${i + 1}`))
   const ids = items.map((n) => n.id)
   const idSet = new Set(ids)
+
+  const nodeGroup = new Map()
+  items.forEach((nd, i) => {
+    const raw = rawNodes[i]
+    const gid = raw && typeof raw === 'object' && raw.group != null ? String(raw.group) : undefined
+    if (gid) nodeGroup.set(nd.id, gid)
+  })
+
+  const rawGroups = Array.isArray(spec.groups) ? spec.groups : []
+  const groupById = new Map()
+  const normGroups = []
+  for (const g of rawGroups) {
+    if (!g || typeof g !== 'object' || !g.id) continue
+    const ng = {
+      id: String(g.id),
+      title: g.title != null ? String(g.title).trim() : '',
+      parent: g.parent != null ? String(g.parent) : null,
+      direction: g.direction != null ? String(g.direction).trim().toUpperCase() : undefined,
+      transparent: Boolean(g.transparent),
+    }
+    groupById.set(ng.id, ng)
+    normGroups.push(ng)
+  }
+  // Drop dangling parent pointers and keep only groups with at least one descendant node
+  for (const g of normGroups) {
+    if (g.parent && (!groupById.has(g.parent) || g.parent === g.id)) g.parent = null
+  }
+  const hasDescendant = (gid) => {
+    for (const nd of items) {
+      let cur = nodeGroup.get(nd.id)
+      const seen = new Set()
+      while (cur && !seen.has(cur)) {
+        if (cur === gid) return true
+        seen.add(cur)
+        cur = groupById.get(cur)?.parent
+      }
+    }
+    return false
+  }
+  const activeGroups = normGroups.filter((g) => !idSet.has(g.id) && hasDescendant(g.id))
+  const activeGroupIds = new Set(activeGroups.map((g) => g.id))
+  const hasGroups = activeGroups.length > 0
+
+  // Map every node to its nearest active group
+  for (const [nid, gid] of [...nodeGroup.entries()]) {
+    let cur = gid
+    const seen = new Set()
+    while (cur && !activeGroupIds.has(cur) && !seen.has(cur)) {
+      seen.add(cur)
+      cur = groupById.get(cur)?.parent
+    }
+    if (cur && activeGroupIds.has(cur)) nodeGroup.set(nid, cur)
+    else nodeGroup.delete(nid)
+  }
+
+  const entityIdSet = new Set([...ids, ...activeGroupIds])
   const rawEdges = Array.isArray(spec.edges) ? spec.edges : []
   const validEdges = rawEdges
-    .filter((e) => e && typeof e === 'object' && idSet.has(String(e.from)) && idSet.has(String(e.to)))
+    .filter((e) => e && typeof e === 'object' && entityIdSet.has(String(e.from)) && entityIdSet.has(String(e.to)))
     .map((e) => ({
       from: String(e.from),
       to: String(e.to),
@@ -87,143 +172,429 @@ export function compileGraph(spec) {
   const isVertical = dirUpper === 'TB' || dirUpper === 'TD' || dirUpper === 'BT'
   const isReversed = dirUpper === 'RL' || dirUpper === 'BT'
   const direction = isVertical ? 'TB' : 'LR'
-  const hasGroups = Array.isArray(spec.groups) && spec.groups.length > 0
-  const ranks = assignRanks(ids, validEdges)
-  if (validEdges.length === 0 && hasGroups) {
-    const groupOrder = new Map(spec.groups.map((g, gi) => [g.id, gi]))
-    if (spec.groups.length > 1) {
-      items.forEach((it, idx) => {
-        const raw = rawNodes[idx]
-        const gid = raw && typeof raw === 'object' ? raw.group : undefined
-        ranks.set(it.id, gid && groupOrder.has(gid) ? groupOrder.get(gid) : spec.groups.length)
-      })
-    } else if (items.length > 4) {
-      const cols = Math.min(3, Math.ceil(items.length / 3))
-      items.forEach((it, idx) => ranks.set(it.id, idx % cols))
-    }
-  }
-  const maxRank = Math.max(...ranks.values(), 0)
-  const layers = Array.from({ length: maxRank + 1 }, () => [])
-  items.forEach((it) => layers[ranks.get(it.id) ?? 0].push(it))
-
-  const hasReturnArc = validEdges.some((e) => !e.invisible && (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0))
-
-  // Content-driven default width keeps SVG scale near 1.0x in docs columns so text matches Mermaid 16px legibility.
-  let defaultW
-  if (direction === 'LR') {
-    const cols = layers.length
-    defaultW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : cols <= 6 ? 880 : Math.min(1120, cols * 155)
-  } else {
-    const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
-    const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : maxPerRow <= 4 ? 190 : 168
-    defaultW = Math.max(420, Math.min(1040, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + (hasReturnArc ? 96 : 48)))
-  }
-  const W = clampWidth(spec.width, defaultW)
 
   const shapes = []
-  const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
-  const groupPadTop = hasGroups ? 28 : 0
   const pos = new Map()
+  const groupRects = new Map()
   const metrics = new Map()
   const TITLE_PX = 16
   const TITLE_LH = 21
   const NOTE_PX = 13.5
   const NOTE_LH = 18
-
+  let W
   let H
-  if (direction === 'LR') {
-    const cols = layers.length
-    const colGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
-    const bw = Math.max(108, (W - 2 * PAD - (cols - 1) * colGap) / cols)
-    const rowGap = hasGroups ? 26 : 18
-    for (const nd of items) {
-      const t = fitLines(nd.title, bw - 20, TITLE_PX)
-      const n = nd.note ? fitLines(nd.note, bw - 20, NOTE_PX) : { lines: [], px: NOTE_PX }
-      const textH = TITLE_LH * t.lines.length + (n.lines.length ? 4 + NOTE_LH * n.lines.length : 0)
-      const nh = Math.max(52, Math.round(textH + 26))
-      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh, textH })
+  let ranks
+
+  if (!hasGroups) {
+    // Fast flat-graph layout (preserves crisp existing geometry when no subgraphs are present)
+    ranks = assignRanks(ids, validEdges)
+    const maxRank = Math.max(...ranks.values(), 0)
+    const layers = Array.from({ length: maxRank + 1 }, () => [])
+    items.forEach((it) => layers[ranks.get(it.id) ?? 0].push(it))
+
+    const hasReturnArc = validEdges.some((e) => !e.invisible && (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0))
+    let defaultW
+    if (direction === 'LR') {
+      const cols = layers.length
+      defaultW = cols <= 2 ? 540 : cols === 3 ? 680 : cols === 4 ? 780 : cols <= 6 ? 880 : Math.min(1120, cols * 155)
+    } else {
+      const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
+      const idealBw = maxPerRow === 1 ? 260 : maxPerRow === 2 ? 220 : maxPerRow <= 4 ? 190 : 168
+      defaultW = Math.max(420, Math.min(1040, maxPerRow * idealBw + (maxPerRow - 1) * 24 + 2 * PAD + (hasReturnArc ? 96 : 48)))
     }
-    const colHeights = layers.map(
-      (layer) => layer.reduce((acc, nd) => acc + metrics.get(nd.id).h, 0) + rowGap * Math.max(layer.length - 1, 0),
-    )
-    const maxH = Math.max(...colHeights, 52)
-    layers.forEach((layer, ci) => {
-      const visualCol = isReversed ? cols - 1 - ci : ci
-      const x = PAD + visualCol * (bw + colGap)
-      let y = top + groupPadTop + (maxH - colHeights[ci]) / 2
-      for (const nd of layer) {
-        const nh = metrics.get(nd.id).h
-        pos.set(nd.id, { x, y, w: bw, h: nh })
-        y += nh + rowGap
+    W = clampWidth(spec.width, defaultW)
+    const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
+
+    if (direction === 'LR') {
+      const cols = layers.length
+      const colGap = cols <= 2 ? 64 : cols === 3 ? 48 : cols === 4 ? 44 : 36
+      const bw = Math.max(108, (W - 2 * PAD - (cols - 1) * colGap) / cols)
+      const rowGap = 18
+      for (const nd of items) {
+        metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
       }
-    })
-    H = Math.round(top + groupPadTop + maxH + PAD + (hasGroups ? 14 : 0))
+      const colHeights = layers.map(
+        (layer) => layer.reduce((acc, nd) => acc + metrics.get(nd.id).h, 0) + rowGap * Math.max(layer.length - 1, 0),
+      )
+      const maxH = Math.max(...colHeights, 52)
+      layers.forEach((layer, ci) => {
+        const visualCol = isReversed ? cols - 1 - ci : ci
+        const x = PAD + visualCol * (bw + colGap)
+        let y = top + (maxH - colHeights[ci]) / 2
+        for (const nd of layer) {
+          const nh = metrics.get(nd.id).h
+          pos.set(nd.id, { x, y, w: bw, h: nh })
+          y += nh + rowGap
+        }
+      })
+      H = Math.round(top + maxH + PAD)
+    } else {
+      const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
+      const colGap = 24
+      const rowGap = 48
+      const bw = Math.max(120, Math.min(260, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
+      for (const nd of items) {
+        metrics.set(nd.id, measureNodeBox(nd, bw, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
+      }
+      const orderedLayers = isReversed ? [...layers].reverse() : layers
+      let y = top
+      for (const layer of orderedLayers) {
+        const rowH = Math.max(...layer.map((nd) => metrics.get(nd.id).h))
+        const rowW = layer.length * bw + Math.max(layer.length - 1, 0) * colGap
+        let x = (W - rowW) / 2
+        for (const nd of layer) {
+          const nh = metrics.get(nd.id).h
+          pos.set(nd.id, { x, y: y + (rowH - nh) / 2, w: bw, h: nh })
+          x += bw + colGap
+        }
+        y += rowH + rowGap
+      }
+      H = Math.round(y - rowGap + PAD)
+    }
   } else {
-    const maxPerRow = Math.max(...layers.map((l) => l.length), 1)
-    const colGap = 24
-    const rowGap = hasGroups ? 56 : 48
-    const bw = Math.max(120, Math.min(260, (W - 2 * PAD - (maxPerRow - 1) * colGap) / maxPerRow))
+    // Recursive compound-graph layout: every subgraph is laid out in its own bounding box
+    // with its own direction, then placed as an atomic super-node in its parent scope.
+    // This guarantees zero overlapping sibling subgraphs, zero foreign nodes inside a group,
+    // faithful nested subgraphs, and direct edges to/from subgraph boundaries.
+    const leafW = items.length <= 6 ? 174 : items.length <= 14 ? 158 : 144
+    const nodeIndex = new Map(items.map((nd, i) => [nd.id, i]))
     for (const nd of items) {
-      const t = fitLines(nd.title, bw - 22, TITLE_PX)
-      const n = nd.note ? fitLines(nd.note, bw - 22, NOTE_PX) : { lines: [], px: NOTE_PX }
-      const textH = TITLE_LH * t.lines.length + (n.lines.length ? 4 + NOTE_LH * n.lines.length : 0)
-      const nh = Math.max(52, Math.round(textH + 26))
-      metrics.set(nd.id, { tl: t.lines, tpx: t.px, nl: n.lines, npx: n.px, h: nh, textH })
+      metrics.set(nd.id, measureNodeBox(nd, leafW, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH))
     }
-    const orderedLayers = isReversed ? [...layers].reverse() : layers
-    let y = top + groupPadTop
-    for (const layer of orderedLayers) {
-      const rowH = Math.max(...layer.map((nd) => metrics.get(nd.id).h))
-      const rowW = layer.length * bw + Math.max(layer.length - 1, 0) * colGap
-      let x = (W - rowW) / 2
-      for (const nd of layer) {
-        const nh = metrics.get(nd.id).h
-        pos.set(nd.id, { x, y: y + (rowH - nh) / 2, w: bw, h: nh })
-        x += bw + colGap
+
+    const parentOf = (eid) => (activeGroupIds.has(eid) ? (groupById.get(eid)?.parent ?? null) : (nodeGroup.get(eid) ?? null))
+    const isStrictlyInside = (eid, gid) => {
+      if (eid === gid) return false
+      let cur = parentOf(eid)
+      const seen = new Set()
+      while (cur && !seen.has(cur)) {
+        if (cur === gid) return true
+        seen.add(cur)
+        cur = groupById.get(cur)?.parent ?? null
       }
-      y += rowH + rowGap
+      return false
     }
-    H = Math.round(y - rowGap + PAD + (hasGroups ? 14 : 0))
+    const ownerInScope = (eid, scopeId) => {
+      let cur = eid
+      const seen = new Set()
+      while (cur && !seen.has(cur)) {
+        const p = parentOf(cur)
+        if (p === scopeId) return cur
+        seen.add(cur)
+        cur = p
+      }
+      return null
+    }
+    const firstOrder = (eid) => {
+      if (nodeIndex.has(eid)) return nodeIndex.get(eid)
+      let min = Infinity
+      for (const nd of items) {
+        if (isStrictlyInside(nd.id, eid)) min = Math.min(min, nodeIndex.get(nd.id))
+      }
+      return min
+    }
+
+    // Match Mermaid Dagre's subgraph direction rule:
+    // 1. Explicit `direction TB|LR|RL|BT` on the subgraph always wins.
+    // 2. Otherwise, if the subgraph has internal edges and NO external edges directly
+    //    touching its member nodes (only edges targeting the subgraph ID, or standalone),
+    //    Mermaid defaults the nested sub-layout to TB.
+    // 3. Otherwise inherit the parent scope's direction.
+    const resolveGroupDir = (gid, parentDir) => {
+      const grp = groupById.get(gid)
+      if (grp?.direction) return grp.direction
+      let hasInternalEdge = false
+      let hasExternalMemberEdge = false
+      for (const e of validEdges) {
+        const fromIn = isStrictlyInside(e.from, gid)
+        const toIn = isStrictlyInside(e.to, gid)
+        if (fromIn && toIn) hasInternalEdge = true
+        else if ((fromIn && !toIn && e.to !== gid) || (toIn && !fromIn && e.from !== gid)) {
+          hasExternalMemberEdge = true
+        }
+      }
+      if (hasInternalEdge && !hasExternalMemberEdge) return 'TB'
+      return parentDir
+    }
+
+    const layoutScope = (scopeId, parentDir) => {
+      const scopeDirUpper = scopeId === null ? dirUpper : resolveGroupDir(scopeId, parentDir)
+      const scopeVert = scopeDirUpper === 'TB' || scopeDirUpper === 'TD' || scopeDirUpper === 'BT'
+      const scopeRev = scopeDirUpper === 'RL' || scopeDirUpper === 'BT'
+
+      const directNodes = items.filter((nd) => (nodeGroup.get(nd.id) ?? null) === scopeId)
+      const directGroups = activeGroups.filter((g) => (g.parent ?? null) === scopeId)
+      const childLayouts = new Map()
+      for (const g of directGroups) {
+        childLayouts.set(g.id, layoutScope(g.id, scopeDirUpper))
+      }
+
+      const entities = [
+        ...directNodes.map((nd) => ({
+          id: nd.id,
+          isGroup: false,
+          w: leafW,
+          h: metrics.get(nd.id).h,
+          order: firstOrder(nd.id),
+        })),
+        ...directGroups.map((g) => {
+          const inner = childLayouts.get(g.id)
+          const padX = g.transparent ? 0 : 14
+          const padTop = g.transparent ? 0 : g.title ? 30 : 14
+          const padBot = g.transparent ? 0 : 14
+          const titleMinW = !g.transparent && g.title ? Math.ceil(tw(g.title.toUpperCase(), 11.5, true) + 28) : 0
+          const boxW = Math.max(inner.w + 2 * padX, titleMinW)
+          const boxH = inner.h + padTop + padBot
+          return {
+            id: g.id,
+            isGroup: true,
+            group: g,
+            inner,
+            padX,
+            padTop,
+            padBot,
+            w: boxW,
+            h: boxH,
+            order: firstOrder(g.id),
+          }
+        }),
+      ].sort((a, b) => a.order - b.order)
+
+      const entIds = entities.map((e) => e.id)
+      const liftedEdges = []
+      const seenLift = new Set()
+      for (const e of validEdges) {
+        const u = ownerInScope(e.from, scopeId)
+        const v = ownerInScope(e.to, scopeId)
+        if (!u || !v || u === v) continue
+        const key = `${u}->${v}:${e.fallback ? 1 : 0}`
+        if (seenLift.has(key)) continue
+        seenLift.add(key)
+        liftedEdges.push({ from: u, to: v, fallback: e.fallback })
+      }
+
+      const scopeRanks = assignRanks(entIds, liftedEdges)
+      const maxR = Math.max(...scopeRanks.values(), 0)
+      let layers = Array.from({ length: maxR + 1 }, () => [])
+      entities.forEach((ent) => layers[scopeRanks.get(ent.id) ?? 0].push(ent))
+
+      // When an edgeless subgraph explicitly specifies `direction LR` (or `RL`),
+      // the author means lay out its items horizontally left-to-right (not stacked vertically).
+      const explicitDir = scopeId !== null ? groupById.get(scopeId)?.direction : undefined
+      let layoutVert = scopeVert
+      if (liftedEdges.length === 0 && layers.length === 1 && explicitDir) {
+        if (explicitDir === 'LR' || explicitDir === 'RL') layoutVert = true
+      }
+
+      // Wrap very wide edgeless groups (e.g. 6+ sibling items in TB) cleanly into rows of 4
+      if (liftedEdges.length === 0 && layers.length === 1 && layers[0].length >= 6 && layoutVert) {
+        const chunk = 4
+        const wrapped = []
+        for (let i = 0; i < layers[0].length; i += chunk) wrapped.push(layers[0].slice(i, i + chunk))
+        layers = wrapped
+      }
+
+      const isRoot = scopeId === null
+      const mainGap = layoutVert ? (isRoot ? 52 : 42) : isRoot ? 56 : 44
+      const crossGap = layoutVert ? (isRoot ? 26 : 18) : isRoot ? 22 : 16
+      const placed = new Map()
+      let totalW = 0
+      let totalH = 0
+
+      if (!layoutVert) {
+        const cols = scopeRev ? [...layers].reverse() : layers
+        const colWidths = cols.map((col) => Math.max(...col.map((e) => e.w), 0))
+        const colHeights = cols.map((col) => col.reduce((s, e) => s + e.h, 0) + crossGap * Math.max(col.length - 1, 0))
+        totalH = Math.max(...colHeights, 0)
+        let x = 0
+        cols.forEach((col, ci) => {
+          const cw = colWidths[ci]
+          let y = (totalH - colHeights[ci]) / 2
+          for (const ent of col) {
+            placed.set(ent.id, { ent, x: x + (cw - ent.w) / 2, y, w: ent.w, h: ent.h })
+            y += ent.h + crossGap
+          }
+          x += cw + mainGap
+        })
+        totalW = Math.max(0, x - mainGap)
+      } else {
+        const rows = scopeRev ? [...layers].reverse() : layers
+        const rowHeights = rows.map((row) => Math.max(...row.map((e) => e.h), 0))
+        const rowWidths = rows.map((row) => row.reduce((s, e) => s + e.w, 0) + crossGap * Math.max(row.length - 1, 0))
+        totalW = Math.max(...rowWidths, 0)
+        let y = 0
+        rows.forEach((row, ri) => {
+          const rh = rowHeights[ri]
+          let x = (totalW - rowWidths[ri]) / 2
+          for (const ent of row) {
+            placed.set(ent.id, { ent, x, y: y + (rh - ent.h) / 2, w: ent.w, h: ent.h })
+            x += ent.w + crossGap
+          }
+          y += rh + mainGap
+        })
+        totalH = Math.max(0, y - mainGap)
+      }
+
+      // Reserve right-side margin inside a vertical subgraph if it contains a multi-step internal return arc
+      let extraRight = 0
+      if (scopeId !== null && layoutVert && liftedEdges.length > 0) {
+        const hasInternalBackArc = liftedEdges.some((le) => (scopeRanks.get(le.to) ?? 0) < (scopeRanks.get(le.from) ?? 0) - 1)
+        if (hasInternalBackArc) extraRight = 88
+      }
+
+      return { w: totalW + extraRight, h: totalH, placed, scopeRanks, dirUpper: scopeDirUpper, extraRight }
+    }
+
+    const rootLayout = layoutScope(null, dirUpper)
+    ranks = rootLayout.scopeRanks
+    const naturalW = Math.ceil(rootLayout.w + 2 * PAD)
+    W = Math.max(clampWidth(spec.width, Math.min(1400, Math.max(540, naturalW))), naturalW)
+    const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
+    const rootOffsetX = (W - rootLayout.w) / 2
+    const rootOffsetY = top
+
+    const groupDrawOrder = []
+    const scopeDirById = new Map([[null, dirUpper]])
+    const flatten = (layout, ox, oy) => {
+      for (const { ent, x, y, w, h } of layout.placed.values()) {
+        const absX = ox + x
+        const absY = oy + y
+        if (ent.isGroup) {
+          scopeDirById.set(ent.id, ent.inner.dirUpper)
+          groupRects.set(ent.id, { x: absX, y: absY, w, h, group: ent.group })
+          groupDrawOrder.push({ x: absX, y: absY, w, h, group: ent.group })
+          const innerOx = absX + ent.padX + (w - 2 * ent.padX - ent.inner.w) / 2
+          const innerOy = absY + ent.padTop
+          flatten(ent.inner, innerOx, innerOy)
+        } else {
+          pos.set(ent.id, { x: absX, y: absY, w, h })
+        }
+      }
+    }
+    flatten(rootLayout, rootOffsetX, rootOffsetY)
+    // Expose scope direction resolver for edge routing below
+    spec._scopeDirById = scopeDirById
+
+    // Draw visible group frames in outer-to-inner order so nested child frames sit cleanly on top
+    for (const gRect of groupDrawOrder) {
+      if (gRect.group.transparent) continue
+      shapes.push({ kind: 'rect', x: r1(gRect.x), y: r1(gRect.y), w: r1(gRect.w), h: r1(gRect.h), rx: 12, cls: 'soft' })
+      if (gRect.group.title) {
+        shapes.push({
+          kind: 'text',
+          x: r1(gRect.x + 12),
+          y: r1(gRect.y + 18),
+          text: gRect.group.title.toUpperCase(),
+          cls: 'eb',
+        })
+      }
+    }
+    H = Math.round(top + rootLayout.h + PAD)
   }
 
-  // Optional group frames (e.g. from Mermaid `subgraph`) drawn behind edges and nodes
-  if (hasGroups) {
-    const groupNodes = new Map()
-    items.forEach((nd, i) => {
-      const raw = rawNodes[i]
-      const gid = raw && typeof raw === 'object' ? raw.group : undefined
-      if (!gid) return
-      if (!groupNodes.has(gid)) groupNodes.set(gid, [])
-      groupNodes.get(gid).push(nd.id)
-    })
-    for (const grp of spec.groups) {
-      const members = (groupNodes.get(grp.id) ?? []).map((id) => pos.get(id)).filter(Boolean)
-      if (!members.length) continue
-      const padX = 12
-      const padTop = 24
-      const padBot = 12
-      const gx = Math.max(8, Math.min(...members.map((m) => m.x)) - padX)
-      const gy = Math.max(top, Math.min(...members.map((m) => m.y)) - padTop)
-      const gx2 = Math.min(W - 8, Math.max(...members.map((m) => m.x + m.w)) + padX)
-      const gy2 = Math.max(...members.map((m) => m.y + m.h)) + padBot
-      shapes.push({ kind: 'rect', x: r1(gx), y: r1(gy), w: r1(gx2 - gx), h: r1(gy2 - gy), rx: 12, cls: 'soft' })
-      if (grp.title) {
-        shapes.push({ kind: 'text', x: r1(gx + 12), y: r1(gy + 16), text: String(grp.title).toUpperCase(), cls: 'eb' })
+  // Compute global content bounds AFTER all nodes and groups are placed so outer return arcs never cut through boxes
+  const rectOf = (id) => pos.get(id) ?? groupRects.get(id)
+  const allRects = [...pos.values(), ...[...groupRects.values()].filter((g) => !g.group.transparent)]
+  const maxBottom = allRects.length ? Math.max(...allRects.map((r) => r.y + r.h)) : H - PAD
+  const maxRight = allRects.length ? Math.max(...allRects.map((r) => r.x + r.w)) : W - PAD
+
+  // Detect direct opposite-direction edge pairs (e.g. `Agent1 --> Process` + `Process -.-> Agent1`)
+  const visibleEdges = validEdges.filter((e) => !e.invisible && rectOf(e.from) && rectOf(e.to))
+  const hasEdgeKey = new Set(visibleEdges.map((e) => `${e.from}->${e.to}`))
+
+  // Helper: check if any non-endpoint node blocks the straight corridor between rects a and b
+  const hasBlockerBetween = (a, b, fromId, toId) => {
+    const minX = Math.min(a.x + a.w, b.x + b.w)
+    const maxX = Math.max(a.x, b.x)
+    const minY = Math.min(a.y, b.y)
+    const maxY = Math.max(a.y + a.h, b.y + b.h)
+    const minYVert = Math.min(a.y + a.h, b.y + b.h)
+    const maxYVert = Math.max(a.y, b.y)
+    const minXVert = Math.min(a.x, b.x)
+    const maxXVert = Math.max(a.x + a.w, b.x + b.w)
+    const horizSeparated = maxX >= minX - 2
+    const vertSeparated = maxYVert >= minYVert - 2
+    for (const [nid, nr] of pos.entries()) {
+      if (nid === fromId || nid === toId) continue
+      // Ignore member nodes inside the source/target compound group itself
+      if (groupRects.has(fromId)) {
+        const g = groupRects.get(fromId)
+        if (nr.x >= g.x - 1 && nr.x + nr.w <= g.x + g.w + 1 && nr.y >= g.y - 1 && nr.y + nr.h <= g.y + g.h + 1) continue
       }
-      H = Math.max(H, Math.round(gy2 + PAD))
+      if (groupRects.has(toId)) {
+        const g = groupRects.get(toId)
+        if (nr.x >= g.x - 1 && nr.x + nr.w <= g.x + g.w + 1 && nr.y >= g.y - 1 && nr.y + nr.h <= g.y + g.h + 1) continue
+      }
+      if (horizSeparated) {
+        if (nr.x + nr.w > minX + 4 && nr.x < maxX - 4 && nr.y + nr.h > minY + 4 && nr.y < maxY - 4) return true
+      } else if (vertSeparated) {
+        if (nr.y + nr.h > minYVert + 4 && nr.y < maxYVert - 4 && nr.x + nr.w > minXVert + 4 && nr.x < maxXVert - 4) return true
+      }
     }
+    return false
+  }
+
+  // Helper: find the lowest common ancestor scope of two entity IDs and its layout direction
+  const scopeDirMap = spec._scopeDirById
+  if (spec._scopeDirById) delete spec._scopeDirById
+  const ancestorChain = (eid) => {
+    const chain = []
+    let cur = activeGroupIds.has(eid) ? (groupById.get(eid)?.parent ?? null) : (nodeGroup.get(eid) ?? null)
+    const seen = new Set()
+    while (cur !== null && !seen.has(cur)) {
+      chain.push(cur)
+      seen.add(cur)
+      cur = groupById.get(cur)?.parent ?? null
+    }
+    chain.push(null)
+    return chain
+  }
+  const commonScopeOf = (aId, bId) => {
+    if (!hasGroups) return null
+    const setA = new Set(ancestorChain(aId))
+    for (const s of ancestorChain(bId)) {
+      if (setA.has(s)) return s
+    }
+    return null
   }
 
   const edges = []
-  const maxBottom = H - PAD
   let backIdx = 0
   const defaultArrow = spec.arrow ?? 'forward'
-  const visibleEdges = validEdges.filter((e) => !e.invisible)
+
   visibleEdges.forEach((e, idx) => {
-    const a = pos.get(e.from)
-    const b = pos.get(e.to)
-    const isReturnArc = (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0)
-    const st = resolveEdgeStyle({ ...e, animate: e.animate ?? spec.animate }, defaultArrow, isReturnArc)
+    const a = rectOf(e.from)
+    const b = rectOf(e.to)
+    const isPaired = hasEdgeKey.has(`${e.to}->${e.from}`)
+    const horizRight = b.x >= a.x + a.w - 2
+    const horizLeft = a.x >= b.x + b.w - 2
+    const vertDown = b.y >= a.y + a.h - 2
+    const vertUp = a.y >= b.y + b.h - 2
+    const blocked = hasBlockerBetween(a, b, e.from, e.to)
+    const adjacentPair = isPaired && !blocked
+
+    // Determine effective flow direction for this edge's lowest common scope
+    const lcaScope = commonScopeOf(e.from, e.to)
+    const edgeDirUpper = scopeDirMap?.get(lcaScope) ?? dirUpper
+    const edgeVert = edgeDirUpper === 'TB' || edgeDirUpper === 'TD' || edgeDirUpper === 'BT'
+    const edgeRev = edgeDirUpper === 'RL' || edgeDirUpper === 'BT'
+    const edgeAxis = edgeVert ? 'TB' : 'LR'
+
+    // Determine whether this edge should take an outer/side return arc (cycle back-edge across non-adjacent layers)
+    let isLongReturnArc = false
+    if (!adjacentPair) {
+      if (!hasGroups) {
+        isLongReturnArc = (ranks.get(e.to) ?? 0) <= (ranks.get(e.from) ?? 0)
+      } else {
+        const sameSpanBackLR = edgeAxis === 'LR' && ((!edgeRev && horizLeft) || (edgeRev && horizRight)) && blocked
+        const sameSpanBackTB = edgeAxis === 'TB' && ((!edgeRev && vertUp) || (edgeRev && vertDown)) && blocked
+        const selfSame = !horizRight && !horizLeft && !vertDown && !vertUp
+        isLongReturnArc = sameSpanBackLR || sameSpanBackTB || selfSame
+      }
+    }
+
+    const isBackVisual = isLongReturnArc || Boolean(e.fallback)
+    const st = resolveEdgeStyle({ ...e, animate: e.animate ?? spec.animate }, defaultArrow, isBackVisual)
     const hasEndArrow = st.hasEndArrow
     const hasStartArrow = st.hasStartArrow
     const arrCls = st.arrCls
@@ -233,28 +604,88 @@ export function compileGraph(spec) {
     const startInset = hasStartArrow ? 7 : 0
     const endInset = hasEndArrow ? 7 : 0
 
-    if (direction === 'LR') {
-      if (isReturnArc) {
-        const sx = a.x + a.w / 2
+    if (isLongReturnArc && edgeAxis === 'LR') {
+      const sx = a.x + a.w / 2
+      const sy = a.y + a.h + startInset
+      const ex = b.x + b.w / 2
+      const ey = b.y + b.h + endInset
+      const scopeBox = lcaScope ? groupRects.get(lcaScope) : null
+      const baseBot = scopeBox ? scopeBox.y + scopeBox.h : maxBottom
+      const arcY = baseBot + 30 + backIdx * 26
+      backIdx++
+      d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(arcY)}, ${r1(ex)} ${r1(arcY)}, ${r1(ex)} ${r1(ey)}`
+      mx = (sx + ex) / 2
+      my = arcY - 6
+      startTip = [sx, a.y + a.h + 1]
+      startDir = [0, -1]
+      endTip = [ex, b.y + b.h + 1]
+      endDir = [0, -1]
+      H = Math.max(H, Math.round(arcY + 20))
+    } else if (isLongReturnArc && edgeAxis === 'TB') {
+      const sx = a.x + a.w + startInset
+      const sy = a.y + a.h / 2
+      const ex = b.x + b.w + endInset
+      const ey = b.y + b.h / 2
+      const scopeBox = lcaScope ? groupRects.get(lcaScope) : null
+      const arcX = scopeBox
+        ? Math.min(scopeBox.x + scopeBox.w - 36, Math.max(sx, ex) + 56)
+        : Math.max(maxRight + 32, Math.max(sx, ex) + 42) + backIdx * 24
+      backIdx++
+      d = `M${r1(sx)} ${r1(sy)} C ${r1(arcX)} ${r1(sy)}, ${r1(arcX)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
+      mx = arcX - 8
+      my = (sy + ey) / 2
+      startTip = [a.x + a.w + 1, sy]
+      startDir = [-1, 0]
+      endTip = [b.x + b.w + 1, ey]
+      endDir = [-1, 0]
+      W = Math.max(W, Math.round(arcX + 24))
+    } else {
+      // Scope-aware geometric routing: follow the common scope's primary flow axis whenever
+      // endpoints are separated along it, so diagonal fan-out arrows in TB enter top edges
+      // cleanly and diagonal fan-out arrows in LR enter left edges cleanly.
+      const acx = a.x + a.w / 2
+      const acy = a.y + a.h / 2
+      const bcx = b.x + b.w / 2
+      const bcy = b.y + b.h / 2
+      const preferVert = edgeVert
+        ? vertDown || vertUp
+        : (vertDown || vertUp) && !(horizRight || horizLeft)
+
+      if (preferVert && vertDown) {
+        const xOff = adjacentPair ? -12 : 0
+        const sx = acx + xOff
         const sy = a.y + a.h + startInset
-        const ex = b.x + b.w / 2
-        const ey = b.y + b.h + endInset
-        const arcY = maxBottom + 36 + backIdx * 28
-        backIdx++
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(arcY)}, ${r1(ex)} ${r1(arcY)}, ${r1(ex)} ${r1(ey)}`
+        const ex = bcx + xOff
+        const ey = b.y - endInset
+        const dy = Math.max(Math.abs(ey - sy) * 0.48, 18)
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy + dy)}, ${r1(ex)} ${r1(ey - dy)}, ${r1(ex)} ${r1(ey)}`
         mx = (sx + ex) / 2
-        my = arcY - 6
+        my = (sy + ey) / 2
         startTip = [sx, a.y + a.h + 1]
         startDir = [0, -1]
+        endTip = [ex, b.y - 1]
+        endDir = [0, 1]
+      } else if (preferVert && vertUp) {
+        const xOff = adjacentPair ? 12 : 0
+        const sx = acx + xOff
+        const sy = a.y - startInset
+        const ex = bcx + xOff
+        const ey = b.y + b.h + endInset
+        const dy = Math.max(Math.abs(ey - sy) * 0.48, 18)
+        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy - dy)}, ${r1(ex)} ${r1(ey + dy)}, ${r1(ex)} ${r1(ey)}`
+        mx = (sx + ex) / 2
+        my = (sy + ey) / 2
+        startTip = [sx, a.y - 1]
+        startDir = [0, 1]
         endTip = [ex, b.y + b.h + 1]
         endDir = [0, -1]
-        H = Math.max(H, Math.round(arcY + 18))
-      } else if (isReversed) {
+      } else if (horizLeft) {
+        const yOff = adjacentPair ? 11 : 0
         const sx = a.x - startInset
-        const sy = a.y + a.h / 2
+        const sy = acy + yOff
         const ex = b.x + b.w + endInset
-        const ey = b.y + b.h / 2
-        const dx = Math.max(Math.abs(ex - sx) * 0.48, 24)
+        const ey = bcy + yOff
+        const dx = Math.max(Math.abs(ex - sx) * 0.48, 22)
         d = `M${r1(sx)} ${r1(sy)} C ${r1(sx - dx)} ${r1(sy)}, ${r1(ex + dx)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
         mx = (sx + ex) / 2
         my = (sy + ey) / 2
@@ -263,11 +694,12 @@ export function compileGraph(spec) {
         endTip = [b.x + b.w + 1, ey]
         endDir = [-1, 0]
       } else {
+        const yOff = adjacentPair ? -11 : 0
         const sx = a.x + a.w + startInset
-        const sy = a.y + a.h / 2
+        const sy = acy + yOff
         const ex = b.x - endInset
-        const ey = b.y + b.h / 2
-        const dx = Math.max(Math.abs(ex - sx) * 0.48, 24)
+        const ey = bcy + yOff
+        const dx = Math.max(Math.abs(ex - sx) * 0.48, 22)
         d = `M${r1(sx)} ${r1(sy)} C ${r1(sx + dx)} ${r1(sy)}, ${r1(ex - dx)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
         mx = (sx + ex) / 2
         my = (sy + ey) / 2
@@ -275,48 +707,6 @@ export function compileGraph(spec) {
         startDir = [-1, 0]
         endTip = [b.x - 1, ey]
         endDir = [1, 0]
-      }
-    } else {
-      if (isReturnArc) {
-        const sx = a.x + a.w + startInset
-        const sy = a.y + a.h / 2
-        const ex = b.x + b.w + endInset
-        const ey = b.y + b.h / 2
-        const arcX = Math.min(W - PAD - 12, Math.max(sx, ex) + 46 + backIdx * 24)
-        backIdx++
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(arcX)} ${r1(sy)}, ${r1(arcX)} ${r1(ey)}, ${r1(ex)} ${r1(ey)}`
-        mx = arcX - 8
-        my = (sy + ey) / 2
-        startTip = [a.x + a.w + 1, sy]
-        startDir = [-1, 0]
-        endTip = [b.x + b.w + 1, ey]
-        endDir = [-1, 0]
-      } else if (isReversed) {
-        const sx = a.x + a.w / 2
-        const sy = a.y - startInset
-        const ex = b.x + b.w / 2
-        const ey = b.y + b.h + endInset
-        const dy = Math.max(Math.abs(ey - sy) * 0.48, 20)
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy - dy)}, ${r1(ex)} ${r1(ey + dy)}, ${r1(ex)} ${r1(ey)}`
-        mx = (sx + ex) / 2
-        my = (sy + ey) / 2
-        startTip = [sx, a.y - 1]
-        startDir = [0, 1]
-        endTip = [ex, b.y + b.h + 1]
-        endDir = [0, -1]
-      } else {
-        const sx = a.x + a.w / 2
-        const sy = a.y + a.h + startInset
-        const ex = b.x + b.w / 2
-        const ey = b.y - endInset
-        const dy = Math.max(Math.abs(ey - sy) * 0.48, 20)
-        d = `M${r1(sx)} ${r1(sy)} C ${r1(sx)} ${r1(sy + dy)}, ${r1(ex)} ${r1(ey - dy)}, ${r1(ex)} ${r1(ey)}`
-        mx = (sx + ex) / 2
-        my = (sy + ey) / 2
-        startTip = [sx, a.y + a.h + 1]
-        startDir = [0, -1]
-        endTip = [ex, b.y - 1]
-        endDir = [0, 1]
       }
     }
 
@@ -372,13 +762,36 @@ export function compileGraph(spec) {
   const nodes = items.map((nd, idx) => {
     const p = pos.get(nd.id)
     const m = metrics.get(nd.id)
-    const y0 = p.y + (p.h - m.textH) / 2 + 15.5
-    shapes.push({ kind: 'rect', x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), rx: 10, cls: boxCls(nd), nodeId: nd.id })
-    addLines(shapes, p.x + p.w / 2, y0, m.tl, 'h2', 'middle', TITLE_LH, m.tpx, TITLE_PX, nd.id)
-    if (m.nl.length) addLines(shapes, p.x + p.w / 2, y0 + TITLE_LH * m.tl.length + 3, m.nl, 'sm', 'middle', NOTE_LH, m.npx, NOTE_PX, nd.id)
+    emitNodeShape(shapes, nd, p, m, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH)
     return { ...nd, index: idx, x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), connectedNodeIds: [], connectedEdgeIndices: [] }
   })
 
   finalizeConnections(nodes, edges)
+  // Also connect group-endpoint edges to each group's member nodes for interactive hover/step highlight
+  if (hasGroups) {
+    const descendantsOf = (gid) =>
+      nodes.filter((nd) => {
+        let cur = nodeGroup.get(nd.id)
+        const seen = new Set()
+        while (cur && !seen.has(cur)) {
+          if (cur === gid) return true
+          seen.add(cur)
+          cur = groupById.get(cur)?.parent
+        }
+        return false
+      })
+    for (const e of edges) {
+      if (activeGroupIds.has(e.from)) {
+        for (const nd of descendantsOf(e.from)) {
+          if (!nd.connectedEdgeIndices.includes(e.index)) nd.connectedEdgeIndices.push(e.index)
+        }
+      }
+      if (activeGroupIds.has(e.to)) {
+        for (const nd of descendantsOf(e.to)) {
+          if (!nd.connectedEdgeIndices.includes(e.index)) nd.connectedEdgeIndices.push(e.index)
+        }
+      }
+    }
+  }
   return { type: 'graph', width: W, height: H, label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges, stepMode: 'nodes', theme: spec.theme }
 }

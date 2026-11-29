@@ -521,3 +521,105 @@ test('animation flow matches arrow direction across all YAML directions, arrow m
   assertArrowAnimationAlignment(`type: timeline\ndirection: RL\nevents: [Start, Middle, End]`, 'yaml-timeline-RL')
   assertArrowAnimationAlignment(`type: block\ncolumns: 2\nblocks:\n  - { id: a, title: A }\n  - { id: b, title: B }\nedges:\n  - { from: a, to: b, arrow: reverse }`, 'yaml-block-reverse')
 })
+
+test('compound subgraphs: disjoint boxes never overlap, subgraph-ID edges create no phantom nodes, nested/transparent/direction TB work', () => {
+  // 1. Disjoint sibling subgraphs (Single Agent vs Multi-Agent Team)
+  const singleVsMulti = `graph TB
+    subgraph Single["🤖 Single Agent"]
+      direction TB
+      A1["Agent()"] --> T1[Task]
+    end
+    subgraph Multi["👥 Multi-Agent Team"]
+      direction TB
+      AT["AgentTeam()"]
+      AT --> AG1[Agent 1]
+      AT --> AG2[Agent 2]
+      AT --> AG3[Agent 3]
+    end`
+  const svmScene = compileDiagram(mermaidToDiagram(singleVsMulti))
+  const svmGroups = svmScene.shapes.filter((s) => s.kind === 'rect' && s.cls === 'soft')
+  assert.equal(svmGroups.length, 2, 'two visible sibling group boxes')
+  const [g0, g1] = svmGroups
+  const overlapX = Math.min(g0.x + g0.w, g1.x + g1.w) - Math.max(g0.x, g1.x)
+  const overlapY = Math.min(g0.y + g0.h, g1.y + g1.h) - Math.max(g0.y, g1.y)
+  assert.ok(overlapX <= 0 || overlapY <= 0, `sibling subgraphs must not overlap: ${JSON.stringify(svmGroups)}`)
+
+  // 2. Subgraph-ID edges + per-subgraph direction TB inside LR (AgentTeam)
+  const agentTeam = `flowchart LR
+    subgraph AgentTeam["AgentTeam"]
+      direction TB
+      A1["Agent 1"]
+      A2["Agent 2"]
+      A3["Agent 3"]
+    end
+    Input["Input"] --> AgentTeam
+    AgentTeam --> Output["Output"]
+    A1 --> A2
+    A2 --> A3`
+  const atSpec = mermaidToDiagram(agentTeam)
+  assert.ok(!atSpec.nodes.some((n) => n.id === 'AgentTeam'), 'AgentTeam must not become a phantom node')
+  assert.equal(atSpec.groups[0].direction, 'TB')
+  const atScene = compileDiagram(atSpec)
+  const byId = Object.fromEntries(atScene.nodes.map((n) => [n.id, n]))
+  assert.ok(byId.Input.x < byId.A1.x && byId.A1.x < byId.Output.x, 'Input left of AgentTeam left of Output')
+  assert.ok(byId.A1.y < byId.A2.y && byId.A2.y < byId.A3.y, 'A1 -> A2 -> A3 stacked vertically inside TB subgraph')
+
+  // 3. Forward-referenced transparent subgraphs + pills + parallel opposite return edge (Agent Architecture)
+  const agentArch = `graph LR
+    Start([▶ Start]) --> Agent1
+    Agent1 --> Process[⚙ Process]
+    Process --> Agent2
+    Agent2 --> Output([✓ Output])
+    Process -.-> Agent1
+    subgraph Agent1[ ]
+      Task1[Task] --- AgentIcon1[AI Agent]
+      AgentIcon1 --- Tools1[Tools]
+    end
+    subgraph Agent2[ ]
+      Task2[Task] --- AgentIcon2[AI Agent]
+      AgentIcon2 --- Tools2[Tools]
+    end
+    classDef transparent fill:none,stroke:none
+    class Agent1,Agent2 transparent`
+  const archSpec = mermaidToDiagram(agentArch)
+  assert.ok(!archSpec.nodes.some((n) => n.id === 'Agent1' || n.id === 'Agent2'), 'no phantom Agent1/Agent2 nodes')
+  assert.equal(archSpec.groups.every((g) => g.transparent === true), true, 'both groups marked transparent')
+  assert.equal(archSpec.nodes.find((n) => n.id === 'Start').shape, 'pill')
+  const archScene = compileDiagram(archSpec)
+  assert.equal(archScene.shapes.filter((s) => s.kind === 'rect' && s.cls === 'soft').length, 0, 'transparent subgraphs draw no visible frame')
+  const aById = Object.fromEntries(archScene.nodes.map((n) => [n.id, n]))
+  assert.ok(aById.Task1.y < aById.AgentIcon1.y && aById.AgentIcon1.y < aById.Tools1.y, 'isolated subgraph stacks vertically like Mermaid')
+  assert.ok(aById.Start.x < aById.AgentIcon1.x && aById.AgentIcon1.x < aById.Process.x && aById.Process.x < aById.AgentIcon2.x && aById.AgentIcon2.x < aById.Output.x)
+
+  // 4. Nested subgraphs preserved with proper containment (Core Components)
+  const nested = `graph TB
+    subgraph Dev["Development"]
+      subgraph S["Single"]
+        A[Agent]
+      end
+      subgraph T["Team"]
+        B[AgentTeam]
+      end
+    end
+    A --> B`
+  const nestedSpec = mermaidToDiagram(nested)
+  assert.equal(nestedSpec.groups.length, 3, 'outer + two inner nested groups preserved')
+  assert.equal(nestedSpec.groups.find((g) => g.id === 'S').parent, 'Dev')
+  const nestedScene = compileDiagram(nestedSpec)
+  const nestedFrames = nestedScene.shapes.filter((s) => s.kind === 'rect' && s.cls === 'soft')
+  assert.equal(nestedFrames.length, 3)
+
+  // 5. Subgraph-ID repeated with label + internal cycle (Workflow Discussion)
+  const discussion = `graph LR
+    Request[User Request] --> Discussion[Discussion]
+    subgraph Discussion["Discussion"]
+      A1[Agent 1] --> A2[Agent 2]
+      A2 --> A3[Agent 3]
+      A3 -.next round.-> A1
+    end
+    Discussion --> Output[Final Output]`
+  const discSpec = mermaidToDiagram(discussion)
+  assert.ok(!discSpec.nodes.some((n) => n.id === 'Discussion'), 'duplicate Discussion node removed')
+  const discScene = compileDiagram(discSpec)
+  assert.ok(discScene.nodes.length === 5)
+})
