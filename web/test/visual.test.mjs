@@ -293,3 +293,17 @@ test('sceneToSvg emits reduced-motion-safe SMIL animateMotion dots and README CL
     rmSync(tmp, { recursive: true, force: true })
   }
 })
+
+test('mermaidToDiagram preserves ampersands inside node labels while still splitting top-level fan-in/fan-out', () => {
+  const src = `graph LR
+    subgraph "Windows Setup Flow"
+      A[Python Install] & B[Node.js] --> C[Network & Firewall]
+      C --> D["Auth & Secrets"]
+    end`
+  const parsed = parseDiagramSpec(src)
+  assert.equal(parsed.ok, true)
+  assert.equal(parsed.spec.nodes.length, 4)
+  assert.equal(parsed.spec.nodes.find((n) => n.id === 'C')?.title, 'Network & Firewall')
+  assert.equal(parsed.spec.nodes.find((n) => n.id === 'D')?.title, 'Auth & Secrets')
+  assert.equal(parsed.spec.edges.length, 3)
+})

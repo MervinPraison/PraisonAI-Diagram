@@ -289,6 +289,34 @@ function splitEdgeChain(line) {
   return { tokens }
 }
 
+/** Split on `&` only at top level (outside quotes and node label brackets `[]`, `()`, `{}`). */
+function splitTopLevelAmpersand(text) {
+  const parts = []
+  let buf = ''
+  let quote = null
+  let bracket = 0
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (quote) {
+      buf += ch
+      if (ch === '\\' && quote === '"' && i + 1 < text.length) { buf += text[++i]; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'") { quote = ch; buf += ch; continue }
+    if (ch === '[' || ch === '(' || ch === '{') { bracket++; buf += ch; continue }
+    if (ch === ']' || ch === ')' || ch === '}') { bracket = Math.max(0, bracket - 1); buf += ch; continue }
+    if (ch === '&' && bracket === 0) {
+      if (buf.trim()) parts.push(buf.trim())
+      buf = ''
+      continue
+    }
+    buf += ch
+  }
+  if (buf.trim()) parts.push(buf.trim())
+  return parts
+}
+
 function parseFlowchart(lines, dirRaw) {
   const upper = dirRaw.toUpperCase()
   if (!FLOW_SUPPORTED_DIRS.has(upper)) return null
@@ -374,8 +402,8 @@ function parseFlowchart(lines, dirRaw) {
         const edge = chain[i + 1]
         const right = chain[i + 2]
         if (left.kind !== 'node' || edge.kind !== 'edge' || right.kind !== 'node') return null
-        const leftParts = left.text.split(/\s*&\s*/)
-        const rightParts = right.text.split(/\s*&\s*/)
+        const leftParts = splitTopLevelAmpersand(left.text)
+        const rightParts = splitTopLevelAmpersand(right.text)
         const leftNodes = leftParts.map((s) => ensureNode(parseNodeToken(s)))
         const rightNodes = rightParts.map((s) => ensureNode(parseNodeToken(s)))
         if (leftNodes.some((x) => !x) || rightNodes.some((x) => !x)) return null
