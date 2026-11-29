@@ -8,6 +8,8 @@ on:
       - 'aiui.yaml'
       - 'CNAME'
       - '.github/workflows/deploy-pages.yml'
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +36,7 @@ jobs:
       - name: Install PraisonAIUI
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "git+https://github.com/MervinPraison/PraisonAIUI.git@main"
+          python -m pip install --upgrade "aiui>=0.3.189"
 
       - name: Validate and build docs site
         run: |
