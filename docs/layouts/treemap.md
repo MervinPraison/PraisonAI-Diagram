@@ -21,6 +21,33 @@ treemap-beta
     "Web Component": 18
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: treemap
+title: Bundle Breakdown
+groups:
+  - title: Layouts
+    children:
+      - { title: Flow & Graph, value: 42 }
+      - { title: Charts, value: 34 }
+      - { title: Engineering, value: 28 }
+  - title: Core Runtime
+    children:
+      - { title: Importers, value: 24 }
+      - { title: Web Component, value: 18 }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `treemap` |
+| `groups` | Yes *(or `items`)* | List of `{ title, children: [{ title, value }] }` sections (flat `items: [{ title, value, group? }]` also supported) |
+| `title` | No | Chart heading |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

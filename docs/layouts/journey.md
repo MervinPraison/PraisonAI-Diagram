@@ -20,6 +20,28 @@ journey
     Step through live: 5: Reader
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: journey
+title: Authoring a Diagram
+steps:
+  - { title: Paste Mermaid block, section: Write, score: 5, actors: [Author] }
+  - { title: Preview live SVG, section: Write, score: 5, actors: [Author] }
+  - { title: Deploy static site, section: Publish, score: 4, actors: [Author, CI] }
+  - { title: Step through live, section: Publish, score: 5, actors: [Reader] }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `journey` |
+| `steps` | Yes | List of `{ title, score (1..5), section?, actors? }` |
+| `title` | No | Journey title |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

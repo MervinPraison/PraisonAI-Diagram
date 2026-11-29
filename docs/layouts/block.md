@@ -1,11 +1,11 @@
 ---
 title: Block Diagram
-description: Column-grid architecture blocks with spans, spacers, and connectors.
+description: Column-grid architecture blocks with spans, spacers, and directional connectors.
 ---
 
 # Block Diagram
 
-Column-grid architecture blocks with spans, spacers, and connectors.
+Column-grid architecture blocks with spans, spacers, and directional connectors.
 
 ## Mermaid Example (`block-beta`)
 
@@ -15,8 +15,34 @@ block-beta
   a["Browser Client"]:2 b["Edge CDN"]
   space c["API Gateway"]:2
   a --> c
-  b --> c
+  b <--> c
 ```
+
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: block
+columns: 3
+blocks:
+  - { id: a, title: Browser Client, span: 2 }
+  - { id: b, title: Edge CDN, span: 1 }
+  - { space: true, span: 1 }
+  - { id: c, title: API Gateway, span: 2 }
+edges:
+  - { from: a, to: c, arrow: forward }
+  - { from: b, to: c, arrow: both }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `block` |
+| `blocks` | Yes | Grid cells `{ id, title, span? }` or `{ space: true, span? }` |
+| `columns` | No | Grid column count (`1`–`8`, default `3`) |
+| `edges` | No | Connectors `{ from, to, arrow?, reverse?, bidirectional?, undirected?, animate? }` |
 
 ## Interactivity
 

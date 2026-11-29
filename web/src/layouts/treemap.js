@@ -22,7 +22,17 @@ function partitionRects(items, x, y, w, h, horizontal) {
 
 /** Treemap layout: proportional nested rectangles with category headers and values. */
 export function compileTreemap(spec) {
-  const groups = Array.isArray(spec.groups) ? spec.groups : []
+  let groups = Array.isArray(spec.groups) ? spec.groups : []
+  if (groups.length < 1 && Array.isArray(spec.items) && spec.items.length > 0) {
+    const byGrp = new Map()
+    for (const it of spec.items) {
+      if (!it || typeof it !== 'object') continue
+      const gname = String(it.group || spec.title || 'Items')
+      if (!byGrp.has(gname)) byGrp.set(gname, { title: gname, children: [] })
+      byGrp.get(gname).children.push(it)
+    }
+    groups = [...byGrp.values()]
+  }
   if (groups.length < 1) throw new Error("treemap: 'groups' needs at least 1 section or item")
 
   const normGroups = groups.map((g, gi) => {

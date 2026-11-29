@@ -17,6 +17,34 @@ radar-beta
   curve l["Legacy"]{s: 60, b: 40, a: 70, d: 65, e: 55}
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: radar
+title: Engine Comparison
+max: 100
+axes:
+  - { id: s, title: Speed }
+  - { id: b, title: Bundle }
+  - { id: a, title: A11y }
+  - { id: d, title: Dark Mode }
+  - { id: e, title: Export }
+curves:
+  - { id: p, title: PraisonAI Diagram, values: [95, 96, 92, 98, 94] }
+  - { id: l, title: Legacy, values: [60, 40, 70, 65, 55] }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `radar` |
+| `axes` | Yes | 3+ metrics (`{ id, title }`) |
+| `curves` | Yes | 1+ series (`{ title, values: [...] }`) |
+| `min` / `max` | No | Optional radial scale bounds |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

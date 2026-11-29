@@ -19,6 +19,31 @@ kanban
     t3[WordPress plugin]@{ ticket: "D-10", priority: "High" }
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: kanban
+columns:
+  - title: Backlog
+    tasks:
+      - { title: Add custom theme, ticket: D-12, priority: Medium }
+  - title: In Progress
+    tasks:
+      - { title: Ship 24 layouts, ticket: D-14, assigned: Core, priority: High }
+  - title: Released
+    tasks:
+      - { title: WordPress plugin, ticket: D-10, priority: High }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `kanban` |
+| `columns` | Yes | List of `{ title, tasks: [{ title, ticket?, assigned?, priority? }] }` |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

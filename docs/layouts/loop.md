@@ -58,7 +58,8 @@ nodes:
 |---|---|---|
 | `type` | Yes | Must be `loop` |
 | `label` | Yes | Accessible 1-sentence summary |
-| `nodes` | Yes | 2–8 stages arranged clockwise from top |
+| `nodes` | Yes | 3–8 stages arranged around the orbit starting from 12 o'clock |
+| `direction` | No | `cw` *(default: clockwise)* or `ccw` *(counter-clockwise; shorthand `reverse: true`)* — reverses both node order and orbiting pulse |
 | `center` | No | 1–3 short lines shown inside the orbit |
 | `center_eyebrow` | No | Small uppercase eyebrow above `center` |
 | `radius` | No | Optional orbit radius in px |

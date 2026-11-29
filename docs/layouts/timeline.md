@@ -44,6 +44,31 @@ events:
   - { title: after_agent, note: "reply ready" }
 ```
 
+## Direction & Arrow Options
+
+Set `direction: RL` to run the timeline right-to-left, or customize connectors with `arrow` (`forward`, `reverse`, `both`, `none`) and `animate` (`auto`, `forward`, `reverse`, `both`, `none`). See [Arrows, Directions & Animation](../guides/arrows-and-directions.md) for all modes.
+
+```yaml
+type: timeline
+label: Release milestones flowing right-to-left.
+direction: RL
+arrow: forward
+events:
+  - { title: "v1.0", note: "Initial launch" }
+  - { title: "v2.0", note: "Plugin API", highlight: true }
+  - { title: "v3.0", note: "24 Mermaid types" }
+```
+
+### Equivalent Mermaid Syntax
+
+```mermaid
+timeline
+  title Release History
+  v1.0 : Initial launch
+  v2.0 : Plugin API
+  v3.0 : 24 Mermaid types
+```
+
 ## Field Reference
 
 | Field | Required | Description |
@@ -51,4 +76,7 @@ events:
 | `type` | Yes | Must be `timeline` |
 | `label` | Yes | Accessible 1-sentence summary |
 | `events` | Yes | 2–10 ordered event items (`{ title, note?, highlight?, description?, code? }`) |
+| `direction` | No | `LR` *(default)* or `RL` — arrows and pulses automatically follow the rail direction |
+| `arrow` | No | `forward` *(default)*, `reverse`, `both`, or `none` |
+| `animate` | No | `auto` *(matches arrow)*, `forward`, `reverse`, `both`, or `none` |
 | `eyebrow` | No | Uppercase header over the rail |

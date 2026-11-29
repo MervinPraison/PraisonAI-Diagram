@@ -24,6 +24,35 @@ erDiagram
   }
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: er
+entities:
+  - id: USER
+    title: USER
+    fields:
+      - { type: int, name: id, key: PK }
+      - { type: string, name: handle }
+  - id: DIAGRAM
+    title: DIAGRAM
+    fields:
+      - { type: int, name: id, key: PK }
+      - { type: int, name: user_id, key: FK }
+relations:
+  - { from: USER, to: DIAGRAM, cardinality: "1:N", label: authors }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `er` |
+| `entities` | Yes | List of `{ id, title, fields: [{ type, name, key? }] }` |
+| `relations` | No | Edges `{ from, to, cardinality?, label?, dashed? }` |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

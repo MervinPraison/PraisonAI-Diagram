@@ -16,6 +16,29 @@ pie title Traffic Sources
   "Blog" : 20
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: pie
+title: Traffic Sources
+showData: true
+slices:
+  - { title: Docs, value: 52 }
+  - { title: GitHub, value: 28 }
+  - { title: Blog, value: 20 }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `pie` |
+| `slices` | Yes | List of `{ title, value }` positive slices |
+| `title` | No | Chart heading |
+| `showData` | No | Display raw numbers alongside percentages |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

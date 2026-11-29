@@ -23,6 +23,31 @@ quadrantChart
   Full 24 Types: [0.72, 0.92]
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: quadrant
+title: Feature Priority
+xAxis: [Low Effort, High Effort]
+yAxis: [Low Impact, High Impact]
+quadrants: [Strategic Bets, Quick Wins, Fill-Ins, Defer]
+points:
+  - { title: Interactive SVG, x: 0.25, y: 0.88 }
+  - { title: WP Plugin, x: 0.35, y: 0.78 }
+  - { title: Full 24 Types, x: 0.72, y: 0.92 }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `quadrant` |
+| `points` | Yes | List of `{ title, x, y }` with `x` and `y` in `0..1` |
+| `quadrants` | No | 4 labels `[Q1, Q2, Q3, Q4]` |
+| `xAxis` / `yAxis` | No | 2-element `[low, high]` axis labels |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

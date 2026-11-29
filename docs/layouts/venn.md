@@ -19,6 +19,30 @@ venn-beta
   union A,B,C["PraisonAI Diagram"]: 3
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: venn
+title: Tooling Overlap
+sets:
+  - { id: A, title: Mermaid Syntax, size: 12 }
+  - { id: B, title: Interactive Walkthrough, size: 12 }
+  - { id: C, title: Zero-CDN Offline, size: 10 }
+overlaps:
+  - { sets: [A, B], label: Live Docs }
+  - { sets: [A, B, C], label: PraisonAI Diagram }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `venn` |
+| `sets` | Yes | 2–3 circles (`{ id, title, size? }`) |
+| `overlaps` | No | Intersection labels (`{ sets: [id1, id2], label }`) |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

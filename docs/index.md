@@ -22,8 +22,8 @@ flowchart LR
     FB["Mermaid.js Fallback<br/>Source preserved"]
   end
   MD --> IMP
-  IMP -->|"8 layouts"| WEB
-  IMP -.->|"unsupported / off"| FB
+  IMP -->|"24 layouts"| WEB
+  IMP -.->|"opt-out / invalid"| FB
   style IMP fill:#e0b25a
 ```
 
@@ -32,24 +32,27 @@ flowchart LR
 1. **Install** the runtime you need:
    - Python CLI / offline HTML: `pip install aidiagram`
    - Browser / React / JS: `npm install aidiagram-js`
-2. **Write** standard Mermaid (`flowchart`, `graph`, `sequenceDiagram`) or a native YAML layout (`flow`, `graph`, `sequence`, `loop`, `stack`, `fan`, `timeline`, `map`).
-3. **Render** interactively in the browser, export a single offline HTML file (`aidiagram html`), or drop directly into a PraisonAIUI docs site.
+   - WordPress plugin: install `PraisonAI Diagram` (Gutenberg block + shortcode + auto-upgrade)
+2. **Write** any of the **24 official Mermaid diagram types** (`flowchart`, `sequenceDiagram`, `pie`, `xychart-beta`, `gantt`, `classDiagram`, `erDiagram`, `stateDiagram-v2`, `mindmap`, `gitGraph`, and more) or a clean **YAML** spec with full arrow & direction parity.
+3. **Render** interactively in the browser, export a single offline HTML file (`aidiagram html`), or drop directly into a PraisonAIUI docs site or WordPress.
 
 ## Why PraisonAI Diagram?
 
 | Feature | Classic Static Mermaid | PraisonAI Diagram |
 |---|---|---|
+| All **24 official Mermaid diagram types** + **24 YAML layouts** | Yes | Built-in |
 | Step-by-step **Play / Pause** & `←` / `→` walkthrough | No | Built-in |
 | **Hover path focus** (highlights connected edges & nodes) | No | Built-in |
 | **Click-to-inspect** descriptions, copyable CLI snippets, links | No | Built-in |
-| **Animated data pulses** (respects `prefers-reduced-motion`) | No | Built-in |
+| **Direction-accurate animated pulses** (forward, reverse, bidirectional, reduced-motion safe) | No | Built-in |
 | **Drag-pan, zoom, fullscreen, SVG & 2x PNG export** | Partial | Built-in |
 | **Zero silent conversion loss** | N/A | Strict fail-closed fallback |
-| **Runtime dependencies** | Heavy bundle | **0 dependencies** (~15 kB gzip) |
+| **Runtime dependencies** | ~2.8 MB bundle | **0 dependencies** (~45 kB gzip) |
 
 ## Where to Go Next
 
 - **[60-Second Quick Start](getting-started/quickstart.md)** — Step-by-step setup for Python, HTML, and JS.
-- **[Keep Writing Mermaid](getting-started/mermaid.md)** — Exact supported syntax, bidirectional arrows, sequence notes, and fallback rules.
-- **[All 8 Layouts](layouts/index.md)** — Live interactive examples for `flow`, `graph`, `sequence`, `loop`, `stack`, `fan`, `timeline`, and `map`.
+- **[Keep Writing Mermaid](getting-started/mermaid.md)** — All 24 supported Mermaid diagram types, arrows, frames, and fallback rules.
+- **[Arrows, Directions & Animation](guides/arrows-and-directions.md)** — Plain-English guide to `LR`/`RL`/`TB`/`BT`, forward/reverse/bidirectional/undirected arrows, and YAML ↔ Mermaid parity.
+- **[All 24 Layouts](layouts/index.md)** — Live interactive guides for every flow, chart, and engineering layout.
 - **[PraisonAIUI Integration](guides/praisonaiui.md)** — Auto-upgrade Mermaid blocks and author `diagram` fences in Markdown docs.

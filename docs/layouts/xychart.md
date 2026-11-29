@@ -18,6 +18,31 @@ xychart-beta
   line [35, 60, 84, 108]
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: xychart
+title: Monthly Releases
+xCategories: [Jan, Feb, Mar, Apr]
+yLabel: Downloads
+yRange: [0, 120]
+series:
+  - { kind: bar, title: Total, values: [42, 68, 91, 114] }
+  - { kind: line, title: Trend, values: [35, 60, 84, 108] }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `xychart` |
+| `series` | Yes | List of `{ kind: bar | line, title?, values: [...] }` |
+| `xCategories` | No | Category labels along the X axis |
+| `horizontal` | No | `true` rotates bars horizontally |
+| `yRange` | No | Optional `[min, max]` axis bounds |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

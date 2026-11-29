@@ -56,5 +56,7 @@ targets: [docker, subprocess, sandlock, ssh, e2b, modal, daytona, novita]
 | `type` | Yes | Must be `fan` |
 | `label` | Yes | Accessible 1-sentence summary |
 | `source` | Yes | Left-side source card (string or item object) |
-| `targets` | Yes | 2–10 right-side target items (auto 2-col above 6 items) |
+| `targets` | Yes | 1–10 right-side target items (auto 2-col above 6 items) |
+| `direction` | No | `out` *(default: source → targets)*, `in` *(targets → source)*, or `both` *(bidirectional)* |
+| `arrow` / `animate` | No | Explicit arrowhead & pulse overrides (`forward`, `reverse`, `both`, `none`) — see [Arrows, Directions & Animation](../guides/arrows-and-directions.md) |
 | `targets_eyebrow` | No | Uppercase label above the targets card |

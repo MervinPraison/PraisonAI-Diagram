@@ -5,7 +5,7 @@ description: Participant lifelines with animated message arrows, self-calls, aut
 
 # Sequence Layout
 
-Use `sequence` for API handshakes, authentication flows, multi-agent conversations, and protocol walkthroughs across 2–6 actors.
+Use `sequence` for API handshakes, authentication flows, multi-agent conversations, and protocol walkthroughs across **2–10 actors** with shaded control frames (`alt`/`opt`/`loop`/`par`/`rect`), notes, and forward/reverse/bidirectional arrows.
 
 ## Live Interactive Example
 
@@ -55,11 +55,12 @@ messages:
 
 ## Step-by-Step Guide
 
-1. **Declare 2–6 `actors`** — each can be a string or `{ id, title, note, highlight }`.
-2. **Add `messages`** in chronological order (`{ from, to, label, fallback, description, code }`).
+1. **Declare 2–10 `actors`** — each can be a string or `{ id, title, note, highlight }`.
+2. **Add `messages`** in chronological order (`{ from, to, label, arrow?, reverse?, bidirectional?, undirected?, fallback?, animate?, description?, code? }`). Animation always flows in the exact direction the arrow points — including right-to-left replies!
 3. **Add self-calls** by setting `from` and `to` to the same actor `id`.
 4. **Add participant notes** anywhere in `messages` with `{ kind: note, position: over | left | right, actors: [id], label: "..." }`.
-5. **Enable `numbered: true`** to number messages (`01`, `02`, ...) while keeping note pills unnumbered (matching Mermaid `autonumber`).
+5. **Group branches with `frames`** (`alt`, `opt`, `loop`, `par`, `rect`, `critical`, `break`) using 0-based `start`/`end` message indices and optional `dividers`.
+6. **Enable `numbered: true`** to number messages (`01`, `02`, ...) while keeping note pills unnumbered (matching Mermaid `autonumber`).
 
 ## Field Reference
 
@@ -67,7 +68,9 @@ messages:
 |---|---|---|
 | `type` | Yes | Must be `sequence` |
 | `label` | Yes | Accessible 1-sentence summary |
-| `actors` | Yes | 2–6 actors (string or `{ id, title, note?, highlight? }`) |
-| `messages` | Yes | Ordered messages or note items (`kind: note`) |
+| `actors` | Yes | 2–10 actors (string or `{ id, title, note?, highlight? }`) |
+| `messages` | Yes | Ordered messages (`{ from, to, label?, arrow?, reverse?, bidirectional?, undirected?, fallback?, animate? }`) or note items (`kind: note`) |
+| `frames` | No | Shaded control blocks `[{ kind, label?, start, end, dividers? }]` (`alt`, `opt`, `loop`, `par`, `rect`) |
 | `numbered` | No | `true` prefixes messages with `01`, `02`, ... |
+| `arrow` / `animate` | No | Diagram-wide defaults (`forward`, `reverse`, `both`, `none`) — see [Arrows, Directions & Animation](../guides/arrows-and-directions.md) |
 | `eyebrow` | No | Uppercase header above actors |

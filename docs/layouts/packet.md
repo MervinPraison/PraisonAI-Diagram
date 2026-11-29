@@ -18,6 +18,28 @@ packet-beta
   +16: "Checksum"
 ```
 
+## YAML Equivalent
+
+Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+
+```yaml
+type: packet
+title: UDP Header
+fields:
+  - { start: 0, end: 15, title: Source Port }
+  - { start: 16, end: 31, title: Destination Port }
+  - { start: 32, end: 47, title: Length }
+  - { start: 48, end: 63, title: Checksum }
+```
+
+## Field Reference
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | Yes | Must be `packet` |
+| `fields` | Yes | Bit ranges `{ start, end, title }` |
+| `title` | No | Protocol header title |
+
 ## Interactivity
 
 - **Click any element** to inspect its title, metadata, and details in the footer panel.

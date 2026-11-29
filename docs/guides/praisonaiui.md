@@ -16,8 +16,8 @@ eyebrow: Markdown Pipeline
 numbered: true
 steps:
   - title: Author Markdown
-    note: "```mermaid or ```diagram"
-    description: "Write standard Mermaid blocks or native 8-layout YAML specs in docs/."
+    note: "mermaid or diagram fences"
+    description: "Write any of the 24 official Mermaid diagram types or native YAML specs in docs/."
   - title: Fidelity Check
     note: "aidiagram-js importer"
     description: "Verifies the entire Mermaid diagram can be represented with zero silent loss."
@@ -33,7 +33,7 @@ steps:
 
 ## Step 1: Write Standard Mermaid in Docs
 
-Any supported `flowchart`, `graph`, or `sequenceDiagram` block inside `docs/` upgrades automatically:
+Any of the **24 official Mermaid diagram types** (`flowchart`, `sequenceDiagram`, `pie`, `xychart-beta`, `gantt`, `classDiagram`, `erDiagram`, `stateDiagram-v2`, `mindmap`, `gitGraph`, and more) inside `docs/` upgrades automatically:
 
 ````markdown
 ```mermaid

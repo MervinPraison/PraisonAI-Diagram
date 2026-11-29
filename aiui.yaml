@@ -31,6 +31,7 @@ navigation:
         - group: "Guides"
           icon: book-open
           pages:
+            - guides/arrows-and-directions
             - guides/python-cli
             - guides/web-component
             - guides/praisonaiui

@@ -69,10 +69,10 @@ edges:
 
 ## Step-by-Step Guide
 
-1. **Choose `direction: LR`** (left-to-right) or **`TB`** (top-to-bottom).
+1. **Choose `direction`**: `LR` *(default)*, `RL`, `TB`, `TD`, or `BT`.
 2. **Define `nodes`** with unique `id` and `title` (plus optional `note`, `group`, `highlight`, `description`, `code`, `href`).
-3. **Connect them with `edges`** (`{ from, to, label, fallback, bidirectional, undirected }`).
-4. **Optionally group nodes** by adding `groups: [{ id, title }]` and setting `group: <id>` on member nodes.
+3. **Connect them with `edges`** — set `arrow: forward | reverse | both | none` (or shorthand `reverse: true`, `bidirectional: true`, `undirected: true`), `fallback: true` for dashed paths, and `animate` to customize pulse direction. See [Arrows, Directions & Animation](../guides/arrows-and-directions.md).
+4. **Optionally group nodes** by adding `groups: [{ id, title }]` and setting `group: <id>` on member nodes (edge-less grouped card layouts work too!).
 
 ## Field Reference
 
@@ -80,7 +80,9 @@ edges:
 |---|---|---|
 | `type` | Yes | Must be `graph` |
 | `label` | Yes | Accessible 1-sentence summary |
-| `nodes` | Yes | At least 2 nodes with `{ id, title, ... }` |
-| `edges` | No | Connections `{ from, to, label?, fallback?, bidirectional?, undirected? }` |
-| `direction` | No | `LR` (default) or `TB` |
+| `nodes` | Yes | 2–36 nodes with `{ id, title, note?, group?, highlight?, description?, code?, href? }` |
+| `edges` | No | Connections `{ from, to, label?, arrow?, reverse?, bidirectional?, undirected?, fallback?, highlight?, animate? }` |
+| `direction` | No | `LR` *(default)*, `RL`, `TB`, `TD`, or `BT` |
+| `arrow` | No | Diagram-wide default arrowhead mode (`forward`, `reverse`, `both`, `none`) |
+| `animate` | No | Diagram-wide default animation flow (`auto`, `forward`, `reverse`, `both`, `none`) |
 | `groups` | No | Optional frame boxes `[{ id, title }]` drawn behind member nodes |
