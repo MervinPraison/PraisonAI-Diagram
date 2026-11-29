@@ -46,7 +46,7 @@ events:
 
 ## Direction & Arrow Options
 
-Set `direction: RL` to run the timeline right-to-left, or customize connectors with `arrow` (`forward`, `reverse`, `both`, `none`) and `animate` (`auto`, `forward`, `reverse`, `both`, `none`). See [Arrows, Directions & Animation](../guides/arrows-and-directions.md) for all modes.
+Set `direction: RL` to run the timeline right-to-left, or customize connectors with `arrow` (`forward`, `reverse`, `both`, `none`) and `animate` (`auto`, `forward`, `reverse`, `both`, `none`). See [Arrows, Directions & Animation](/docs/guides/arrows-and-directions) for all modes.
 
 ```yaml
 type: timeline

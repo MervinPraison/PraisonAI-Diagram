@@ -3,7 +3,7 @@ schemaVersion: 1
 
 site:
   title: "PraisonAI Diagram"
-  description: "Turn Mermaid flowcharts, sequence diagrams, and YAML specs into interactive, offline animated walkthroughs."
+  description: "Turn all 24 official Mermaid diagram types and YAML specs into interactive, offline animated walkthroughs."
   ui: "shadcn"
   theme:
     preset: "paper"
@@ -76,7 +76,7 @@ navigation:
 
 footer:
   socials:
-    github: "https://github.com/MervinPraison/praisonai-diagram"
+    github: "https://github.com/MervinPraison/PraisonAI-Diagram"
     x: "https://x.com/MervinPraison"
     youtube: "https://youtube.com/@MervinPraison"
   links:
@@ -87,7 +87,9 @@ footer:
         - label: "npm (aidiagram-js)"
           href: "https://www.npmjs.com/package/aidiagram-js"
         - label: "GitHub"
-          href: "https://github.com/MervinPraison/praisonai-diagram"
+          href: "https://github.com/MervinPraison/PraisonAI-Diagram"
+        - label: "Interactive Playground"
+          href: "https://diagram.praison.ai/play/"
     - header: "PraisonAI"
       items:
         - label: "PraisonAIUI"
@@ -102,10 +104,10 @@ content:
   docs:
     dir: "./docs"
     editLink:
-      pattern: "https://github.com/MervinPraison/praisonai-diagram/edit/main/docs/:path"
+      pattern: "https://github.com/MervinPraison/PraisonAI-Diagram/edit/main/docs/:path"
     lastUpdated: true
     feedback:
-      issues: "https://github.com/MervinPraison/praisonai-diagram/issues/new"
+      issues: "https://github.com/MervinPraison/PraisonAI-Diagram/issues/new"
     include:
       - "**/*.md"
     nav:

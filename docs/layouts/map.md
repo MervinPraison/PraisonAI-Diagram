@@ -52,5 +52,5 @@ right:
 | `right` | Yes | List of output groups `{ eyebrow, items, accent? }` |
 | `left_direction` | No | Left connector arrow & pulse direction: `forward` *(default: inputs → center)*, `reverse`, `both`, or `none` |
 | `right_direction` | No | Right connector arrow & pulse direction: `forward` *(default: center → outputs)*, `reverse`, `both`, or `none` |
-| `animate` | No | Override animation on connectors (`auto`, `forward`, `reverse`, `both`, `none`) — see [Arrows, Directions & Animation](../guides/arrows-and-directions.md) |
+| `animate` | No | Override animation on connectors (`auto`, `forward`, `reverse`, `both`, `none`) — see [Arrows, Directions & Animation](/docs/guides/arrows-and-directions) |
 | `left_eyebrow` / `center_eyebrow` / `right_eyebrow` | No | Column headings |

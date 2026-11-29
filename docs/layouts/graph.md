@@ -70,9 +70,9 @@ edges:
 ## Step-by-Step Guide
 
 1. **Choose `direction`**: `LR` *(default)*, `RL`, `TB`, `TD`, or `BT`.
-2. **Define `nodes`** with unique `id` and `title` (plus optional `note`, `group`, `highlight`, `description`, `code`, `href`).
-3. **Connect them with `edges`** — set `arrow: forward | reverse | both | none` (or shorthand `reverse: true`, `bidirectional: true`, `undirected: true`), `fallback: true` for dashed paths, and `animate` to customize pulse direction. See [Arrows, Directions & Animation](../guides/arrows-and-directions.md).
-4. **Optionally group nodes** by adding `groups: [{ id, title }]` and setting `group: <id>` on member nodes (edge-less grouped card layouts work too!).
+2. **Define `nodes`** with unique `id` and `title` (plus optional `note`, `shape: pill | diamond | cylinder | circle`, `group`, `highlight`, `description`, `code`, `href`).
+3. **Connect them with `edges`** — set `arrow: forward | reverse | both | none` (or shorthand `reverse: true`, `bidirectional: true`, `undirected: true`), `fallback: true` for dashed paths, and `animate` to customize pulse direction. Edges can target a node `id` **or** a subgraph `group` `id`. See [Arrows, Directions & Animation](/docs/guides/arrows-and-directions).
+4. **Optionally group nodes** by adding `groups: [{ id, title, parent?, direction?, transparent? }]` and setting `group: <id>` on member nodes (nested subgraphs, per-subgraph `direction TB`/`LR`, transparent containers, and edge-less grouped card layouts all work cleanly with zero overlapping boxes!).
 
 ## Field Reference
 
@@ -80,9 +80,9 @@ edges:
 |---|---|---|
 | `type` | Yes | Must be `graph` |
 | `label` | Yes | Accessible 1-sentence summary |
-| `nodes` | Yes | 2–36 nodes with `{ id, title, note?, group?, highlight?, description?, code?, href? }` |
-| `edges` | No | Connections `{ from, to, label?, arrow?, reverse?, bidirectional?, undirected?, fallback?, highlight?, animate? }` |
+| `nodes` | Yes | 2–36 nodes with `{ id, title, note?, shape?, group?, highlight?, description?, code?, href? }` |
+| `edges` | No | Connections `{ from, to, label?, arrow?, reverse?, bidirectional?, undirected?, fallback?, highlight?, animate? }` (`from`/`to` accept node or group IDs) |
 | `direction` | No | `LR` *(default)*, `RL`, `TB`, `TD`, or `BT` |
 | `arrow` | No | Diagram-wide default arrowhead mode (`forward`, `reverse`, `both`, `none`) |
 | `animate` | No | Diagram-wide default animation flow (`auto`, `forward`, `reverse`, `both`, `none`) |
-| `groups` | No | Optional frame boxes `[{ id, title }]` drawn behind member nodes |
+| `groups` | No | Optional compound frame boxes `[{ id, title, parent?, direction?, transparent? }]` |

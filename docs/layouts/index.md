@@ -11,40 +11,40 @@ Choose the shape that matches your claim. All **24 built-in layouts** render in 
 
 | When you want to show... | Use | Interactive Step Mode | Guide |
 |---|---|---|---|
-| A linear sequence of stages (with optional rollback) | **`flow`** | Nodes | [Flow guide](flow.md) |
-| Branching paths, subgraphs, cycles, state/C4/architecture, or bidirectional sync | **`graph`** | Nodes | [Graph guide](graph.md) |
-| Messages, notes, and `alt`/`opt`/`loop`/`par`/`rect` frames over time | **`sequence`** | Messages & notes | [Sequence guide](sequence.md) |
-| A repeating cycle around a core invariant | **`loop`** | Nodes | [Loop guide](loop.md) |
-| Nested layers or control boundaries | **`stack`** | Layers | [Stack guide](stack.md) |
-| One source distributing to 2–10 backends or tools | **`fan`** | Nodes | [Fan guide](fan.md) |
-| Ordered hooks, milestones, or events along a run | **`timeline`** | Events | [Timeline guide](timeline.md) |
-| Inputs on the left, core platform in the center, outputs on the right | **`map`** | Panels & chips | [Map guide](map.md) |
+| A linear sequence of stages (with optional rollback) | **`flow`** | Nodes | [Flow guide](/docs/layouts/flow) |
+| Branching paths, subgraphs, cycles, state/C4/architecture, or bidirectional sync | **`graph`** | Nodes | [Graph guide](/docs/layouts/graph) |
+| Messages, notes, and `alt`/`opt`/`loop`/`par`/`rect` frames over time | **`sequence`** | Messages & notes | [Sequence guide](/docs/layouts/sequence) |
+| A repeating cycle around a core invariant | **`loop`** | Nodes | [Loop guide](/docs/layouts/loop) |
+| Nested layers or control boundaries | **`stack`** | Layers | [Stack guide](/docs/layouts/stack) |
+| One source distributing to 2–10 backends or tools | **`fan`** | Nodes | [Fan guide](/docs/layouts/fan) |
+| Ordered hooks, milestones, or events along a run | **`timeline`** | Events | [Timeline guide](/docs/layouts/timeline) |
+| Inputs on the left, core platform in the center, outputs on the right | **`map`** | Panels & chips | [Map guide](/docs/layouts/map) |
 
 ## Charts & Data Layouts (8)
 
 | When you want to show... | Use | Mermaid Header | Guide |
 |---|---|---|---|
-| Proportional parts of a whole (donut + legend) | **`pie`** | `pie` | [Pie guide](pie.md) |
-| Bar and line multi-series charts (vertical or horizontal) | **`xychart`** | `xychart-beta` | [XY Chart guide](xychart.md) |
-| Project schedules, dependencies, and milestones | **`gantt`** | `gantt` | [Gantt guide](gantt.md) |
-| 2x2 priority or impact-vs-effort matrices | **`quadrant`** | `quadrantChart` | [Quadrant guide](quadrant.md) |
-| Multi-axis comparisons on a spider web | **`radar`** | `radar-beta` | [Radar guide](radar.md) |
-| Hierarchical proportional area breakdowns | **`treemap`** | `treemap-beta` | [Treemap guide](treemap.md) |
-| Weighted flow distribution across stages | **`sankey`** | `sankey-beta` | [Sankey guide](sankey.md) |
-| Overlapping sets and intersections | **`venn`** | `venn-beta` | [Venn guide](venn.md) |
+| Proportional parts of a whole (donut + legend) | **`pie`** | `pie` | [Pie guide](/docs/layouts/pie) |
+| Bar and line multi-series charts (vertical or horizontal) | **`xychart`** | `xychart-beta` | [XY Chart guide](/docs/layouts/xychart) |
+| Project schedules, dependencies, and milestones | **`gantt`** | `gantt` | [Gantt guide](/docs/layouts/gantt) |
+| 2x2 priority or impact-vs-effort matrices | **`quadrant`** | `quadrantChart` | [Quadrant guide](/docs/layouts/quadrant) |
+| Multi-axis comparisons on a spider web | **`radar`** | `radar-beta` | [Radar guide](/docs/layouts/radar) |
+| Hierarchical proportional area breakdowns | **`treemap`** | `treemap-beta` | [Treemap guide](/docs/layouts/treemap) |
+| Weighted flow distribution across stages | **`sankey`** | `sankey-beta` | [Sankey guide](/docs/layouts/sankey) |
+| Overlapping sets and intersections | **`venn`** | `venn-beta` | [Venn guide](/docs/layouts/venn) |
 
 ## Engineering & Workflow Layouts (8)
 
 | When you want to show... | Use | Mermaid Header | Guide |
 |---|---|---|---|
-| UML classes, interfaces, members, and inheritance | **`class`** | `classDiagram` | [Class guide](class.md) |
-| Database entities, PK/FK columns, and cardinality | **`er`** | `erDiagram` | [ER guide](er.md) |
-| Radial hierarchical brainstorming trees | **`mindmap`** | `mindmap` | [Mindmap guide](mindmap.md) |
-| Git branches, commits, tags, and merges | **`gitgraph`** | `gitGraph` | [GitGraph guide](gitgraph.md) |
-| User experience steps scored 1–5 by actor | **`journey`** | `journey` | [User Journey guide](journey.md) |
-| Multi-column boards with cards and metadata | **`kanban`** | `kanban` | [Kanban guide](kanban.md) |
-| 32-bit wire protocol headers and bit offsets | **`packet`** | `packet-beta` | [Packet guide](packet.md) |
-| Column-grid architecture blocks with spans | **`block`** | `block-beta` | [Block guide](block.md) |
+| UML classes, interfaces, members, and inheritance | **`class`** | `classDiagram` | [Class guide](/docs/layouts/class) |
+| Database entities, PK/FK columns, and cardinality | **`er`** | `erDiagram` | [ER guide](/docs/layouts/er) |
+| Radial hierarchical brainstorming trees | **`mindmap`** | `mindmap` | [Mindmap guide](/docs/layouts/mindmap) |
+| Git branches, commits, tags, and merges | **`gitgraph`** | `gitGraph` | [GitGraph guide](/docs/layouts/gitgraph) |
+| User experience steps scored 1–5 by actor | **`journey`** | `journey` | [User Journey guide](/docs/layouts/journey) |
+| Multi-column boards with cards and metadata | **`kanban`** | `kanban` | [Kanban guide](/docs/layouts/kanban) |
+| 32-bit wire protocol headers and bit offsets | **`packet`** | `packet-beta` | [Packet guide](/docs/layouts/packet) |
+| Column-grid architecture blocks with spans | **`block`** | `block-beta` | [Block guide](/docs/layouts/block) |
 
 ## Common Controls Across All 24 Layouts
 

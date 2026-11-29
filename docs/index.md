@@ -51,8 +51,8 @@ flowchart LR
 
 ## Where to Go Next
 
-- **[60-Second Quick Start](getting-started/quickstart.md)** — Step-by-step setup for Python, HTML, and JS.
-- **[Keep Writing Mermaid](getting-started/mermaid.md)** — All 24 supported Mermaid diagram types, arrows, frames, and fallback rules.
-- **[Arrows, Directions & Animation](guides/arrows-and-directions.md)** — Plain-English guide to `LR`/`RL`/`TB`/`BT`, forward/reverse/bidirectional/undirected arrows, and YAML ↔ Mermaid parity.
-- **[All 24 Layouts](layouts/index.md)** — Live interactive guides for every flow, chart, and engineering layout.
-- **[PraisonAIUI Integration](guides/praisonaiui.md)** — Auto-upgrade Mermaid blocks and author `diagram` fences in Markdown docs.
+- **[60-Second Quick Start](/docs/getting-started/quickstart)** — Step-by-step setup for Python, HTML, and JS.
+- **[Keep Writing Mermaid](/docs/getting-started/mermaid)** — All 24 supported Mermaid diagram types, arrows, frames, and fallback rules.
+- **[Arrows, Directions & Animation](/docs/guides/arrows-and-directions)** — Plain-English guide to `LR`/`RL`/`TB`/`BT`, forward/reverse/bidirectional/undirected arrows, and YAML ↔ Mermaid parity.
+- **[All 24 Layouts](/docs/layouts)** — Live interactive guides for every flow, chart, and engineering layout.
+- **[PraisonAIUI Integration](/docs/guides/praisonaiui)** — Auto-upgrade Mermaid blocks and author `diagram` fences in Markdown docs.

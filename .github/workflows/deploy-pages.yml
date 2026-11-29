@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'web/src/**'
+      - 'web/examples/**'
       - 'aiui.yaml'
       - 'CNAME'
       - '.github/workflows/deploy-pages.yml'

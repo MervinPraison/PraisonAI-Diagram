@@ -72,5 +72,5 @@ messages:
 | `messages` | Yes | Ordered messages (`{ from, to, label?, arrow?, reverse?, bidirectional?, undirected?, fallback?, animate? }`) or note items (`kind: note`) |
 | `frames` | No | Shaded control blocks `[{ kind, label?, start, end, dividers? }]` (`alt`, `opt`, `loop`, `par`, `rect`) |
 | `numbered` | No | `true` prefixes messages with `01`, `02`, ... |
-| `arrow` / `animate` | No | Diagram-wide defaults (`forward`, `reverse`, `both`, `none`) — see [Arrows, Directions & Animation](../guides/arrows-and-directions.md) |
+| `arrow` / `animate` | No | Diagram-wide defaults (`forward`, `reverse`, `both`, `none`) — see [Arrows, Directions & Animation](/docs/guides/arrows-and-directions) |
 | `eyebrow` | No | Uppercase header above actors |
