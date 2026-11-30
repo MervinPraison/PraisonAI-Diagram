@@ -2,6 +2,8 @@
 
 **Turn all 24 official Mermaid diagram types and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
 
+> **Live Playground:** https://praison.ai/diagram/ · **Docs:** https://diagram.praison.ai/
+
 [![Docs](https://img.shields.io/badge/Docs-diagram.praison.ai-blue)](https://diagram.praison.ai)
 [![Playground](https://img.shields.io/badge/Playground-Try%20Live-amber)](https://diagram.praison.ai/play/)
 [![PyPI](https://img.shields.io/pypi/v/aidiagram?label=PyPI%20aidiagram)](https://pypi.org/project/aidiagram/)

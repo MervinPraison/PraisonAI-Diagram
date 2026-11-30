@@ -74,6 +74,15 @@ navigation:
             - layouts/packet
             - layouts/block
 
+navbar:
+  primary:
+    type: "button"
+    label: "Live Playground"
+    href: "https://praison.ai/diagram/"
+  links:
+    - label: "GitHub"
+      href: "https://github.com/MervinPraison/PraisonAI-Diagram"
+
 footer:
   socials:
     github: "https://github.com/MervinPraison/PraisonAI-Diagram"
@@ -82,14 +91,14 @@ footer:
   links:
     - header: "Packages"
       items:
+        - label: "Live Playground"
+          href: "https://praison.ai/diagram/"
         - label: "PyPI (aidiagram)"
           href: "https://pypi.org/project/aidiagram/"
         - label: "npm (aidiagram-js)"
           href: "https://www.npmjs.com/package/aidiagram-js"
         - label: "GitHub"
           href: "https://github.com/MervinPraison/PraisonAI-Diagram"
-        - label: "Interactive Playground"
-          href: "https://diagram.praison.ai/play/"
     - header: "PraisonAI"
       items:
         - label: "PraisonAIUI"

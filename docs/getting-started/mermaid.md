@@ -5,7 +5,7 @@ description: Drop in any of the 24 official Mermaid diagram types for interactiv
 
 # Keep Writing Mermaid
 
-You do not need to learn a new syntax to get interactive diagrams. Paste **any of the 24 official Mermaid diagram types** and `aidiagram` upgrades them automatically whenever the entire diagram can be faithfully preserved.
+You do not need to learn a new syntax to get interactive diagrams. Paste **any of the 24 official Mermaid diagram types** and `aidiagram` upgrades them automatically whenever the entire diagram can be faithfully preserved — test any snippet immediately in the **[Live Playground (praison.ai/diagram/)](https://praison.ai/diagram/)**.
 
 ## Step 1: Standard Flowchart (LR, RL, TB, TD, BT)
 

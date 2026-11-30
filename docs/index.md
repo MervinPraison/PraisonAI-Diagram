@@ -7,6 +7,8 @@ description: Turn Mermaid flowcharts, sequence diagrams, and YAML specs into int
 
 **PraisonAI Diagram** (`aidiagram` on PyPI, `aidiagram-js` on npm) turns ordinary Mermaid diagrams and concise YAML specs into interactive, theme-aware, step-by-step animated walkthroughs with zero runtime dependencies.
 
+> **Try it live now:** Open the **[PraisonAI Diagram Live Playground (praison.ai/diagram/)](https://praison.ai/diagram/)** — paste any of the 24 Mermaid types or YAML specs, preview live, share stateless links, and export animated SVG, 2x PNG, or offline HTML with zero sign-up.
+
 Click any node below, press **Play**, or press `←` / `→` to step through the pipeline:
 
 ```mermaid
