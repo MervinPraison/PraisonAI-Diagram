@@ -7,18 +7,19 @@ description: Proportional donut chart with total center callout and interactive 
 
 Proportional donut chart with total center callout and interactive legend.
 
-## Mermaid Example (`pie`)
+## Interactive YAML Example (`type: pie`)
 
-```mermaid
-pie title Traffic Sources
-  "Docs" : 52
-  "GitHub" : 28
-  "Blog" : 20
+```diagram
+type: pie
+title: Traffic Sources
+showData: true
+slices:
+  - { title: Docs, value: 52 }
+  - { title: GitHub, value: 28 }
+  - { title: Blog, value: 20 }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: pie
@@ -28,6 +29,17 @@ slices:
   - { title: Docs, value: 52 }
   - { title: GitHub, value: 28 }
   - { title: Blog, value: 20 }
+```
+
+## Mermaid Compatibility (`pie`)
+
+Existing Mermaid `pie` syntax compiles to the exact same interactive `pie` layout:
+
+```mermaid
+pie title Traffic Sources
+  "Docs" : 52
+  "GitHub" : 28
+  "Blog" : 20
 ```
 
 ## Field Reference

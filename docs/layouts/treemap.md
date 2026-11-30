@@ -7,23 +7,24 @@ description: Squarified hierarchical area breakdown for budgets, bundles, or sto
 
 Squarified hierarchical area breakdown for budgets, bundles, or storage.
 
-## Mermaid Example (`treemap-beta`)
+## Interactive YAML Example (`type: treemap`)
 
-```mermaid
-treemap-beta
-"Bundle Breakdown"
-  "Layouts"
-    "Flow & Graph": 42
-    "Charts": 34
-    "Engineering": 28
-  "Core Runtime"
-    "Importers": 24
-    "Web Component": 18
+```diagram
+type: treemap
+title: Bundle Breakdown
+groups:
+  - title: Layouts
+    children:
+      - { title: Flow & Graph, value: 42 }
+      - { title: Charts, value: 34 }
+      - { title: Engineering, value: 28 }
+  - title: Core Runtime
+    children:
+      - { title: Importers, value: 24 }
+      - { title: Web Component, value: 18 }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: treemap
@@ -38,6 +39,22 @@ groups:
     children:
       - { title: Importers, value: 24 }
       - { title: Web Component, value: 18 }
+```
+
+## Mermaid Compatibility (`treemap-beta`)
+
+Existing Mermaid `treemap-beta` syntax compiles to the exact same interactive `treemap` layout:
+
+```mermaid
+treemap-beta
+"Bundle Breakdown"
+  "Layouts"
+    "Flow & Graph": 42
+    "Charts": 34
+    "Engineering": 28
+  "Core Runtime"
+    "Importers": 24
+    "Web Component": 18
 ```
 
 ## Field Reference

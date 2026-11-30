@@ -5,7 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import zlib from 'node:zlib'
 
-import { compileDiagram, parseDiagramSpec, sceneToSvg } from '../src/index.js'
+import { compileDiagram, listLayouts, parseDiagramSpec, sceneToSvg } from '../src/index.js'
 import {
   MAX_HASH_CHARS,
   MAX_SOURCE_BYTES,
@@ -85,12 +85,14 @@ test('playground share decoder blocks zip-bombs, oversized inputs, prototype pol
   assert.equal(enumNorm.state.frame, 'card')
 })
 
-test('all 42 YAML + Mermaid playground starter templates parse, compile, and export clean XSS-free SVGs', () => {
-  assert.ok(YAML_TEMPLATES.length >= 15)
-  assert.ok(MERMAID_TEMPLATES.length >= 25)
+test('all 55 YAML + Mermaid playground starter templates parse, compile, and cover 100% of built-in layouts', () => {
+  assert.ok(YAML_TEMPLATES.length >= 28)
+  assert.ok(MERMAID_TEMPLATES.length >= 27)
+  const yamlTypes = new Set()
   for (const tpl of PLAYGROUND_TEMPLATES) {
     const parsed = parseDiagramSpec(tpl.code)
     assert.equal(parsed.ok, true, `Template ${tpl.id} failed to parse: ${parsed.error}`)
+    if (tpl.mode === 'yaml') yamlTypes.add(parsed.spec.type)
     const scene = compileDiagram(parsed.spec)
     assert.ok(scene.nodes.length >= 1, `Template ${tpl.id} rendered 0 nodes`)
     for (const mode of ['light', 'dark']) {
@@ -101,21 +103,24 @@ test('all 42 YAML + Mermaid playground starter templates parse, compile, and exp
       assert.ok(!/\son[a-z]+\s*=/i.test(svg), `Template ${tpl.id} SVG must not contain inline event handlers`)
     }
   }
+  const missingLayouts = listLayouts().filter((l) => !yamlTypes.has(l))
+  assert.deepEqual(missingLayouts, [], `YAML_TEMPLATES must cover every registered layout; missing: ${missingLayouts.join(', ')}`)
 })
 
-test('specToYaml round-trips Mermaid diagrams cleanly into native PraisonAI YAML', () => {
-  for (const id of ['smart-strategy', 'sequence', 'er', 'pie', 'xychart', 'kanban', 'mindmap']) {
-    const tpl = MERMAID_TEMPLATES.find((t) => t.id === id)
-    assert.ok(tpl, `missing template ${id}`)
+test('specToYaml round-trips ALL 27 Mermaid templates into native PraisonAI YAML with exact node/edge/shape parity', () => {
+  for (const tpl of MERMAID_TEMPLATES) {
     const fromMmd = parseDiagramSpec(tpl.code)
-    assert.equal(fromMmd.ok, true)
+    assert.equal(fromMmd.ok, true, `${tpl.id}: Mermaid failed to parse`)
     const yaml = specToYaml(fromMmd.spec)
-    assert.ok(yaml.startsWith('type: '), `${id}: YAML must start with type:`)
+    assert.ok(yaml.startsWith('type: '), `${tpl.id}: YAML must start with type:`)
     const fromYaml = parseDiagramSpec(yaml)
-    assert.equal(fromYaml.ok, true, `${id}: converted YAML failed to parse: ${fromYaml.error}\n${yaml}`)
+    assert.equal(fromYaml.ok, true, `${tpl.id}: converted YAML failed to parse: ${fromYaml.error}\n${yaml}`)
     assert.equal(fromYaml.spec.type, fromMmd.spec.type)
-    const scene = compileDiagram(fromYaml.spec)
-    assert.ok(scene.nodes.length >= 1)
+    const s1 = compileDiagram(fromMmd.spec)
+    const s2 = compileDiagram(fromYaml.spec)
+    assert.equal(s2.nodes.length, s1.nodes.length, `${tpl.id}: node count mismatch`)
+    assert.equal(s2.edges.length, s1.edges.length, `${tpl.id}: edge count mismatch`)
+    assert.equal(s2.shapes.length, s1.shapes.length, `${tpl.id}: shape count mismatch`)
   }
 })
 

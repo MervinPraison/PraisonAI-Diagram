@@ -7,7 +7,33 @@ description: Git branch swimlanes, commits, tags, cherry-picks, and merge curves
 
 Git branch swimlanes, commits, tags, cherry-picks, and merge curves.
 
-## Mermaid Example (`gitGraph`)
+## Interactive YAML Example (`type: gitgraph`)
+
+```diagram
+type: gitgraph
+branches: [main, feat]
+commits:
+  - { id: init, branch: main }
+  - { id: layouts, branch: feat, parents: [init], highlight: true }
+  - { id: importers, branch: feat, parents: [layouts] }
+  - { id: release, branch: main, parents: [init, importers], tag: v0.2.0 }
+```
+
+### YAML Source
+
+```yaml
+type: gitgraph
+branches: [main, feat]
+commits:
+  - { id: init, branch: main }
+  - { id: layouts, branch: feat, parents: [init], highlight: true }
+  - { id: importers, branch: feat, parents: [layouts] }
+  - { id: release, branch: main, parents: [init, importers], tag: v0.2.0 }
+```
+
+## Mermaid Compatibility (`gitGraph`)
+
+Existing Mermaid `gitGraph` syntax compiles to the exact same interactive `gitgraph` layout:
 
 ```mermaid
 gitGraph
@@ -18,20 +44,6 @@ gitGraph
   commit id: "importers"
   checkout main
   merge feat tag: "v0.2.0"
-```
-
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
-
-```yaml
-type: gitgraph
-branches: [main, feat]
-commits:
-  - { id: init, branch: main }
-  - { id: layouts, branch: feat, parents: [init], highlight: true }
-  - { id: importers, branch: feat, parents: [layouts] }
-  - { id: release, branch: main, parents: [init, importers], tag: v0.2.0 }
 ```
 
 ## Field Reference

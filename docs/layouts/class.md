@@ -7,26 +7,24 @@ description: UML class compartments with stereotypes, members, and directional r
 
 UML class compartments with stereotypes, members, and directional relationships.
 
-## Mermaid Example (`classDiagram`)
+## Interactive YAML Example (`type: class`)
 
-```mermaid
-classDiagram
-  class DiagramEngine {
-    +parse(spec)
-    +compile(ast)
-    +exportSvg()
-  }
-  class LayoutPlugin {
-    <<interface>>
-    +name string
-    +render(spec)
-  }
-  DiagramEngine o-- LayoutPlugin : registers
+```diagram
+type: class
+classes:
+  - id: DiagramEngine
+    title: DiagramEngine
+    methods: ["+parse(spec)", "+compile(ast)", "+exportSvg()"]
+  - id: LayoutPlugin
+    title: LayoutPlugin
+    stereotype: interface
+    fields: ["+name string"]
+    methods: ["+render(spec)"]
+relations:
+  - { from: DiagramEngine, to: LayoutPlugin, arrow: reverse, label: registers }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: class
@@ -41,6 +39,25 @@ classes:
     methods: ["+render(spec)"]
 relations:
   - { from: DiagramEngine, to: LayoutPlugin, arrow: reverse, label: registers }
+```
+
+## Mermaid Compatibility (`classDiagram`)
+
+Existing Mermaid `classDiagram` syntax compiles to the exact same interactive `class` layout:
+
+```mermaid
+classDiagram
+  class DiagramEngine {
+    +parse(spec)
+    +compile(ast)
+    +exportSvg()
+  }
+  class LayoutPlugin {
+    <<interface>>
+    +name string
+    +render(spec)
+  }
+  DiagramEngine o-- LayoutPlugin : registers
 ```
 
 ## Field Reference

@@ -7,20 +7,20 @@ description: Bar and line multi-series charts supporting vertical and horizontal
 
 Bar and line multi-series charts supporting vertical and horizontal axes.
 
-## Mermaid Example (`xychart-beta`)
+## Interactive YAML Example (`type: xychart`)
 
-```mermaid
-xychart-beta
-  title "Monthly Releases"
-  x-axis [Jan, Feb, Mar, Apr]
-  y-axis "Downloads" 0 --> 120
-  bar [42, 68, 91, 114]
-  line [35, 60, 84, 108]
+```diagram
+type: xychart
+title: Monthly Releases
+xCategories: [Jan, Feb, Mar, Apr]
+yLabel: Downloads
+yRange: [0, 120]
+series:
+  - { kind: bar, title: Total, values: [42, 68, 91, 114] }
+  - { kind: line, title: Trend, values: [35, 60, 84, 108] }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: xychart
@@ -31,6 +31,19 @@ yRange: [0, 120]
 series:
   - { kind: bar, title: Total, values: [42, 68, 91, 114] }
   - { kind: line, title: Trend, values: [35, 60, 84, 108] }
+```
+
+## Mermaid Compatibility (`xychart-beta`)
+
+Existing Mermaid `xychart-beta` syntax compiles to the exact same interactive `xychart` layout:
+
+```mermaid
+xychart-beta
+  title "Monthly Releases"
+  x-axis [Jan, Feb, Mar, Apr]
+  y-axis "Downloads" 0 --> 120
+  bar [42, 68, 91, 114]
+  line [35, 60, 84, 108]
 ```
 
 ## Field Reference

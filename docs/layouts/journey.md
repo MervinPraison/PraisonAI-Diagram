@@ -7,7 +7,33 @@ description: Experience satisfaction track scored 1–5 across sections and acto
 
 Experience satisfaction track scored 1–5 across sections and actors.
 
-## Mermaid Example (`journey`)
+## Interactive YAML Example (`type: journey`)
+
+```diagram
+type: journey
+title: Authoring a Diagram
+steps:
+  - { title: Paste Mermaid block, section: Write, score: 5, actors: [Author] }
+  - { title: Preview live SVG, section: Write, score: 5, actors: [Author] }
+  - { title: Deploy static site, section: Publish, score: 4, actors: [Author, CI] }
+  - { title: Step through live, section: Publish, score: 5, actors: [Reader] }
+```
+
+### YAML Source
+
+```yaml
+type: journey
+title: Authoring a Diagram
+steps:
+  - { title: Paste Mermaid block, section: Write, score: 5, actors: [Author] }
+  - { title: Preview live SVG, section: Write, score: 5, actors: [Author] }
+  - { title: Deploy static site, section: Publish, score: 4, actors: [Author, CI] }
+  - { title: Step through live, section: Publish, score: 5, actors: [Reader] }
+```
+
+## Mermaid Compatibility (`journey`)
+
+Existing Mermaid `journey` syntax compiles to the exact same interactive `journey` layout:
 
 ```mermaid
 journey
@@ -18,20 +44,6 @@ journey
   section Publish
     Deploy static site: 4: Author, CI
     Step through live: 5: Reader
-```
-
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
-
-```yaml
-type: journey
-title: Authoring a Diagram
-steps:
-  - { title: Paste Mermaid block, section: Write, score: 5, actors: [Author] }
-  - { title: Preview live SVG, section: Write, score: 5, actors: [Author] }
-  - { title: Deploy static site, section: Publish, score: 4, actors: [Author, CI] }
-  - { title: Step through live, section: Publish, score: 5, actors: [Reader] }
 ```
 
 ## Field Reference

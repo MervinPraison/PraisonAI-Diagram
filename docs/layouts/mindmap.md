@@ -7,26 +7,24 @@ description: Balanced radial mindmap with color-coded subtrees.
 
 Balanced radial mindmap with color-coded subtrees.
 
-## Mermaid Example (`mindmap`)
+## Interactive YAML Example (`type: mindmap`)
 
-```mermaid
-mindmap
-  root((PraisonAI Diagram))
-    Mermaid
-      24 Types
-      Fail-Closed
-    Runtime
-      Zero CDN
-      45 KB Gzip
-    Targets
-      PraisonAIUI
-      WordPress
-      Python CLI
+```diagram
+type: mindmap
+root:
+  title: PraisonAI Diagram
+  children:
+    - title: Mermaid
+      children:
+        - { title: 24 Types }
+        - { title: Fail-Closed }
+    - title: Runtime
+      children:
+        - { title: Zero CDN }
+        - { title: 45 KB Gzip }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: mindmap
@@ -41,6 +39,25 @@ root:
       children:
         - { title: Zero CDN }
         - { title: 45 KB Gzip }
+```
+
+## Mermaid Compatibility (`mindmap`)
+
+Existing Mermaid `mindmap` syntax compiles to the exact same interactive `mindmap` layout:
+
+```mermaid
+mindmap
+  root((PraisonAI Diagram))
+    Mermaid
+      24 Types
+      Fail-Closed
+    Runtime
+      Zero CDN
+      45 KB Gzip
+    Targets
+      PraisonAIUI
+      WordPress
+      Python CLI
 ```
 
 ## Field Reference

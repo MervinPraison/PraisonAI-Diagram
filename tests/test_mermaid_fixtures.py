@@ -173,3 +173,14 @@ def test_mermaid_official_syntax_and_entity_parity():
     # 9. ZenUML block call + dashed return
     zen_spec = mermaid_to_diagram("zenuml\n  Client -> Server {\n    data = Database.query();\n    Server --> Client: return data;\n  }")
     assert zen_spec is not None and len(zen_spec["actors"]) == 3 and len(zen_spec["messages"]) == 3
+
+
+def test_cli_convert_zero_dependency_yaml(tmp_path):
+    mmd = tmp_path / "pipeline.mmd"
+    out_yaml = tmp_path / "pipeline.yaml"
+    mmd.write_text("flowchart LR\n  A[Author YAML] --> B[Interactive Stage]\n", encoding="utf-8")
+    cli_main(["convert", str(mmd), "--out", str(out_yaml)])
+    yaml_text = out_yaml.read_text(encoding="utf-8")
+    assert yaml_text.startswith("type: graph\n")
+    assert "Author YAML" in yaml_text
+    assert "Interactive Stage" in yaml_text

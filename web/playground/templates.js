@@ -334,6 +334,132 @@ links:
   - { from: Compiler, to: Offline HTML, value: 15 }`,
   },
   {
+    id: 'yaml-gantt',
+    mode: 'yaml',
+    category: 'Charts & Data (YAML)',
+    title: 'Release Schedule (Gantt)',
+    format: 'YAML · gantt',
+    code: `type: gantt
+title: Release Plan
+label: "Project schedule bars with sections, statuses, and milestones."
+tasks:
+  - { id: d1, title: Design Spec, section: Build, start: 0, duration: 4, status: done }
+  - { id: i1, title: Implement Layouts, section: Build, start: 4, duration: 6, status: active }
+  - { id: t1, title: Security Audit, section: Verify, start: 9, duration: 3 }
+  - { id: m1, title: Ship Release, section: Verify, start: 12, duration: 0, milestone: true }`,
+  },
+  {
+    id: 'yaml-radar',
+    mode: 'yaml',
+    category: 'Charts & Data (YAML)',
+    title: 'Engine Comparison (Radar)',
+    format: 'YAML · radar',
+    code: `type: radar
+title: Engine Comparison
+label: "Multi-axis spider-web comparison across five engineering metrics."
+max: 100
+axes:
+  - { id: s, title: Speed }
+  - { id: b, title: Bundle Size }
+  - { id: a, title: Accessibility }
+  - { id: d, title: Dark Mode }
+  - { id: e, title: Export }
+curves:
+  - { id: p, title: PraisonAI Diagram, values: [96, 98, 94, 98, 95] }
+  - { id: l, title: Legacy Renderer, values: [60, 40, 70, 65, 55] }`,
+  },
+  {
+    id: 'yaml-treemap',
+    mode: 'yaml',
+    category: 'Charts & Data (YAML)',
+    title: 'Bundle Breakdown (Treemap)',
+    format: 'YAML · treemap',
+    code: `type: treemap
+title: Bundle Breakdown
+label: "Squarified hierarchical area breakdown of the zero-dependency engine."
+groups:
+  - title: Layouts
+    children:
+      - { title: Flow & Graph, value: 42 }
+      - { title: Charts & Data, value: 34 }
+      - { title: Engineering, value: 28 }
+  - title: Core Runtime
+    children:
+      - { title: YAML & Importers, value: 24 }
+      - { title: Web Component, value: 18 }`,
+  },
+  {
+    id: 'yaml-venn',
+    mode: 'yaml',
+    category: 'Charts & Data (YAML)',
+    title: 'Tooling Overlap (Venn)',
+    format: 'YAML · venn',
+    code: `type: venn
+title: Tooling Overlap
+label: "Three overlapping capability sets with labeled intersections."
+sets:
+  - { id: A, title: Clean YAML, size: 12 }
+  - { id: B, title: Interactive Walkthrough, size: 12 }
+  - { id: C, title: Zero-CDN Offline, size: 10 }
+overlaps:
+  - { sets: [A, B], label: Live Docs }
+  - { sets: [A, B, C], label: PraisonAI Diagram }`,
+  },
+  {
+    id: 'yaml-class',
+    mode: 'yaml',
+    category: 'Planning & Engineering (YAML)',
+    title: 'UML Class Architecture',
+    format: 'YAML · class',
+    code: `type: class
+label: "UML class compartments with stereotypes, fields, methods, and directional relations."
+classes:
+  - id: DiagramEngine
+    title: DiagramEngine
+    methods: ["+parse(spec)", "+compile(ast)", "+exportSvg()"]
+  - id: LayoutPlugin
+    title: LayoutPlugin
+    stereotype: interface
+    fields: ["+name string"]
+    methods: ["+render(spec)"]
+  - id: YamlExporter
+    title: YamlExporter
+    methods: ["+specToYaml(spec)"]
+relations:
+  - { from: DiagramEngine, to: LayoutPlugin, arrow: reverse, label: registers }
+  - { from: DiagramEngine, to: YamlExporter, arrow: forward, label: exports }`,
+  },
+  {
+    id: 'yaml-gitgraph',
+    mode: 'yaml',
+    category: 'Planning & Engineering (YAML)',
+    title: 'Git Branch & Release Graph',
+    format: 'YAML · gitgraph',
+    code: `type: gitgraph
+label: "Branch swimlanes, highlighted commits, merge curves, and release tags."
+branches: [main, feat]
+commits:
+  - { id: init, branch: main }
+  - { id: layouts, branch: feat, parents: [init], highlight: true }
+  - { id: yaml-tab, branch: feat, parents: [layouts] }
+  - { id: release, branch: main, parents: [init, yaml-tab], tag: v0.2.5 }`,
+  },
+  {
+    id: 'yaml-journey',
+    mode: 'yaml',
+    category: 'Planning & Engineering (YAML)',
+    title: 'Author User Journey',
+    format: 'YAML · journey',
+    code: `type: journey
+title: Authoring a Diagram
+label: "Experience satisfaction track scored 1-5 across sections and actors."
+steps:
+  - { title: Write YAML spec, section: Author, score: 5, actors: [Author] }
+  - { title: Preview live SVG, section: Author, score: 5, actors: [Author] }
+  - { title: Share #z= link, section: Publish, score: 5, actors: [Author, Team] }
+  - { title: Step through live, section: Publish, score: 5, actors: [Reader] }`,
+  },
+  {
     id: 'yaml-kanban',
     mode: 'yaml',
     category: 'Planning & Engineering (YAML)',
@@ -376,6 +502,123 @@ root:
       children:
         - { title: Strict CSP sandbox }
         - { title: Offline SVG / PNG / HTML }`,
+  },
+  {
+    id: 'yaml-packet',
+    mode: 'yaml',
+    category: 'Planning & Engineering (YAML)',
+    title: 'UDP Wire Packet Header',
+    format: 'YAML · packet',
+    code: `type: packet
+title: UDP Header
+label: "32-bit wire protocol header grid with bit ranges."
+fields:
+  - { start: 0, end: 15, title: Source Port }
+  - { start: 16, end: 31, title: Destination Port }
+  - { start: 32, end: 47, title: Length }
+  - { start: 48, end: 63, title: Checksum }`,
+  },
+  {
+    id: 'yaml-block',
+    mode: 'yaml',
+    category: 'Planning & Engineering (YAML)',
+    title: 'Column-Grid Block Topology',
+    format: 'YAML · block',
+    code: `type: block
+label: "Column-grid architecture blocks with spans, spacers, and directional connectors."
+columns: 3
+blocks:
+  - { id: a, title: Browser Client, span: 2 }
+  - { id: b, title: Edge CDN, span: 1 }
+  - { space: true, span: 1 }
+  - { id: c, title: API Gateway, span: 2 }
+edges:
+  - { from: a, to: c, arrow: forward }
+  - { from: b, to: c, arrow: both }`,
+  },
+  {
+    id: 'yaml-state',
+    mode: 'yaml',
+    category: 'Systems & Graphs (YAML)',
+    title: 'Agent State Machine',
+    format: 'YAML · graph (state)',
+    code: `type: graph
+eyebrow: State Machine
+direction: LR
+label: "Lifecycle transitions from Idle through Planning and Tool Execution to Completion."
+nodes:
+  - { id: idle, title: Idle, shape: stadium }
+  - { id: plan, title: Planning, note: "Build step graph" }
+  - { id: exec, title: Executing Tools, highlight: true, description: "Runs sandboxed tool calls and validates outputs." }
+  - { id: done, title: Done, shape: stadium }
+edges:
+  - { from: idle, to: plan, label: "prompt" }
+  - { from: plan, to: exec, label: "run" }
+  - { from: exec, to: plan, label: "retry", dashed: true }
+  - { from: exec, to: done, label: "verified" }`,
+  },
+  {
+    id: 'yaml-architecture',
+    mode: 'yaml',
+    category: 'Systems & Graphs (YAML)',
+    title: 'Cloud Architecture Topology',
+    format: 'YAML · graph (architecture)',
+    code: `type: graph
+eyebrow: Cloud Architecture
+direction: LR
+label: "Edge traffic routed into a grouped cloud VPC with API and storage nodes."
+groups:
+  - id: vpc
+    title: Production Cloud
+    direction: TB
+nodes:
+  - { id: edge, title: Edge CDN, note: "HTTPS + CSP" }
+  - { id: api, title: API Gateway, group: vpc, highlight: true }
+  - { id: db, title: Postgres DB, group: vpc, shape: cylinder }
+  - { id: blob, title: Object Storage, group: vpc, shape: cylinder }
+edges:
+  - { from: edge, to: api, label: "TLS" }
+  - { from: api, to: db, label: "SQL", arrow: both }
+  - { from: api, to: blob, label: "Assets" }`,
+  },
+  {
+    id: 'yaml-c4',
+    mode: 'yaml',
+    category: 'Systems & Graphs (YAML)',
+    title: 'C4 System Context',
+    format: 'YAML · graph (C4)',
+    code: `type: graph
+eyebrow: C4 Context
+direction: LR
+label: "C4 system context showing actors, core system boundary, and external services."
+groups:
+  - id: boundary
+    title: PraisonAI Platform
+nodes:
+  - { id: dev, title: Developer, note: "Person", shape: stadium }
+  - { id: app, title: Diagram Engine, note: "Zero-dep JS + Python", group: boundary, highlight: true }
+  - { id: docs, title: Docs & WordPress, note: "External Consumers" }
+edges:
+  - { from: dev, to: app, label: "Authors YAML / Mermaid" }
+  - { from: app, to: docs, label: "Embeds SVG / HTML" }`,
+  },
+  {
+    id: 'yaml-requirement',
+    mode: 'yaml',
+    category: 'Systems & Graphs (YAML)',
+    title: 'Requirement Traceability',
+    format: 'YAML · graph (requirements)',
+    code: `type: graph
+eyebrow: Security Requirements
+direction: TB
+label: "Traceability from security requirement to verification test suite."
+nodes:
+  - { id: req1, title: "REQ-01 · Zero XSS", note: "Risk: High · Verify: Test", highlight: true }
+  - { id: impl1, title: "DOM Text-Only Renderer", note: "Strict text-node DOM only" }
+  - { id: test1, title: "CSP & XSS Test Suite", note: "Strict connect-src none" }
+edges:
+  - { from: impl1, to: req1, label: "satisfies" }
+  - { from: test1, to: req1, label: "verifies", dashed: true }`,
   },
 ]
 

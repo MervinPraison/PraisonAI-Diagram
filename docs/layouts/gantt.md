@@ -7,7 +7,31 @@ description: Project schedule bars with sections, dependencies, and milestones.
 
 Project schedule bars with sections, dependencies, and milestones.
 
-## Mermaid Example (`gantt`)
+## Interactive YAML Example (`type: gantt`)
+
+```diagram
+type: gantt
+title: Release Plan
+tasks:
+  - { id: d1, title: Design, section: Build, start: 0, duration: 4, status: done }
+  - { id: i1, title: Implement, section: Build, start: 4, duration: 6, status: active }
+  - { id: m1, title: Ship, section: Build, start: 10, duration: 0, milestone: true }
+```
+
+### YAML Source
+
+```yaml
+type: gantt
+title: Release Plan
+tasks:
+  - { id: d1, title: Design, section: Build, start: 0, duration: 4, status: done }
+  - { id: i1, title: Implement, section: Build, start: 4, duration: 6, status: active }
+  - { id: m1, title: Ship, section: Build, start: 10, duration: 0, milestone: true }
+```
+
+## Mermaid Compatibility (`gantt`)
+
+Existing Mermaid `gantt` syntax compiles to the exact same interactive `gantt` layout:
 
 ```mermaid
 gantt
@@ -17,19 +41,6 @@ gantt
   Design :done, d1, 2026-11-01, 4d
   Implement :active, i1, after d1, 6d
   Ship :milestone, m1, after i1, 0d
-```
-
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
-
-```yaml
-type: gantt
-title: Release Plan
-tasks:
-  - { id: d1, title: Design, section: Build, start: 0, duration: 4, status: done }
-  - { id: i1, title: Implement, section: Build, start: 4, duration: 6, status: active }
-  - { id: m1, title: Ship, section: Build, start: 10, duration: 0, milestone: true }
 ```
 
 ## Field Reference

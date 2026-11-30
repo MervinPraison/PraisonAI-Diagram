@@ -7,26 +7,26 @@ description: Database entity tables with PK/FK badges and cardinality labels.
 
 Database entity tables with PK/FK badges and cardinality labels.
 
-## Mermaid Example (`erDiagram`)
+## Interactive YAML Example (`type: er`)
 
-```mermaid
-erDiagram
-  USER ||--o{ DIAGRAM : authors
-  DIAGRAM ||--|{ REVISION : tracks
-  USER {
-    int id PK
-    string handle
-  }
-  DIAGRAM {
-    int id PK
-    int user_id FK
-    string title
-  }
+```diagram
+type: er
+entities:
+  - id: USER
+    title: USER
+    fields:
+      - { type: int, name: id, key: PK }
+      - { type: string, name: handle }
+  - id: DIAGRAM
+    title: DIAGRAM
+    fields:
+      - { type: int, name: id, key: PK }
+      - { type: int, name: user_id, key: FK }
+relations:
+  - { from: USER, to: DIAGRAM, cardinality: "1:N", label: authors }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: er
@@ -43,6 +43,25 @@ entities:
       - { type: int, name: user_id, key: FK }
 relations:
   - { from: USER, to: DIAGRAM, cardinality: "1:N", label: authors }
+```
+
+## Mermaid Compatibility (`erDiagram`)
+
+Existing Mermaid `erDiagram` syntax compiles to the exact same interactive `er` layout:
+
+```mermaid
+erDiagram
+  USER ||--o{ DIAGRAM : authors
+  DIAGRAM ||--|{ REVISION : tracks
+  USER {
+    int id PK
+    string handle
+  }
+  DIAGRAM {
+    int id PK
+    int user_id FK
+    string title
+  }
 ```
 
 ## Field Reference

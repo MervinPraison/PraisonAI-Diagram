@@ -7,20 +7,22 @@ description: Column-grid architecture blocks with spans, spacers, and directiona
 
 Column-grid architecture blocks with spans, spacers, and directional connectors.
 
-## Mermaid Example (`block-beta`)
+## Interactive YAML Example (`type: block`)
 
-```mermaid
-block-beta
-  columns 3
-  a["Browser Client"]:2 b["Edge CDN"]
-  space c["API Gateway"]:2
-  a --> c
-  b <--> c
+```diagram
+type: block
+columns: 3
+blocks:
+  - { id: a, title: Browser Client, span: 2 }
+  - { id: b, title: Edge CDN, span: 1 }
+  - { space: true, span: 1 }
+  - { id: c, title: API Gateway, span: 2 }
+edges:
+  - { from: a, to: c, arrow: forward }
+  - { from: b, to: c, arrow: both }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: block
@@ -33,6 +35,19 @@ blocks:
 edges:
   - { from: a, to: c, arrow: forward }
   - { from: b, to: c, arrow: both }
+```
+
+## Mermaid Compatibility (`block-beta`)
+
+Existing Mermaid `block-beta` syntax compiles to the exact same interactive `block` layout:
+
+```mermaid
+block-beta
+  columns 3
+  a["Browser Client"]:2 b["Edge CDN"]
+  space c["API Gateway"]:2
+  a --> c
+  b <--> c
 ```
 
 ## Field Reference

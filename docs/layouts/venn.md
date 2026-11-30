@@ -7,21 +7,21 @@ description: Overlapping sets and labeled intersections for 2–3 categories.
 
 Overlapping sets and labeled intersections for 2–3 categories.
 
-## Mermaid Example (`venn-beta`)
+## Interactive YAML Example (`type: venn`)
 
-```mermaid
-venn-beta
-  title Tooling Overlap
-  set A["Mermaid Syntax"]: 12
-  set B["Interactive Walkthrough"]: 12
-  set C["Zero-CDN Offline"]: 10
-  union A,B["Live Docs"]: 4
-  union A,B,C["PraisonAI Diagram"]: 3
+```diagram
+type: venn
+title: Tooling Overlap
+sets:
+  - { id: A, title: Mermaid Syntax, size: 12 }
+  - { id: B, title: Interactive Walkthrough, size: 12 }
+  - { id: C, title: Zero-CDN Offline, size: 10 }
+overlaps:
+  - { sets: [A, B], label: Live Docs }
+  - { sets: [A, B, C], label: PraisonAI Diagram }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: venn
@@ -33,6 +33,20 @@ sets:
 overlaps:
   - { sets: [A, B], label: Live Docs }
   - { sets: [A, B, C], label: PraisonAI Diagram }
+```
+
+## Mermaid Compatibility (`venn-beta`)
+
+Existing Mermaid `venn-beta` syntax compiles to the exact same interactive `venn` layout:
+
+```mermaid
+venn-beta
+  title Tooling Overlap
+  set A["Mermaid Syntax"]: 12
+  set B["Interactive Walkthrough"]: 12
+  set C["Zero-CDN Offline"]: 10
+  union A,B["Live Docs"]: 4
+  union A,B,C["PraisonAI Diagram"]: 3
 ```
 
 ## Field Reference

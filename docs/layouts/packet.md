@@ -7,20 +7,19 @@ description: 32-bit wire protocol header grid with bit ranges and +N offsets.
 
 32-bit wire protocol header grid with bit ranges and +N offsets.
 
-## Mermaid Example (`packet-beta`)
+## Interactive YAML Example (`type: packet`)
 
-```mermaid
-packet-beta
-  title UDP Header
-  0-15: "Source Port"
-  16-31: "Destination Port"
-  +16: "Length"
-  +16: "Checksum"
+```diagram
+type: packet
+title: UDP Header
+fields:
+  - { start: 0, end: 15, title: Source Port }
+  - { start: 16, end: 31, title: Destination Port }
+  - { start: 32, end: 47, title: Length }
+  - { start: 48, end: 63, title: Checksum }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: packet
@@ -30,6 +29,19 @@ fields:
   - { start: 16, end: 31, title: Destination Port }
   - { start: 32, end: 47, title: Length }
   - { start: 48, end: 63, title: Checksum }
+```
+
+## Mermaid Compatibility (`packet-beta`)
+
+Existing Mermaid `packet-beta` syntax compiles to the exact same interactive `packet` layout:
+
+```mermaid
+packet-beta
+  title UDP Header
+  0-15: "Source Port"
+  16-31: "Destination Port"
+  +16: "Length"
+  +16: "Checksum"
 ```
 
 ## Field Reference

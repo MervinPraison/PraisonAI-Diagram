@@ -8,11 +8,110 @@ import argparse
 import json
 import os
 import pathlib
+import re
 import sys
 
 from . import __version__
 from .html_export import runtime_info, write_interactive_html
 from .importers.mermaid import mermaid_to_diagram
+
+_SAFE_PLAIN_STR = re.compile(r"^[A-Za-z0-9._/@ -]+$")
+_YAML_KEYWORDS = {"true", "false", "null", "~", "yes", "no", "on", "off"}
+_NUM_STR = re.compile(r"^-?(?:0|[1-9]\d*)(?:\.\d+)?$")
+
+
+def _yaml_scalar(val) -> str:
+    if val is None:
+        return "null"
+    if isinstance(val, bool):
+        return "true" if val else "false"
+    if isinstance(val, (int, float)):
+        return str(val)
+    s = str(val)
+    if (
+        s
+        and s == s.strip()
+        and "\n" not in s
+        and _SAFE_PLAIN_STR.match(s)
+        and s.lower() not in _YAML_KEYWORDS
+        and not _NUM_STR.match(s)
+        and not s.startswith("-")
+    ):
+        return s
+    return json.dumps(s, ensure_ascii=False)
+
+
+def _is_scalar(val) -> bool:
+    return val is None or isinstance(val, (bool, int, float, str))
+
+
+def _is_flat_map(val) -> bool:
+    return isinstance(val, dict) and 0 < len(val) <= 6 and all(_is_scalar(v) for v in val.values())
+
+
+def _dump_yaml_lines(val, indent: int = 0) -> list[str]:
+    pad = " " * indent
+    if isinstance(val, list):
+        if not val:
+            return [f"{pad}[]"]
+        out: list[str] = []
+        for item in val:
+            if _is_scalar(item):
+                out.append(f"{pad}- {_yaml_scalar(item)}")
+            elif _is_flat_map(item):
+                inner = ", ".join(f"{k}: {_yaml_scalar(v)}" for k, v in item.items() if v is not None)
+                out.append(f"{pad}- {{ {inner} }}")
+            elif isinstance(item, dict):
+                entries = [(k, v) for k, v in item.items() if v is not None]
+                if not entries:
+                    out.append(f"{pad}- {{}}")
+                    continue
+                k0, v0 = entries[0]
+                if _is_scalar(v0):
+                    out.append(f"{pad}- {k0}: {_yaml_scalar(v0)}")
+                elif isinstance(v0, list) and all(_is_scalar(x) for x in v0):
+                    out.append(f"{pad}- {k0}: [{', '.join(_yaml_scalar(x) for x in v0)}]")
+                else:
+                    out.append(f"{pad}- {k0}:")
+                    out.extend(_dump_yaml_lines(v0, indent + 4))
+                for k, v in entries[1:]:
+                    if _is_scalar(v):
+                        out.append(f"{pad}  {k}: {_yaml_scalar(v)}")
+                    elif isinstance(v, list) and all(_is_scalar(x) for x in v):
+                        out.append(f"{pad}  {k}: [{', '.join(_yaml_scalar(x) for x in v)}]")
+                    else:
+                        out.append(f"{pad}  {k}:")
+                        out.extend(_dump_yaml_lines(v, indent + 4))
+            else:
+                out.append(f"{pad}-")
+                out.extend(_dump_yaml_lines(item, indent + 2))
+        return out
+    if isinstance(val, dict):
+        out = []
+        for k, v in val.items():
+            if v is None:
+                continue
+            if _is_scalar(v):
+                out.append(f"{pad}{k}: {_yaml_scalar(v)}")
+            elif isinstance(v, list) and all(_is_scalar(x) for x in v):
+                out.append(f"{pad}{k}: [{', '.join(_yaml_scalar(x) for x in v)}]")
+            else:
+                out.append(f"{pad}{k}:")
+                out.extend(_dump_yaml_lines(v, indent + 2))
+        return out
+    return [f"{pad}{_yaml_scalar(val)}"]
+
+
+def spec_to_yaml(spec: dict) -> str:
+    """Serialize a PraisonAI Diagram spec dict into clean YAML with zero external dependencies."""
+    ordered = {}
+    for k in ("type", "eyebrow", "title", "direction", "label"):
+        if k in spec and spec[k] is not None:
+            ordered[k] = spec[k]
+    for k, v in spec.items():
+        if k not in ordered and v is not None:
+            ordered[k] = v
+    return "\n".join(_dump_yaml_lines(ordered, 0)) + "\n"
 
 
 def main(argv=None):
@@ -58,14 +157,9 @@ def main(argv=None):
                 sys.exit(f"aidiagram convert: {args.source}: unsupported or opted-out Mermaid diagram")
             fmt = args.format
             if fmt == "auto":
-                try:
-                    import yaml  # noqa: F401
-                    fmt = "yaml"
-                except ImportError:
-                    fmt = "json"
+                fmt = "yaml"
             if fmt == "yaml":
-                import yaml
-                text = yaml.safe_dump(converted, sort_keys=False, allow_unicode=True)
+                text = spec_to_yaml(converted)
             else:
                 text = json.dumps(converted, indent=2, ensure_ascii=False) + "\n"
             if args.out:

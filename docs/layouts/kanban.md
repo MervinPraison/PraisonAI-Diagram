@@ -7,21 +7,23 @@ description: Multi-column card board with ticket IDs, assignees, and priority ba
 
 Multi-column card board with ticket IDs, assignees, and priority badges.
 
-## Mermaid Example (`kanban`)
+## Interactive YAML Example (`type: kanban`)
 
-```mermaid
-kanban
-  todo[Backlog]
-    t1[Add custom theme]@{ ticket: "D-12", priority: "Medium" }
-  doing[In Progress]
-    t2[Ship 24 layouts]@{ ticket: "D-14", assigned: "Core", priority: "High" }
-  done[Released]
-    t3[WordPress plugin]@{ ticket: "D-10", priority: "High" }
+```diagram
+type: kanban
+columns:
+  - title: Backlog
+    tasks:
+      - { title: Add custom theme, ticket: D-12, priority: Medium }
+  - title: In Progress
+    tasks:
+      - { title: Ship 24 layouts, ticket: D-14, assigned: Core, priority: High }
+  - title: Released
+    tasks:
+      - { title: WordPress plugin, ticket: D-10, priority: High }
 ```
 
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
+### YAML Source
 
 ```yaml
 type: kanban
@@ -35,6 +37,20 @@ columns:
   - title: Released
     tasks:
       - { title: WordPress plugin, ticket: D-10, priority: High }
+```
+
+## Mermaid Compatibility (`kanban`)
+
+Existing Mermaid `kanban` syntax compiles to the exact same interactive `kanban` layout:
+
+```mermaid
+kanban
+  todo[Backlog]
+    t1[Add custom theme]@{ ticket: "D-12", priority: "Medium" }
+  doing[In Progress]
+    t2[Ship 24 layouts]@{ ticket: "D-14", assigned: "Core", priority: "High" }
+  done[Released]
+    t3[WordPress plugin]@{ ticket: "D-10", priority: "High" }
 ```
 
 ## Field Reference

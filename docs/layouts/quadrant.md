@@ -7,7 +7,37 @@ description: 2x2 priority and impact-vs-effort scatter matrix.
 
 2x2 priority and impact-vs-effort scatter matrix.
 
-## Mermaid Example (`quadrantChart`)
+## Interactive YAML Example (`type: quadrant`)
+
+```diagram
+type: quadrant
+title: Feature Priority
+xAxis: [Low Effort, High Effort]
+yAxis: [Low Impact, High Impact]
+quadrants: [Strategic Bets, Quick Wins, Fill-Ins, Defer]
+points:
+  - { title: Interactive SVG, x: 0.25, y: 0.88 }
+  - { title: WP Plugin, x: 0.35, y: 0.78 }
+  - { title: Full 24 Types, x: 0.72, y: 0.92 }
+```
+
+### YAML Source
+
+```yaml
+type: quadrant
+title: Feature Priority
+xAxis: [Low Effort, High Effort]
+yAxis: [Low Impact, High Impact]
+quadrants: [Strategic Bets, Quick Wins, Fill-Ins, Defer]
+points:
+  - { title: Interactive SVG, x: 0.25, y: 0.88 }
+  - { title: WP Plugin, x: 0.35, y: 0.78 }
+  - { title: Full 24 Types, x: 0.72, y: 0.92 }
+```
+
+## Mermaid Compatibility (`quadrantChart`)
+
+Existing Mermaid `quadrantChart` syntax compiles to the exact same interactive `quadrant` layout:
 
 ```mermaid
 quadrantChart
@@ -21,22 +51,6 @@ quadrantChart
   Interactive SVG: [0.25, 0.88]
   WP Plugin: [0.35, 0.78]
   Full 24 Types: [0.72, 0.92]
-```
-
-## YAML Equivalent
-
-Write the exact same diagram in YAML when you want extra inspector descriptions, links, or arrow/animation overrides:
-
-```yaml
-type: quadrant
-title: Feature Priority
-xAxis: [Low Effort, High Effort]
-yAxis: [Low Impact, High Impact]
-quadrants: [Strategic Bets, Quick Wins, Fill-Ins, Defer]
-points:
-  - { title: Interactive SVG, x: 0.25, y: 0.88 }
-  - { title: WP Plugin, x: 0.35, y: 0.78 }
-  - { title: Full 24 Types, x: 0.72, y: 0.92 }
 ```
 
 ## Field Reference
