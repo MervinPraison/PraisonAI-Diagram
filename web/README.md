@@ -1,6 +1,6 @@
 # PraisonAI Diagram (`aidiagram-js`)
 
-Turn supported Mermaid flowcharts and sequence diagrams into interactive, offline-ready, step-by-step animated walkthroughs — with zero runtime dependencies.
+Turn all 24 official Mermaid diagram types into interactive, offline-ready, step-by-step animated walkthroughs — with zero runtime dependencies.
 
 Authors keep writing ordinary Mermaid Markdown. Integrated sites render an interactive walkthrough (keyboard stepping, Play/Pause, hover path focus, pan/zoom, fullscreen, source copy, and animated SVG & 2x PNG export) when the full diagram can be faithfully preserved, and fall back to classic Mermaid without losing a single arrow, note, or comment.
 
@@ -53,18 +53,18 @@ if (spec) {
 }
 ```
 
-### Supported Mermaid subset (strict semantic fidelity)
+### Supported Mermaid coverage (strict semantic fidelity)
 
 | Mermaid construct | Behaviour |
 |---|---|
-| `flowchart LR/TB/TD`, `graph LR/TB/TD` (<= 14 nodes) | Interactive graph walkthrough with subgraphs (1 level), chained arrows, edge labels, solid/dashed/thick, bidirectional (`<-->`, `<==>`, `<-.->`), and undirected (`---`) connectors |
-| `sequenceDiagram` (<= 6 actors) | Interactive sequence walkthrough with `participant`/`actor` aliases, solid/dashed arrows, self-calls, `autonumber`, and `Note over / left of / right of` |
-| Opt-out (`%% diagram: off` or `%% visual: off`) | Returns `null` from importer; original source preserved verbatim |
-| Gantt, ER, Quadrant, `RL`/`BT`, nested subgraphs, `alt`/`loop`/`opt`/`par`/`rect`/`box`, `click`, `direction`, `o--o`/`x--x`, truncated fences | Returns `null` from importer; host falls back to Mermaid.js unchanged (or displays the preserved source in standalone mode) |
+| `flowchart` / `graph` (`LR`/`RL`/`TB`/`TD`/`BT`, ≤ 36 nodes) | Recursive nested & transparent subgraphs, per-subgraph `direction`, paired bowed edges, nested outer `TB` skip-lanes, v11 `@{}` shapes, HTML/`#`-entities, Markdown strings, `fa:` prefixes, YAML frontmatter, chained/bidirectional/undirected arrows, and `click` links |
+| `sequenceDiagram` (≤ 10 actors), `zenuml` | `participant`/`actor` aliases, solid/dashed/bidirectional arrows, self-calls, `autonumber`, `Note over / left of / right of`, `box`, and `alt`/`opt`/`loop`/`par`/`critical`/`break`/`rect` frames |
+| Charts & engineering (`pie`, `xychart-beta`, `gantt`, `quadrantChart`, `radar-beta`, `treemap-beta`, `sankey-beta`, `venn-beta`, `classDiagram`, `erDiagram`, `stateDiagram-v2`, `mindmap`, `timeline`, `gitGraph`, `journey`, `kanban`, `packet-beta`, `block-beta`, `architecture-beta`, `C4*`, `requirementDiagram`) | Upgraded natively with zero external dependencies |
+| Opt-out (`%% diagram: off` or `%% visual: off`), `o--o`/`x--x`, unclosed subgraphs/frames, truncated streaming fences | Returns `null` from importer; host falls back to Mermaid.js unchanged (or displays the preserved source in standalone mode) |
 
 ### Native interactive layouts
 
-In addition to Mermaid, `aidiagram-js` supports 8 native YAML/JSON layouts: `flow`, `fan`, `loop`, `stack`, `timeline`, `map`, `graph`, and `sequence`, plus custom plugins via `registerLayout(name, fn)`.
+In addition to Mermaid, `aidiagram-js` ships **24 built-in layouts** (`flow`, `fan`, `loop`, `stack`, `timeline`, `map`, `graph`, `sequence`, `pie`, `xychart`, `gantt`, `quadrant`, `radar`, `treemap`, `sankey`, `venn`, `class`, `er`, `mindmap`, `gitgraph`, `journey`, `kanban`, `packet`, `block`), plus custom layout plugins via `registerLayout(name, fn)`.
 
 ## License
 

@@ -72,7 +72,7 @@ pie title Documentation Diagram Mix
 
 | Category | Supported Mermaid Headers | Layout Engine |
 |---|---|---|
-| **Flow & State** | `flowchart` / `graph` (`LR`/`RL`/`TB`/`TD`/`BT`, ≤ 36 nodes, nested subgraphs, `click`, v11 `@{}` shapes), `stateDiagram` / `stateDiagram-v2`, `architecture-beta`, `C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`, `requirementDiagram` | `graph` (+ concentric `stack`) |
+| **Flow & State** | `flowchart` / `graph` (`LR`/`RL`/`TB`/`TD`/`BT`, ≤ 36 nodes, recursive nested & transparent subgraphs, per-subgraph `direction`, bowed paired edges, nested outer `TB` skip-lanes, `click`, v11 `@{}` shapes, HTML/`#`-entities, Markdown strings, `fa:` prefixes, YAML frontmatter), `stateDiagram` / `stateDiagram-v2` (composite states, `<<choice>>`), `architecture-beta`, `C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`, `requirementDiagram` | `graph` (+ concentric `stack`) |
 | **Sequence** | `sequenceDiagram` (≤ 10 actors, frames, notes, `autonumber`, `<<->>`, spaced names), `zenuml` | `sequence` |
 | **Charts & Data** | `pie`, `xychart` / `xychart-beta`, `gantt`, `quadrantChart`, `radar` / `radar-beta`, `treemap` / `treemap-beta`, `sankey` / `sankey-beta`, `venn` / `venn-beta` | `pie`, `xychart`, `gantt`, `quadrant`, `radar`, `treemap`, `sankey`, `venn` |
 | **Engineering & Workflows** | `classDiagram` / `classDiagram-v2`, `erDiagram`, `mindmap`, `timeline`, `gitGraph`, `journey`, `kanban`, `packet` / `packet-beta`, `block` / `block-beta` | `class`, `er`, `mindmap`, `timeline`, `gitgraph`, `journey`, `kanban`, `packet`, `block` |

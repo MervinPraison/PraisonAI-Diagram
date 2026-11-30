@@ -1,6 +1,6 @@
 # PraisonAI Diagram (`aidiagram`)
 
-Turn supported Mermaid flowcharts and sequence diagrams into self-contained, interactive, offline-ready HTML walkthroughs — with zero external dependencies and no CDN requests.
+Turn all 24 official Mermaid diagram types into self-contained, interactive, offline-ready HTML walkthroughs — with zero external dependencies and no CDN requests.
 
 > **Live Docs & Interactive Gallery:** https://diagram.praison.ai  
 > **JavaScript / Browser users:** install [`aidiagram-js`](https://www.npmjs.com/package/aidiagram-js) from npm.
@@ -31,11 +31,12 @@ from aidiagram import write_interactive_html, render_interactive_html, mermaid_t
 write_interactive_html("workflow.mmd", "workflow.html", theme="dark", accent="amber")
 ```
 
-## Supported Mermaid subset
+## Supported Mermaid coverage (all 24 diagram types)
 
-- `flowchart` / `graph` (`LR`, `TB`, `TD`, <= 14 nodes): subgraphs (1 level), chained arrows, edge labels, solid/dashed/thick arrows, bidirectional (`<-->`, `<==>`, `<-.->`), and undirected (`---`) links.
-- `sequenceDiagram` (<= 6 actors): `participant`/`actor` aliases, solid/dashed messages, self-calls, `autonumber`, and `Note over / left of / right of`.
-- Unsupported Mermaid diagrams (Gantt, ER, nested subgraphs, `alt`/`loop`/`rect`, `RL`/`BT`, `%% diagram: off`, `%% visual: off`) never fail silently: `mermaid_to_diagram()` returns `None` and the standalone HTML preserves the verbatim original Mermaid source with a Copy button.
+- **`flowchart` / `graph`** (`LR`, `RL`, `TB`, `TD`, `BT`, ≤ 36 nodes): recursive nested & transparent subgraphs, per-subgraph `direction`, paired bowed edges, nested outer `TB` skip-lanes, v11 `@{}` shapes, HTML/`#`-entities, Markdown strings, `fa:` prefixes, YAML frontmatter, chained/bidirectional/undirected arrows, and `click` links.
+- **`sequenceDiagram` & `zenuml`** (≤ 10 actors): `participant`/`actor` aliases, solid/dashed/bidirectional messages, self-calls, `autonumber`, `Note over / left of / right of`, `box`, and `alt`/`opt`/`loop`/`par`/`critical`/`break`/`rect` frames.
+- **Charts, engineering & workflows**: `pie`, `xychart-beta`, `gantt`, `quadrantChart`, `radar-beta`, `treemap-beta`, `sankey-beta`, `venn-beta`, `classDiagram`, `erDiagram`, `stateDiagram-v2`, `mindmap`, `timeline`, `gitGraph`, `journey`, `kanban`, `packet-beta`, `block-beta`, `architecture-beta`, `C4Context`..`C4Deployment`, and `requirementDiagram`.
+- **Fail-closed safety**: opted-out (`%% diagram: off`, `%% visual: off`), cross-endpoint (`o--o`/`x--x`), or truncated/unclosed fences return `None` from `mermaid_to_diagram()` and preserve the verbatim original Mermaid source with a Copy button.
 
 ## License
 

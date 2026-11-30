@@ -1,6 +1,6 @@
 # PraisonAI Diagram
 
-**Turn Mermaid flowcharts, sequence diagrams, and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
+**Turn all 24 official Mermaid diagram types and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
 
 [![Docs](https://img.shields.io/badge/Docs-diagram.praison.ai-blue)](https://diagram.praison.ai)
 [![Playground](https://img.shields.io/badge/Playground-Try%20Live-amber)](https://diagram.praison.ai/play/)
@@ -125,19 +125,20 @@ sequenceDiagram
   <img alt="Sequence diagram showing Note over Reviewer anchored on the lifeline" src="./docs/images/seq-note-light.svg" width="880" />
 </picture>
 
-### Strict Fidelity Contract
+### Strict Fidelity Contract (All 24 Mermaid Diagram Types)
 
 | Mermaid Input | Result |
 |---|---|
-| `flowchart` / `graph` (`LR`, `TB`, `TD`, ≤ 14 nodes), single-level `subgraph`, `<-->` bidirectional, `---` undirected, `-->` / `-.->` / `==>` | Upgraded to interactive walkthrough |
-| `sequenceDiagram` (≤ 6 actors), `autonumber`, self-calls, `Note over / left of / right of` | Upgraded to interactive sequence walkthrough |
-| `gantt`, `erDiagram`, `quadrantChart`, `RL`/`BT`, nested subgraphs, `alt`/`loop`/`rect`/`box`, `click`, `direction`, `o--o`/`x--x`, truncated fences, `%% diagram: off` | Fails closed (`null`) — original source passed unchanged to Mermaid.js (or shown with Copy in standalone mode) |
+| `flowchart` / `graph` (`LR`, `RL`, `TB`, `TD`, `BT`, ≤ 36 nodes), recursive nested & transparent `subgraph`s, per-subgraph `direction`, paired bowed edges, nested outer `TB` skip-lanes, v11 `@{}` shapes, HTML/`#`-entities, Markdown strings, `fa:` prefixes, YAML frontmatter, `<-->` / `---` / `-->` / `-.->` / `==>` | Upgraded to interactive graph walkthrough (concentric nested subgraphs → `stack`) |
+| `sequenceDiagram` (≤ 10 actors), `autonumber`, `Note over / left of / right of`, `alt`/`opt`/`loop`/`par`/`critical`/`break`/`rect`/`box`, `<<->>`, spaced names, `zenuml` | Upgraded to interactive sequence walkthrough |
+| `pie`, `xychart-beta`, `gantt`, `quadrantChart`, `radar-beta`, `treemap-beta`, `sankey-beta`, `venn-beta`, `classDiagram`, `erDiagram`, `stateDiagram-v2`, `mindmap`, `timeline`, `gitGraph`, `journey`, `kanban`, `packet-beta`, `block-beta`, `architecture-beta`, `C4Context`..`C4Deployment`, `requirementDiagram` | Upgraded to native interactive layout |
+| `%% diagram: off` / `%% visual: off`, cross-endpoints (`o--o`/`x--x`), unclosed subgraphs/frames, truncated streaming fences | Fails closed (`null`) — original source passed unchanged to Mermaid.js (or shown with Copy in standalone mode) |
 
 ---
 
-## All 8 Built-in Interactive Layouts
+## All 24 Built-in Interactive Layouts
 
-Every layout supports light & dark themes, 4 accent presets (`amber`, `indigo`, `teal`, `rose`), click-to-inspect `description`/`code`/`href`, keyboard navigation, and animated SVG + 2x PNG export.
+Every layout supports light & dark themes, 4 accent presets (`amber`, `indigo`, `teal`, `rose`), click-to-inspect `description`/`code`/`href`, keyboard navigation, and animated SVG + 2x PNG export. See the [full 24-layout gallery](./docs/layouts/index.md) (core 8 editorial layouts + 16 chart, engineering, and workflow layouts):
 
 | Layout | Best For | Docs Guide |
 |---|---|---|
@@ -276,7 +277,7 @@ edges:
 
 - [Overview & Quick Start](./docs/getting-started/quickstart.md)
 - [Keep Writing Mermaid](./docs/getting-started/mermaid.md)
-- [All 8 Layout Guides](./docs/layouts/index.md) — [Flow](./docs/layouts/flow.md) · [Graph](./docs/layouts/graph.md) · [Sequence](./docs/layouts/sequence.md) · [Loop](./docs/layouts/loop.md) · [Stack](./docs/layouts/stack.md) · [Fan](./docs/layouts/fan.md) · [Timeline](./docs/layouts/timeline.md) · [Map](./docs/layouts/map.md)
+- [All 24 Layout Guides](./docs/layouts/index.md) — [Flow](./docs/layouts/flow.md) · [Graph](./docs/layouts/graph.md) · [Sequence](./docs/layouts/sequence.md) · [Loop](./docs/layouts/loop.md) · [Stack](./docs/layouts/stack.md) · [Fan](./docs/layouts/fan.md) · [Timeline](./docs/layouts/timeline.md) · [Map](./docs/layouts/map.md) · [+16 Charts, Engineering & Workflows](./docs/layouts/index.md)
 - [Web Component & Custom Plugins](./docs/guides/web-component.md)
 - [Python CLI & API](./docs/guides/python-cli.md)
 - [PraisonAIUI Integration](./docs/guides/praisonaiui.md)
