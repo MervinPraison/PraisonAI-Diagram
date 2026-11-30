@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="PraisonAI Diagram Live Playground — test, animate, share, and export all 24 Mermaid diagram types and YAML specs 100% locally in your browser." />
+  <title>PraisonAI Diagram · Live Playground</title>
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="brand-group">
+      <a class="brand-home" href="https://praison.ai/" rel="noopener noreferrer">Praison AI</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <h1 class="brand-title">Diagram Live</h1>
+      <span class="badge-pill" title="All parsing and rendering run 100% client-side with zero server requests">Local · 0-Server</span>
+    </div>
+
+    <div class="toolbar-actions" role="toolbar" aria-label="Playground controls">
+      <button type="button" class="btn btn-primary" id="btn-templates">
+        Templates (29)
+      </button>
+
+      <label class="select-wrap" aria-label="Diagram accent color">
+        <span class="sr-only">Accent</span>
+        <select id="select-accent" class="control-select" aria-label="Accent color">
+          <option value="amber">Accent: Amber</option>
+          <option value="indigo">Accent: Indigo</option>
+          <option value="teal">Accent: Teal</option>
+          <option value="rose">Accent: Rose</option>
+        </select>
+      </label>
+
+      <label class="select-wrap" aria-label="Diagram frame style">
+        <span class="sr-only">Frame</span>
+        <select id="select-frame" class="control-select" aria-label="Frame style">
+          <option value="card">Frame: Card</option>
+          <option value="minimal">Frame: Minimal</option>
+          <option value="none">Frame: None</option>
+        </select>
+      </label>
+
+      <label class="select-wrap" aria-label="Color theme">
+        <span class="sr-only">Theme</span>
+        <select id="select-theme" class="control-select" aria-label="Theme mode">
+          <option value="auto">Theme: System</option>
+          <option value="light">Theme: Light</option>
+          <option value="dark">Theme: Dark</option>
+        </select>
+      </label>
+
+      <button type="button" class="btn" id="btn-view-mode" aria-pressed="false" title="Toggle presentation view mode">
+        View Only
+      </button>
+
+      <button type="button" class="btn" id="btn-share" title="Copy stateless compressed share link">
+        Share Link
+      </button>
+
+      <button type="button" class="btn" id="btn-export" title="Export SVG, PNG, HTML, or embed snippets">
+        Export &amp; Embed
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="Workspace view" role="tablist">
+    <button type="button" class="mobile-tab" id="tab-code" role="tab" aria-selected="true" aria-controls="editor-pane">Code</button>
+    <button type="button" class="mobile-tab" id="tab-preview" role="tab" aria-selected="false" aria-controls="preview-pane">Preview</button>
+  </nav>
+
+  <main class="workspace" id="workspace">
+    <section class="pane editor-pane" id="editor-pane" aria-label="Diagram source editor">
+      <div class="pane-header">
+        <div class="pane-meta">
+          <span class="format-badge" id="format-badge">Mermaid</span>
+          <span class="stats-text" id="stats-text">0 nodes · 0 edges</span>
+        </div>
+        <div class="pane-actions">
+          <span class="byte-counter" id="byte-counter">0 / 32 KB</span>
+          <button type="button" class="btn btn-sm" id="btn-copy-code">Copy Code</button>
+          <button type="button" class="btn btn-sm" id="btn-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="notice-banner" id="notice-banner" role="alert" hidden></div>
+
+      <div class="editor-body">
+        <pre class="line-numbers" id="line-numbers" aria-hidden="true">1</pre>
+        <textarea
+          id="code-input"
+          class="code-input"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          aria-label="Mermaid or YAML diagram source code"
+          placeholder="Paste any Mermaid diagram (flowchart, sequenceDiagram, erDiagram, gantt, pie...) or aidiagram YAML spec..."
+        ></textarea>
+      </div>
+
+      <footer class="pane-footer">
+        <span>Supports all 24 Mermaid types + YAML · <code>Cmd/Ctrl+Enter</code> to render · <code>Tab</code> to indent</span>
+        <a href="https://diagram.praison.ai/" target="_blank" rel="noopener noreferrer">Docs</a>
+      </footer>
+    </section>
+
+    <div
+      class="splitter"
+      id="splitter"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize editor and preview panes"
+      aria-valuemin="24"
+      aria-valuemax="70"
+      aria-valuenow="40"
+      tabindex="0"
+    ></div>
+
+    <section class="pane preview-pane" id="preview-pane" aria-label="Interactive diagram preview">
+      <div class="pane-header preview-header">
+        <div class="pane-meta">
+          <span class="preview-title">Interactive Walkthrough Preview</span>
+          <span class="preview-hint">Click nodes to inspect · Play or use ← / → to step</span>
+        </div>
+        <div class="pane-actions">
+          <button type="button" class="btn btn-sm" id="btn-edit-copy" hidden>Edit Diagram</button>
+          <button type="button" class="btn btn-sm" id="btn-dl-svg">SVG</button>
+          <button type="button" class="btn btn-sm" id="btn-dl-png">PNG</button>
+        </div>
+      </div>
+
+      <div class="preview-stage" id="preview-stage">
+        <div class="diagram-mount" id="diagram-mount"></div>
+        <div class="fallback-card" id="fallback-card" hidden>
+          <h2 id="fallback-title">Classic Mermaid Fallback</h2>
+          <p id="fallback-desc"></p>
+          <pre class="fallback-source" id="fallback-source"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="templates-dialog" aria-labelledby="templates-heading">
+    <div class="modal-header">
+      <div>
+        <h2 id="templates-heading">Diagram Templates (All 24 Mermaid Types + YAML)</h2>
+        <p class="modal-sub">Pick any starter template to load directly into the editor.</p>
+      </div>
+      <button type="button" class="btn btn-sm" id="btn-close-templates" aria-label="Close templates dialog">Close</button>
+    </div>
+    <div class="modal-search-bar">
+      <input type="search" id="template-search" class="search-input" placeholder="Filter templates (e.g. er, sequence, gantt, c4, venn, smart...)" aria-label="Filter diagram templates" />
+    </div>
+    <div class="modal-body" id="templates-list"></div>
+  </dialog>
+
+  <dialog class="modal" id="export-dialog" aria-labelledby="export-heading">
+    <div class="modal-header">
+      <div>
+        <h2 id="export-heading">Export, Share &amp; Embed</h2>
+        <p class="modal-sub">Zero server uploads — links encode compressed diagram state in the URL fragment.</p>
+      </div>
+      <button type="button" class="btn btn-sm" id="btn-close-export" aria-label="Close export dialog">Close</button>
+    </div>
+    <div class="modal-body export-grid">
+      <div class="export-card">
+        <h3>Download Files</h3>
+        <div class="export-btn-row">
+          <button type="button" class="btn btn-primary" id="exp-svg">Animated SVG (.svg)</button>
+          <button type="button" class="btn" id="exp-png">High-Res PNG (2x)</button>
+          <button type="button" class="btn" id="exp-html">Standalone Offline HTML</button>
+        </div>
+      </div>
+
+      <div class="export-card">
+        <h3>Stateless Share Links</h3>
+        <div class="export-btn-row">
+          <button type="button" class="btn" id="exp-share-edit">Copy Editable Link (#z=)</button>
+          <button type="button" class="btn" id="exp-share-view">Copy View-Only Link (#v=)</button>
+        </div>
+      </div>
+
+      <div class="export-card">
+        <div class="snippet-head">
+          <h3>Embed &amp; Inspect</h3>
+          <div class="snippet-tabs" role="tablist" aria-label="Snippet format">
+            <button type="button" class="btn btn-sm snippet-tab" data-snippet="markdown" aria-pressed="true">Markdown</button>
+            <button type="button" class="btn btn-sm snippet-tab" data-snippet="html" aria-pressed="false">HTML</button>
+            <button type="button" class="btn btn-sm snippet-tab" data-snippet="wordpress" aria-pressed="false">WordPress</button>
+            <button type="button" class="btn btn-sm snippet-tab" data-snippet="json" aria-pressed="false">Parsed JSON</button>
+          </div>
+        </div>
+        <pre class="snippet-code" id="snippet-code"></pre>
+        <div class="export-btn-row">
+          <button type="button" class="btn btn-sm" id="exp-copy-snippet">Copy Snippet</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
