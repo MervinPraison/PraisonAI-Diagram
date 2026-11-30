@@ -1,11 +1,11 @@
 # PraisonAI Diagram
 
-**Turn all 24 official Mermaid diagram types and YAML specs into interactive, offline-ready animated walkthroughs — zero runtime dependencies.**
+**YAML-first interactive diagrams with 24 native layouts and built-in support for all 24 official Mermaid types — offline-ready, animated walkthroughs with zero runtime dependencies.**
 
 > **Live Playground:** https://praison.ai/diagram/ · **Docs:** https://diagram.praison.ai/
 
 [![Docs](https://img.shields.io/badge/Docs-diagram.praison.ai-blue)](https://diagram.praison.ai)
-[![Playground](https://img.shields.io/badge/Playground-Try%20Live-amber)](https://diagram.praison.ai/play/)
+[![Playground](https://img.shields.io/badge/Playground-praison.ai%2Fdiagram-amber)](https://praison.ai/diagram/)
 [![PyPI](https://img.shields.io/pypi/v/aidiagram?label=PyPI%20aidiagram)](https://pypi.org/project/aidiagram/)
 [![npm](https://img.shields.io/npm/v/aidiagram-js?label=npm%20aidiagram-js)](https://www.npmjs.com/package/aidiagram-js)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
@@ -14,13 +14,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./docs/images/hero-light.svg" />
-  <img alt="PraisonAI Diagram turns Mermaid Markdown or YAML specs into interactive animated walkthroughs or preserves Mermaid.js fallback verbatim" src="./docs/images/hero-light.svg" width="680" />
+  <img alt="PraisonAI Diagram turns YAML specs or Mermaid Markdown into interactive animated walkthroughs" src="./docs/images/hero-light.svg" width="680" />
 </picture>
 </a>
 
-<sub>▶ <a href="https://diagram.praison.ai/">Open interactive walkthrough</a> · <a href="https://diagram.praison.ai/play/">Launch live playground</a> · <a href="https://diagram.praison.ai/docs/guides/github-readme">Add animated diagrams to your own GitHub README</a></sub>
+<sub>▶ <a href="https://diagram.praison.ai/">Open interactive docs</a> · <a href="https://praison.ai/diagram/">Launch live playground</a> · <a href="https://diagram.praison.ai/docs/guides/github-readme">Add animated diagrams to your own GitHub README</a></sub>
 
-Keep writing ordinary **Mermaid** Markdown or pick from **8 built-in interactive layouts**. Readers get **Play/Pause walkthroughs**, **keyboard stepping (`←` / `→`)**, **hover path focus**, **click-to-inspect details**, **drag-pan & zoom**, **fullscreen**, and **1-click animated SVG + 2x PNG export** — with **strict semantic fidelity** (unsupported diagrams never convert partially).
+Write clean, readable **PraisonAI YAML** across **24 built-in interactive layouts** (with click-to-inspect descriptions, copyable CLI code snippets, and links) — or drop in any of the **24 official Mermaid diagram types** as a built-in compatibility option (with 1-click **Convert to YAML** in the playground). Readers get **Play/Pause walkthroughs**, **keyboard stepping (`←` / `→`)**, **hover path focus**, **drag-pan & zoom**, **fullscreen**, and **1-click animated SVG + 2x PNG export**.
 
 ---
 
@@ -32,15 +32,26 @@ Keep writing ordinary **Mermaid** Markdown or pick from **8 built-in interactive
    ```bash
    python -m pip install aidiagram
    ```
-2. **Create a Mermaid file (`workflow.mmd`):**
-   ```mermaid
-   flowchart LR
-     A[Open pull request] --> B[Review changes]
-     B --> C[Maintainer decides whether to merge]
+2. **Create a PraisonAI YAML diagram (`workflow.yaml`):**
+   ```yaml
+   type: flow
+   eyebrow: Release Pipeline
+   numbered: true
+   steps:
+     - title: Open PR
+       note: "Run tests & lint"
+       description: "CI validates every change automatically."
+       code: "pytest && ruff check ."
+     - title: Review
+       note: "Architecture check"
+       highlight: true
+     - title: Ship
+       note: "Tag & publish"
    ```
+   *(Standard Mermaid `.mmd` files work identically too.)*
 3. **Export a self-contained offline HTML page:**
    ```bash
-   aidiagram html workflow.mmd --out workflow.html
+   aidiagram html workflow.yaml --out workflow.html
    ```
 4. **Open `workflow.html`** directly in any browser (`file://`, zero CDN calls, Apache-2.0 license + notices embedded).
 
@@ -48,8 +59,8 @@ Keep writing ordinary **Mermaid** Markdown or pick from **8 built-in interactive
 ```python
 from aidiagram import write_interactive_html, mermaid_to_diagram
 
-write_interactive_html("workflow.mmd", "workflow.html", theme="dark", accent="amber")
-spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")
+write_interactive_html("workflow.yaml", "workflow.html", theme="dark", accent="amber")
+spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")  # Mermaid compatibility
 ```
 
 ### Option 2 — HTML Web Component / JavaScript (`aidiagram-js`)
@@ -65,16 +76,22 @@ spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")
    </script>
 
    <praisonai-diagram theme="auto" accent="amber">
-   flowchart LR
-     A[Open pull request] --> B[Review changes]
-     B --> C[Maintainer decides whether to merge]
+   type: flow
+   eyebrow: Pipeline
+   steps:
+     - title: Author YAML
+       note: "24 native layouts"
+     - title: Interactive Render
+       note: "Play · Pan · Export"
+       highlight: true
    </praisonai-diagram>
    ```
+   *(Paste Mermaid inside `<praisonai-diagram>` whenever you need Mermaid compatibility.)*
 3. **Or compile programmatically in React / Vue / Node:**
    ```js
    import { parseDiagramSpec, compileDiagram, sceneToSvg } from 'aidiagram-js'
 
-   const parsed = parseDiagramSpec('flowchart LR\n  A[Client] <-->|Sync| B[Server]')
+   const parsed = parseDiagramSpec('type: flow\nsteps:\n  - title: Client\n  - title: Server\n')
    if (parsed.ok) {
      const svg = sceneToSvg(compileDiagram(parsed.spec), 'dark')
    }
@@ -82,15 +99,15 @@ spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")
 
 ### Option 3 — Docs Sites (`PraisonAIUI`)
 
-1. **Keep writing standard ```` ```mermaid ```` fences** — supported flowcharts and sequence diagrams upgrade automatically with a 1-click **Classic** toggle.
-2. **Use ```` ```diagram ```` fences** for the 8 native layouts with descriptions, CLI code snippets, and clickable links.
-3. **Customize frame chrome or opt out per block** using comments or YAML fields:
-   - `%% diagram: frame=minimal` — frameless stage with floating hover toolbar (no heavy border)
-   - `%% diagram: frame=none` — pure frameless interactive SVG
-   - `%% diagram: attribution=false` — hide the subtle `PraisonAI Diagram` link
-   - `%% diagram: off` — keep on classic Mermaid.js permanently
+1. **Use ```` ```diagram ```` YAML fences** for all **24 native layouts** with rich click-to-inspect `description`, copyable `code` snippets, and clickable `href` links.
+2. **Existing ```` ```mermaid ```` fences still work automatically** — all 24 official Mermaid diagram types upgrade with a 1-click **Classic** toggle.
+3. **Customize frame chrome or opt out per block** using YAML fields or Mermaid comments:
+   - `frame: minimal` (or `%% diagram: frame=minimal`) — frameless stage with floating hover toolbar
+   - `frame: none` (or `%% diagram: frame=none`) — pure frameless interactive SVG
+   - `attribution: false` (or `%% diagram: attribution=false`) — hide the subtle `PraisonAI Diagram` link
+   - `%% diagram: off` — keep a Mermaid block on classic Mermaid.js permanently
 
-> **Live Interactive Docs & Gallery:** https://diagram.praison.ai
+> **Live Playground:** https://praison.ai/diagram/ · **Interactive Docs & Gallery:** https://diagram.praison.ai
 
 ---
 

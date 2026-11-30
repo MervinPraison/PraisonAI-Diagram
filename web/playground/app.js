@@ -22,9 +22,10 @@ import {
   decodeShareHash,
   encodeShareHash,
 } from './share.js'
-import { PLAYGROUND_TEMPLATES } from './templates.js'
+import { MERMAID_TEMPLATES, YAML_TEMPLATES } from './templates.js'
+import { specToYaml } from './yamlExport.js'
 
-const DRAFT_STORAGE_KEY = 'praisonai-diagram-playground-draft-v1'
+const DRAFT_STORAGE_KEY = 'praisonai-diagram-playground-draft-v2'
 const THEME_STORAGE_KEY = 'color-scheme'
 
 const $ = (id) => document.getElementById(id)
@@ -33,6 +34,9 @@ const els = {
   workspace: $('workspace'),
   codeInput: $('code-input'),
   lineNumbers: $('line-numbers'),
+  modeYaml: $('mode-yaml'),
+  modeMermaid: $('mode-mermaid'),
+  btnConvertYaml: $('btn-convert-yaml'),
   formatBadge: $('format-badge'),
   statsText: $('stats-text'),
   byteCounter: $('byte-counter'),
@@ -58,6 +62,8 @@ const els = {
   tabPreview: $('tab-preview'),
   splitter: $('splitter'),
   templatesDialog: $('templates-dialog'),
+  tplTabYaml: $('tpl-tab-yaml'),
+  tplTabMermaid: $('tpl-tab-mermaid'),
   templatesList: $('templates-list'),
   templateSearch: $('template-search'),
   btnCloseTemplates: $('btn-close-templates'),
@@ -74,11 +80,15 @@ const els = {
 }
 
 const state = {
-  code: PLAYGROUND_TEMPLATES[0].code,
+  mode: 'yaml',
+  yamlCode: YAML_TEMPLATES[0].code,
+  mermaidCode: MERMAID_TEMPLATES[0].code,
+  code: YAML_TEMPLATES[0].code,
   theme: 'auto',
   accent: 'amber',
   frame: 'card',
   viewOnly: false,
+  tplMode: 'yaml',
   activeSnippet: 'markdown',
   lastSpec: null,
   lastScene: null,
@@ -156,6 +166,22 @@ function updateByteCounter() {
   return bytes
 }
 
+function syncModeTabs(mode) {
+  state.mode = mode === 'mermaid' ? 'mermaid' : 'yaml'
+  els.modeYaml.setAttribute('aria-selected', String(state.mode === 'yaml'))
+  els.modeMermaid.setAttribute('aria-selected', String(state.mode === 'mermaid'))
+}
+
+function switchEditorMode(nextMode) {
+  const target = nextMode === 'mermaid' ? 'mermaid' : 'yaml'
+  if (target === state.mode) return
+  if (state.mode === 'yaml') state.yamlCode = els.codeInput.value
+  else state.mermaidCode = els.codeInput.value
+  syncModeTabs(target)
+  els.codeInput.value = target === 'yaml' ? state.yamlCode : state.mermaidCode
+  renderDiagramNow()
+}
+
 function renderDiagramNow() {
   clearTimeout(compileTimer)
   state.code = els.codeInput.value
@@ -165,40 +191,55 @@ function renderDiagramNow() {
   if (bytes > MAX_SOURCE_BYTES) {
     state.lastSpec = null
     state.lastScene = null
+    els.btnConvertYaml.hidden = true
     els.formatBadge.textContent = 'Limit Exceeded'
-    els.statsText.textContent = '0 nodes · 0 edges'
+    els.statsText.textContent = '0 nodes · 0 flows'
     setNotice(`Input exceeds the ${MAX_SOURCE_BYTES / 1024} KB safety limit. Trim the diagram to render.`, true)
     els.diagramMount.replaceChildren()
     els.fallbackCard.hidden = true
     return
   }
 
+  const trimmed = state.code.trim()
+  const isMermaid = Boolean(trimmed) && isMermaidSource(trimmed)
+  if (trimmed) {
+    syncModeTabs(isMermaid ? 'mermaid' : 'yaml')
+  }
+  if (state.mode === 'yaml') state.yamlCode = state.code
+  else state.mermaidCode = state.code
+
   try {
     localStorage.setItem(
       DRAFT_STORAGE_KEY,
-      JSON.stringify({ code: state.code, accent: state.accent, frame: state.frame }),
+      JSON.stringify({
+        mode: state.mode,
+        yamlCode: state.yamlCode,
+        mermaidCode: state.mermaidCode,
+        accent: state.accent,
+        frame: state.frame,
+      }),
     )
   } catch {
     // Ignore storage quota or private-mode restrictions
   }
 
-  const trimmed = state.code.trim()
   if (!trimmed) {
     state.lastSpec = null
     state.lastScene = null
-    els.formatBadge.textContent = 'Empty'
-    els.statsText.textContent = '0 nodes · 0 edges'
+    els.btnConvertYaml.hidden = true
+    els.formatBadge.textContent = state.mode === 'mermaid' ? 'Mermaid' : 'YAML'
+    els.statsText.textContent = '0 nodes · 0 flows'
     setNotice('')
     els.diagramMount.replaceChildren()
     els.fallbackCard.hidden = true
     return
   }
 
-  const isMermaid = isMermaidSource(trimmed)
   const parsed = parseDiagramSpec(trimmed)
   if (!parsed.ok) {
     state.lastSpec = null
     state.lastScene = null
+    els.btnConvertYaml.hidden = true
     els.diagramMount.replaceChildren()
     if (isMermaid) {
       els.formatBadge.textContent = 'Mermaid · Fail-Closed'
@@ -223,6 +264,7 @@ function renderDiagramNow() {
     state.lastScene = scene
     setNotice('')
     els.fallbackCard.hidden = true
+    els.btnConvertYaml.hidden = !isMermaid
     els.formatBadge.textContent = `${isMermaid ? 'Mermaid' : 'YAML'} · ${parsed.spec.type}`
     els.statsText.textContent = `${scene.nodes.length} nodes · ${scene.edges?.length || 0} flows`
 
@@ -235,6 +277,7 @@ function renderDiagramNow() {
   } catch (err) {
     state.lastSpec = null
     state.lastScene = null
+    els.btnConvertYaml.hidden = true
     els.diagramMount.replaceChildren()
     els.fallbackCard.hidden = true
     els.formatBadge.textContent = 'Compile Error'
@@ -410,8 +453,11 @@ function refreshSnippet() {
 
 function renderTemplatePicker(filterText = '') {
   const q = filterText.trim().toLowerCase()
+  const pool = state.tplMode === 'mermaid' ? MERMAID_TEMPLATES : YAML_TEMPLATES
+  els.tplTabYaml.setAttribute('aria-selected', String(state.tplMode === 'yaml'))
+  els.tplTabMermaid.setAttribute('aria-selected', String(state.tplMode === 'mermaid'))
   const grouped = new Map()
-  for (const tpl of PLAYGROUND_TEMPLATES) {
+  for (const tpl of pool) {
     const hay = `${tpl.title} ${tpl.category} ${tpl.format} ${tpl.id}`.toLowerCase()
     if (q && !hay.includes(q)) continue
     if (!grouped.has(tpl.category)) grouped.set(tpl.category, [])
@@ -440,6 +486,9 @@ function renderTemplatePicker(filterText = '') {
         btn.type = 'button'
         btn.className = 'tpl-card'
         btn.addEventListener('click', () => {
+          syncModeTabs(tpl.mode)
+          if (tpl.mode === 'mermaid') state.mermaidCode = tpl.code
+          else state.yamlCode = tpl.code
           els.codeInput.value = tpl.code
           applyViewMode(false)
           renderDiagramNow()
@@ -575,8 +624,14 @@ async function loadInitialState() {
     const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
     if (raw) {
       const saved = JSON.parse(raw)
-      if (saved && typeof saved.code === 'string' && saved.code.trim() && byteLength(saved.code) <= MAX_SOURCE_BYTES) {
-        state.code = saved.code
+      if (saved && typeof saved.yamlCode === 'string' && saved.yamlCode.trim() && byteLength(saved.yamlCode) <= MAX_SOURCE_BYTES) {
+        state.yamlCode = saved.yamlCode
+      }
+      if (saved && typeof saved.mermaidCode === 'string' && saved.mermaidCode.trim() && byteLength(saved.mermaidCode) <= MAX_SOURCE_BYTES) {
+        state.mermaidCode = saved.mermaidCode
+      }
+      if (saved && (saved.mode === 'yaml' || saved.mode === 'mermaid')) {
+        syncModeTabs(saved.mode)
       }
       if (saved && ALLOWED_ACCENTS.has(saved.accent)) state.accent = saved.accent
       if (saved && ALLOWED_FRAMES.has(saved.frame)) state.frame = saved.frame
@@ -585,6 +640,7 @@ async function loadInitialState() {
     // Ignore malformed draft
   }
 
+  state.code = state.mode === 'mermaid' ? state.mermaidCode : state.yamlCode
   els.selectAccent.value = state.accent
   els.selectFrame.value = state.frame
   els.codeInput.value = state.code
@@ -593,6 +649,20 @@ async function loadInitialState() {
 }
 
 function wireEvents() {
+  els.modeYaml.addEventListener('click', () => switchEditorMode('yaml'))
+  els.modeMermaid.addEventListener('click', () => switchEditorMode('mermaid'))
+
+  els.btnConvertYaml.addEventListener('click', () => {
+    if (!state.lastSpec) return
+    const yaml = specToYaml(state.lastSpec)
+    if (!yaml) return
+    state.yamlCode = yaml
+    syncModeTabs('yaml')
+    els.codeInput.value = yaml
+    renderDiagramNow()
+    showToast('Converted to PraisonAI Diagram YAML.')
+  })
+
   els.selectAccent.addEventListener('change', () => {
     if (ALLOWED_ACCENTS.has(els.selectAccent.value)) {
       state.accent = els.selectAccent.value
@@ -623,14 +693,17 @@ function wireEvents() {
 
   els.btnCopyCode.addEventListener('click', () => copyText(els.codeInput.value, 'Copied diagram source.'))
   els.btnReset.addEventListener('click', () => {
-    els.codeInput.value = PLAYGROUND_TEMPLATES[0].code
+    const def = state.mode === 'mermaid' ? MERMAID_TEMPLATES[0].code : YAML_TEMPLATES[0].code
+    if (state.mode === 'mermaid') state.mermaidCode = def
+    else state.yamlCode = def
+    els.codeInput.value = def
     state.accent = 'amber'
     state.frame = 'card'
     els.selectAccent.value = 'amber'
     els.selectFrame.value = 'card'
     try { history.replaceState(null, '', window.location.pathname) } catch { /* noop */ }
     renderDiagramNow()
-    showToast('Reset to default template.')
+    showToast(`Reset to default ${state.mode === 'mermaid' ? 'Mermaid' : 'YAML'} template.`)
   })
 
   els.btnDlSvg.addEventListener('click', downloadSvg)
@@ -638,10 +711,19 @@ function wireEvents() {
 
   // Templates dialog
   els.btnTemplates.addEventListener('click', () => {
+    state.tplMode = state.mode
     els.templateSearch.value = ''
     renderTemplatePicker('')
     els.templatesDialog.showModal()
     els.templateSearch.focus()
+  })
+  els.tplTabYaml.addEventListener('click', () => {
+    state.tplMode = 'yaml'
+    renderTemplatePicker(els.templateSearch.value)
+  })
+  els.tplTabMermaid.addEventListener('click', () => {
+    state.tplMode = 'mermaid'
+    renderTemplatePicker(els.templateSearch.value)
   })
   els.btnCloseTemplates.addEventListener('click', () => els.templatesDialog.close())
   els.templateSearch.addEventListener('input', () => renderTemplatePicker(els.templateSearch.value))

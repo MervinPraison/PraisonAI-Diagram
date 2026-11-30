@@ -3,7 +3,7 @@ schemaVersion: 1
 
 site:
   title: "PraisonAI Diagram"
-  description: "Turn all 24 official Mermaid diagram types and YAML specs into interactive, offline animated walkthroughs."
+  description: "YAML-first interactive diagrams with 24 native layouts and built-in support for all 24 official Mermaid types — zero runtime dependencies."
   ui: "shadcn"
   theme:
     preset: "paper"

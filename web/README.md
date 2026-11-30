@@ -1,10 +1,10 @@
 # PraisonAI Diagram (`aidiagram-js`)
 
-Turn all 24 official Mermaid diagram types into interactive, offline-ready, step-by-step animated walkthroughs — with zero runtime dependencies.
+**YAML-first interactive diagrams** with **24 built-in layouts** and drop-in compatibility for **all 24 official Mermaid diagram types** — offline-ready, step-by-step animated walkthroughs with zero runtime dependencies.
 
-Authors keep writing ordinary Mermaid Markdown. Integrated sites render an interactive walkthrough (keyboard stepping, Play/Pause, hover path focus, pan/zoom, fullscreen, source copy, and animated SVG & 2x PNG export) when the full diagram can be faithfully preserved, and fall back to classic Mermaid without losing a single arrow, note, or comment.
+Write clean PraisonAI YAML with click-to-inspect `description`, copyable `code`, and `href` links (or paste existing Mermaid syntax as a compatibility option). Readers get keyboard stepping, Play/Pause walkthroughs, hover path focus, pan/zoom, fullscreen, source copy, and animated SVG & 2x PNG export.
 
-> **Live Docs & Interactive Gallery:** https://diagram.praison.ai  
+> **Live Playground:** https://praison.ai/diagram/ · **Docs & Gallery:** https://diagram.praison.ai  
 > **Python users:** install the companion package [`aidiagram`](https://pypi.org/project/aidiagram/) from PyPI (`pip install aidiagram`).
 
 ## Install
@@ -21,11 +21,21 @@ npm install aidiagram-js
 </script>
 
 <praisonai-diagram theme="auto" accent="amber" frame="card">
-flowchart LR
-  A[Open pull request] --> B[Review changes]
-  B --> C[Maintainer decides whether to merge]
+type: flow
+eyebrow: Release Pipeline
+numbered: true
+steps:
+  - title: Open PR
+    note: "Run tests"
+  - title: Review
+    note: "Approve changes"
+    highlight: true
+  - title: Merge
+    note: "Ship release"
 </praisonai-diagram>
 ```
+
+*(Any of the 24 official Mermaid diagram types also render directly inside `<praisonai-diagram>`.)*
 
 ### Frame Modes & Attribution Link
 

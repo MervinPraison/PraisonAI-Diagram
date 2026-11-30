@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="PraisonAI Diagram Live Playground — test, animate, share, and export all 24 Mermaid diagram types and YAML specs 100% locally in your browser." />
-  <title>PraisonAI Diagram · Live Playground</title>
+  <meta name="description" content="PraisonAI Diagram Live Playground — author interactive animated diagrams in clean YAML (with 24 built-in layouts + full Mermaid compatibility tab) 100% locally in your browser." />
+  <title>PraisonAI Diagram · YAML-First Live Playground</title>
   <link rel="stylesheet" href="./app.css" />
 </head>
 <body>
@@ -20,7 +20,7 @@
 
     <div class="toolbar-actions" role="toolbar" aria-label="Playground controls">
       <button type="button" class="btn btn-primary" id="btn-templates">
-        Templates (29)
+        Templates
       </button>
 
       <label class="select-wrap" aria-label="Diagram accent color">
@@ -74,12 +74,17 @@
     <section class="pane editor-pane" id="editor-pane" aria-label="Diagram source editor">
       <div class="pane-header">
         <div class="pane-meta">
-          <span class="format-badge" id="format-badge">Mermaid</span>
-          <span class="stats-text" id="stats-text">0 nodes · 0 edges</span>
+          <div class="mode-tabs" role="tablist" aria-label="Authoring syntax">
+            <button type="button" class="mode-tab" id="mode-yaml" role="tab" aria-selected="true">YAML</button>
+            <button type="button" class="mode-tab" id="mode-mermaid" role="tab" aria-selected="false">Mermaid</button>
+          </div>
+          <span class="format-badge" id="format-badge">YAML · flow</span>
+          <span class="stats-text" id="stats-text">0 nodes · 0 flows</span>
         </div>
         <div class="pane-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-convert-yaml" hidden title="Convert this Mermaid diagram to native PraisonAI Diagram YAML">Convert to YAML →</button>
           <span class="byte-counter" id="byte-counter">0 / 32 KB</span>
-          <button type="button" class="btn btn-sm" id="btn-copy-code">Copy Code</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-code">Copy</button>
           <button type="button" class="btn btn-sm" id="btn-reset">Reset</button>
         </div>
       </div>
@@ -95,13 +100,13 @@
           autocomplete="off"
           autocorrect="off"
           autocapitalize="off"
-          aria-label="Mermaid or YAML diagram source code"
-          placeholder="Paste any Mermaid diagram (flowchart, sequenceDiagram, erDiagram, gantt, pie...) or aidiagram YAML spec..."
+          aria-label="PraisonAI Diagram YAML or Mermaid source code"
+          placeholder="Write clean PraisonAI Diagram YAML (type: flow, loop, stack, fan, map, graph, sequence, er, pie...) or switch to the Mermaid tab..."
         ></textarea>
       </div>
 
       <footer class="pane-footer">
-        <span>Supports all 24 Mermaid types + YAML · <code>Cmd/Ctrl+Enter</code> to render · <code>Tab</code> to indent</span>
+        <span>YAML-first (24 layouts + rich inspector) · Mermaid tab supported · <code>Cmd/Ctrl+Enter</code></span>
         <a href="https://diagram.praison.ai/" target="_blank" rel="noopener noreferrer">Docs</a>
       </footer>
     </section>
@@ -145,13 +150,19 @@
   <dialog class="modal" id="templates-dialog" aria-labelledby="templates-heading">
     <div class="modal-header">
       <div>
-        <h2 id="templates-heading">Diagram Templates (All 24 Mermaid Types + YAML)</h2>
-        <p class="modal-sub">Pick any starter template to load directly into the editor.</p>
+        <h2 id="templates-heading">Diagram Templates</h2>
+        <p class="modal-sub">Start with native PraisonAI YAML layouts, or switch to the Mermaid compatibility tab.</p>
       </div>
       <button type="button" class="btn btn-sm" id="btn-close-templates" aria-label="Close templates dialog">Close</button>
     </div>
     <div class="modal-search-bar">
-      <input type="search" id="template-search" class="search-input" placeholder="Filter templates (e.g. er, sequence, gantt, c4, venn, smart...)" aria-label="Filter diagram templates" />
+      <div class="tpl-filter-row">
+        <div class="mode-tabs" role="tablist" aria-label="Template syntax">
+          <button type="button" class="mode-tab" id="tpl-tab-yaml" role="tab" aria-selected="true">PraisonAI YAML</button>
+          <button type="button" class="mode-tab" id="tpl-tab-mermaid" role="tab" aria-selected="false">Mermaid (24 types)</button>
+        </div>
+        <input type="search" id="template-search" class="search-input" placeholder="Filter templates (e.g. flow, loop, stack, er, sequence, gantt...)" aria-label="Filter diagram templates" />
+      </div>
     </div>
     <div class="modal-body" id="templates-list"></div>
   </dialog>

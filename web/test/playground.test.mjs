@@ -13,7 +13,8 @@ import {
   encodeShareHash,
   validateState,
 } from '../playground/share.js'
-import { PLAYGROUND_TEMPLATES } from '../playground/templates.js'
+import { MERMAID_TEMPLATES, PLAYGROUND_TEMPLATES, YAML_TEMPLATES } from '../playground/templates.js'
+import { specToYaml } from '../playground/yamlExport.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const playgroundDir = path.resolve(__dirname, '../playground')
@@ -84,8 +85,9 @@ test('playground share decoder blocks zip-bombs, oversized inputs, prototype pol
   assert.equal(enumNorm.state.frame, 'card')
 })
 
-test('all 29 playground starter templates parse, compile, and export clean XSS-free SVGs', () => {
-  assert.ok(PLAYGROUND_TEMPLATES.length >= 28)
+test('all 42 YAML + Mermaid playground starter templates parse, compile, and export clean XSS-free SVGs', () => {
+  assert.ok(YAML_TEMPLATES.length >= 15)
+  assert.ok(MERMAID_TEMPLATES.length >= 25)
   for (const tpl of PLAYGROUND_TEMPLATES) {
     const parsed = parseDiagramSpec(tpl.code)
     assert.equal(parsed.ok, true, `Template ${tpl.id} failed to parse: ${parsed.error}`)
@@ -101,8 +103,24 @@ test('all 29 playground starter templates parse, compile, and export clean XSS-f
   }
 })
 
+test('specToYaml round-trips Mermaid diagrams cleanly into native PraisonAI YAML', () => {
+  for (const id of ['smart-strategy', 'sequence', 'er', 'pie', 'xychart', 'kanban', 'mindmap']) {
+    const tpl = MERMAID_TEMPLATES.find((t) => t.id === id)
+    assert.ok(tpl, `missing template ${id}`)
+    const fromMmd = parseDiagramSpec(tpl.code)
+    assert.equal(fromMmd.ok, true)
+    const yaml = specToYaml(fromMmd.spec)
+    assert.ok(yaml.startsWith('type: '), `${id}: YAML must start with type:`)
+    const fromYaml = parseDiagramSpec(yaml)
+    assert.equal(fromYaml.ok, true, `${id}: converted YAML failed to parse: ${fromYaml.error}\n${yaml}`)
+    assert.equal(fromYaml.spec.type, fromMmd.spec.type)
+    const scene = compileDiagram(fromYaml.spec)
+    assert.ok(scene.nodes.length >= 1)
+  }
+})
+
 test('playground source files contain zero dangerous DOM sinks, inline scripts, or outbound fetch calls', () => {
-  const jsFiles = ['app.js', 'share.js', 'templates.js']
+  const jsFiles = ['app.js', 'share.js', 'templates.js', 'yamlExport.js']
   const forbiddenJs = [
     /\binnerHTML\b/,
     /\bouterHTML\b/,

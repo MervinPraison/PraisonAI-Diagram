@@ -1,8 +1,8 @@
 # PraisonAI Diagram (`aidiagram`)
 
-Turn all 24 official Mermaid diagram types into self-contained, interactive, offline-ready HTML walkthroughs — with zero external dependencies and no CDN requests.
+**YAML-first interactive diagrams** (24 native layouts) with built-in compatibility for **all 24 official Mermaid diagram types** — compiled into self-contained, offline-ready HTML walkthroughs with zero external dependencies and no CDN requests.
 
-> **Live Docs & Interactive Gallery:** https://diagram.praison.ai  
+> **Live Playground:** https://praison.ai/diagram/ · **Docs & Gallery:** https://diagram.praison.ai  
 > **JavaScript / Browser users:** install [`aidiagram-js`](https://www.npmjs.com/package/aidiagram-js) from npm.
 
 ## Install
@@ -14,9 +14,9 @@ python -m pip install aidiagram
 ## CLI quick start
 
 ```bash
-aidiagram html workflow.mmd --out workflow.html
-aidiagram html workflow.mmd --out workflow.html --theme light --accent indigo --frame minimal
-aidiagram html workflow.mmd --out workflow.html --frame none --no-attribution
+aidiagram html workflow.yaml --out workflow.html
+aidiagram html workflow.yaml --out workflow.html --theme light --accent indigo --frame minimal
+aidiagram html workflow.yaml --out workflow.html --frame none --no-attribution
 aidiagram convert workflow.mmd --out workflow.json
 aidiagram info
 ```
@@ -28,7 +28,7 @@ Open `workflow.html` directly in any browser — it works completely offline via
 ```python
 from aidiagram import write_interactive_html, render_interactive_html, mermaid_to_diagram
 
-write_interactive_html("workflow.mmd", "workflow.html", theme="dark", accent="amber")
+write_interactive_html("workflow.yaml", "workflow.html", theme="dark", accent="amber")
 ```
 
 ## Supported Mermaid coverage (all 24 diagram types)

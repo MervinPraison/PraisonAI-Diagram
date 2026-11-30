@@ -43,7 +43,7 @@ execFileSync(
 )
 
 // 2. Copy static playground files (no inline scripts, strict CSP compatible)
-for (const file of ['index.html', 'app.css', 'app.js', 'share.js', 'templates.js']) {
+for (const file of ['index.html', 'app.css', 'app.js', 'share.js', 'templates.js', 'yamlExport.js']) {
   fs.copyFileSync(path.join(srcDir, file), path.join(outDir, file))
 }
 
