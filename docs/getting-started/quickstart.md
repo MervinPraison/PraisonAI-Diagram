@@ -13,15 +13,23 @@ Follow the track for your stack — each takes less than a minute.
    ```bash
    python -m pip install aidiagram
    ```
-2. **Save a Mermaid file** as `workflow.mmd`:
-   ```mermaid
-   flowchart LR
-     A[Open pull request] --> B[Review changes]
-     B --> C[Maintainer decides whether to merge]
+2. **Save a PraisonAI YAML file** as `workflow.yaml` (any of the **24 native layouts** — or drop in a Mermaid `.mmd` file):
+   ```yaml
+   type: flow
+   eyebrow: Release Pipeline
+   numbered: true
+   steps:
+     - title: Open pull request
+       note: "Run tests & lint"
+     - title: Review changes
+       note: "Approve patch"
+       highlight: true
+     - title: Ship release
+       note: "Publish artifacts"
    ```
 3. **Export to a standalone offline HTML file:**
    ```bash
-   aidiagram html workflow.mmd --out workflow.html
+   aidiagram html workflow.yaml --out workflow.html
    ```
 4. **Open `workflow.html`** in your browser. It runs over `file://` with zero network requests and includes an accessible Apache-2.0 license footer.
 
@@ -30,11 +38,11 @@ Follow the track for your stack — each takes less than a minute.
 ```python
 from aidiagram import write_interactive_html, render_interactive_html
 
-# Write directly to disk
-write_interactive_html("workflow.mmd", "workflow.html", theme="dark", accent="amber")
+# Write directly to disk (accepts YAML, JSON, or any of the 24 Mermaid types)
+write_interactive_html("workflow.yaml", "workflow.html", theme="dark", accent="amber")
 
 # Or get the HTML string in memory
-html = render_interactive_html("flowchart LR\n  A <--> B\n", theme="light", accent="indigo")
+html = render_interactive_html("type: flow\nsteps:\n  - title: Client\n  - title: Server\n", theme="light", accent="indigo")
 ```
 
 ## Track B: HTML Web Component (`aidiagram-js`)
@@ -50,11 +58,16 @@ html = render_interactive_html("flowchart LR\n  A <--> B\n", theme="light", acce
    </script>
 
    <praisonai-diagram theme="auto" accent="amber">
-   flowchart LR
-     A[Open pull request] --> B[Review changes]
-     B --> C[Maintainer decides whether to merge]
+   type: flow
+   eyebrow: Release Pipeline
+   numbered: true
+   steps:
+     - title: Open pull request
+     - title: Review changes
+     - title: Ship release
    </praisonai-diagram>
    ```
+   *(All 24 official Mermaid diagram types also render directly inside `<praisonai-diagram>`.)*
 3. **Interact with it:** click any card to inspect, press **Play** or `←`/`→` to step through, drag the canvas to pan, or click **SVG** / **PNG** to export.
 
 ## Track C: Programmatic JavaScript / TypeScript

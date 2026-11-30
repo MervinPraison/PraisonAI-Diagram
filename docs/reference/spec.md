@@ -18,21 +18,58 @@ Set them in **YAML** (`frame: minimal`, `attribution: false`), **Mermaid comment
 
 ### Live Preview — `frame: minimal` (hover to reveal floating controls)
 
-```mermaid
-%% diagram: frame=minimal
-flowchart LR
-  A[Write Markdown] --> B[Hover for controls]
-  B --> C[Zero heavy box]
+```diagram
+type: flow
+frame: minimal
+label: "Minimal frameless stage with floating hover controls."
+steps:
+  - title: Write YAML
+  - title: Hover for controls
+  - title: Zero heavy box
 ```
 
 ### Live Preview — `frame: none` (pure frameless interactive SVG)
 
-```mermaid
-%% diagram: frame=none
-flowchart LR
-  A[Clean embed] --> B[Click to inspect]
-  B --> C[Zero chrome]
+```diagram
+type: flow
+frame: none
+label: "Pure frameless interactive SVG with zero chrome."
+steps:
+  - title: Clean embed
+  - title: Click to inspect
+  - title: Zero chrome
 ```
+
+## All 24 Built-In YAML `type` Values
+
+Every diagram begins with `type: <layout>` (zero external dependencies; custom layouts can also be added via `registerLayout(name, fn)`):
+
+| Category | `type` | Primary Fields | Mermaid Equivalent | Guide |
+|---|---|---|---|---|
+| **Flow & Systems** | `flow` | `steps`, `numbered?`, `back?` | *(YAML-exclusive)* | [Flow](/docs/layouts/flow) |
+| **Flow & Systems** | `graph` | `nodes`, `edges?`, `groups?`, `direction?` | `flowchart`, `graph`, `stateDiagram-v2`, `architecture-beta`, `C4*`, `requirementDiagram` | [Graph](/docs/layouts/graph) |
+| **Flow & Systems** | `sequence` | `actors`, `messages`, `frames?`, `numbered?` | `sequenceDiagram`, `zenuml` | [Sequence](/docs/layouts/sequence) |
+| **Flow & Systems** | `loop` | `nodes`, `center?`, `direction?` | *(YAML-exclusive)* | [Loop](/docs/layouts/loop) |
+| **Flow & Systems** | `stack` | `layers` | *(YAML-exclusive)* | [Stack](/docs/layouts/stack) |
+| **Flow & Systems** | `fan` | `source`, `targets`, `direction?` | *(YAML-exclusive)* | [Fan](/docs/layouts/fan) |
+| **Flow & Systems** | `timeline` | `events`, `direction?` | `timeline` | [Timeline](/docs/layouts/timeline) |
+| **Flow & Systems** | `map` | `left`, `center`, `right` | *(YAML-exclusive)* | [Map](/docs/layouts/map) |
+| **Charts & Data** | `pie` | `slices`, `title?`, `showData?` | `pie` | [Pie](/docs/layouts/pie) |
+| **Charts & Data** | `xychart` | `xCategories`, `series`, `yRange?` | `xychart-beta` | [XY Chart](/docs/layouts/xychart) |
+| **Charts & Data** | `gantt` | `tasks`, `title?` | `gantt` | [Gantt](/docs/layouts/gantt) |
+| **Charts & Data** | `quadrant` | `quadrants`, `points`, `xLeft`/`xRight`, `yBottom`/`yTop` | `quadrantChart` | [Quadrant](/docs/layouts/quadrant) |
+| **Charts & Data** | `radar` | `axes`, `curves`, `min?`, `max?` | `radar-beta` | [Radar](/docs/layouts/radar) |
+| **Charts & Data** | `treemap` | `groups` (or `items`), `title?` | `treemap-beta` | [Treemap](/docs/layouts/treemap) |
+| **Charts & Data** | `sankey` | `links` | `sankey-beta` | [Sankey](/docs/layouts/sankey) |
+| **Charts & Data** | `venn` | `sets`, `overlaps?`, `title?` | `venn-beta` | [Venn](/docs/layouts/venn) |
+| **Engineering** | `class` | `classes`, `relations?` | `classDiagram` | [Class](/docs/layouts/class) |
+| **Engineering** | `er` | `entities`, `relations?` | `erDiagram` | [ER](/docs/layouts/er) |
+| **Engineering** | `mindmap` | `root` | `mindmap` | [Mindmap](/docs/layouts/mindmap) |
+| **Engineering** | `gitgraph` | `commits`, `branches?` | `gitGraph` | [GitGraph](/docs/layouts/gitgraph) |
+| **Engineering** | `journey` | `steps`, `title?` | `journey` | [User Journey](/docs/layouts/journey) |
+| **Engineering** | `kanban` | `columns` | `kanban` | [Kanban](/docs/layouts/kanban) |
+| **Engineering** | `packet` | `fields`, `title?` | `packet-beta` | [Packet](/docs/layouts/packet) |
+| **Engineering** | `block` | `blocks`, `columns?`, `edges?` | `block-beta` | [Block](/docs/layouts/block) |
 
 ## Common Item Fields
 
