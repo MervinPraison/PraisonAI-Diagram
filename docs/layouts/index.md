@@ -1,11 +1,11 @@
 ---
-title: Layout Gallery
-description: Pick the right PraisonAI Diagram layout from all 24 built-in interactive types covering all 24 official Mermaid diagrams.
+title: Diagrams
+description: All 24 built-in interactive YAML diagram types — flowcharts, charts, engineering models, and full Mermaid compatibility.
 ---
 
-# Layout Gallery
+# Diagrams
 
-Choose the shape that matches your claim. All **24 built-in layouts** render in light and dark mode, adapt down to 390 px screens, support keyboard stepping (`←` / `→`), and export animated SVG and 2x PNG with zero external dependencies (~45 KB gzipped total).
+Pick the diagram type that fits your story. All **24 built-in types** render in light and dark mode, adapt down to 390 px, support keyboard stepping (`←` / `→`), and export animated SVG and 2x PNG with zero external dependencies (~45 KB gzipped total).
 
 ## Flow & Systems Layouts (8)
 

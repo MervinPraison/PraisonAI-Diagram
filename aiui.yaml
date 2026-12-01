@@ -37,7 +37,7 @@ navigation:
             - guides/praisonaiui
             - guides/github-readme
             - reference/spec
-    - tab: "Layouts"
+    - tab: "Diagrams"
       groups:
         - group: "Flow & Systems"
           icon: sparkles

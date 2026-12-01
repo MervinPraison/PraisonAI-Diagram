@@ -1,11 +1,11 @@
 ---
-title: Keep Writing Mermaid
+title: Mermaid Compatibility
 description: Drop in any of the 24 official Mermaid diagram types for interactive, zero-CDN animated upgrades with strict fail-closed fallback.
 ---
 
-# Keep Writing Mermaid
+# Mermaid Compatibility
 
-You do not need to learn a new syntax to get interactive diagrams. Paste **any of the 24 official Mermaid diagram types** and `aidiagram` upgrades them automatically whenever the entire diagram can be faithfully preserved — test any snippet immediately in the **[Live Playground (praison.ai/diagram/)](https://praison.ai/diagram/)**.
+Already have Mermaid diagrams? Paste **any of the 24 official Mermaid diagram types** and `aidiagram` upgrades them automatically whenever the entire diagram can be faithfully preserved — test or convert any snippet to YAML in one click in the **[Live Playground (praison.ai/diagram/)](https://praison.ai/diagram/)**.
 
 ## Step 1: Standard Flowchart (LR, RL, TB, TD, BT)
 
