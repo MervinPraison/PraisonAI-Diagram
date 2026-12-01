@@ -54,8 +54,12 @@ steps:
 **Install & render anywhere:**
 
 ```bash
-pip install aidiagram && aidiagram html workflow.yaml --out workflow.html   # Python CLI / offline HTML
-npm install aidiagram-js                                                    # Web Component / React / JS
+# Python CLI & offline HTML
+pip install aidiagram
+aidiagram html workflow.yaml --out workflow.html
+
+# Web Component / React / JS
+npm install aidiagram-js
 ```
 
 ## Why PraisonAI Diagram?
