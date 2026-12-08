@@ -7,22 +7,46 @@ export function compileXyChart(spec) {
   const maxLen = Math.max(...series.map((s) => (Array.isArray(s.values) ? s.values.length : 0)), 0)
   if (maxLen < 1) throw new Error('xychart: series values are empty')
 
-  const xLabels = Array.isArray(spec.xLabels) && spec.xLabels.length
-    ? spec.xLabels.map(String)
+  // Two spellings of each field: the Mermaid importer's (xLabels, yMin/yMax,
+  // xTitle/yTitle) and the documented ones (xCategories, yRange, xLabel/yLabel).
+  const cats = [spec.xLabels, spec.xCategories].find((v) => Array.isArray(v) && v.length)
+  const range = Array.isArray(spec.yRange) ? spec.yRange : []
+  const xTitle = spec.xTitle ?? spec.xLabel
+  const yTitle = spec.yTitle ?? spec.yLabel
+  const xLabels = cats
+    ? cats.map(String)
     : Array.from({ length: maxLen }, (_, i) => String(i + 1))
   const n = Math.max(maxLen, xLabels.length)
 
   const allVals = series.flatMap((s) => (Array.isArray(s.values) ? s.values.map(Number).filter(Number.isFinite) : []))
-  let yMin = Number.isFinite(Number(spec.yMin)) ? Number(spec.yMin) : Math.min(0, ...allVals)
-  let yMax = Number.isFinite(Number(spec.yMax)) ? Number(spec.yMax) : Math.max(...allVals, 1)
+  const num = (...vs) => vs.map((v) => (v === undefined || v === null || v === '' ? NaN : Number(v))).find(Number.isFinite)
+  let yMin = num(spec.yMin, range[0]) ?? Math.min(0, ...allVals)
+  let yMax = num(spec.yMax, range[1]) ?? Math.max(...allVals, 1)
   if (yMax <= yMin) yMax = yMin + 10
 
   const W = clampWidth(spec.width, Math.max(660, Math.min(920, n * 86 + 160)))
   const shapes = []
   const top = addEyebrow(shapes, spec, W) + (spec.eyebrow ? 8 : 0)
-  const titleOff = spec.title ? 28 : 0
+  // Legend: one swatch + name per titled series, when there are two or more.
+  const legend = series.map((s, si) => ({ s, si })).filter(({ s }) => s.title)
+  const legendOff = legend.length >= 2 ? 24 : 0
+  const titleOff = (spec.title ? 28 : 0) + legendOff
   if (spec.title) {
     shapes.push({ kind: 'text', x: r1(W / 2), y: r1(top + 16), text: String(spec.title), cls: 'h2', anchor: 'middle' })
+  }
+
+  if (legendOff) {
+    const items = legend.map(({ s, si }) => ({ text: String(s.title), si, bar: s.kind === 'bar' }))
+    const widths = items.map((it) => 22 + it.text.length * 7.2)
+    let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + 18 * (items.length - 1)) / 2
+    const ly = top + (spec.title ? 28 : 0) + 12
+    items.forEach((it, k) => {
+      const c = it.si % 6
+      if (it.bar) shapes.push({ kind: 'rect', x: r1(x), y: r1(ly - 6), w: 12, h: 12, rx: 3, cls: `s${c}f` })
+      else shapes.push({ kind: 'line', x1: r1(x), y1: r1(ly), x2: r1(x + 12), y2: r1(ly), cls: `s${c}` })
+      shapes.push({ kind: 'text', x: r1(x + 18), y: r1(ly + 4), text: it.text, cls: 'sm', fontSize: 12 })
+      x += widths[k] + 18
+    })
   }
 
   const plotL = PAD + 66
@@ -45,8 +69,8 @@ export function compileXyChart(spec) {
   }
   shapes.push({ kind: 'line', x1: r1(plotL), y1: r1(plotT), x2: r1(plotL), y2: r1(plotB), cls: 'axis' })
 
-  if (spec.yTitle) {
-    shapes.push({ kind: 'text', x: r1(plotL), y: r1(plotT - 6), text: String(spec.yTitle), cls: 'eb', fontSize: 11 })
+  if (yTitle) {
+    shapes.push({ kind: 'text', x: r1(plotL), y: r1(plotT - 6), text: String(yTitle), cls: 'eb', fontSize: 11 })
   }
 
   const slotW = plotW / n
@@ -125,11 +149,11 @@ export function compileXyChart(spec) {
     shapes.push({ kind: 'text', x: r1(cx), y: r1(plotB + 20), text: lbl, cls: 'sm', anchor: 'middle', fontSize: px !== 13 ? px : undefined })
   })
 
-  if (spec.xTitle) {
-    shapes.push({ kind: 'text', x: r1(plotL + plotW / 2), y: r1(plotB + 42), text: String(spec.xTitle), cls: 'eb', anchor: 'middle', fontSize: 11 })
+  if (xTitle) {
+    shapes.push({ kind: 'text', x: r1(plotL + plotW / 2), y: r1(plotB + 42), text: String(xTitle), cls: 'eb', anchor: 'middle', fontSize: 11 })
   }
 
   finalizeConnections(nodes, [])
-  const H = Math.round(plotB + (spec.xTitle ? 58 : 38))
+  const H = Math.round(plotB + (xTitle ? 58 : 38))
   return { type: 'xychart', width: W, height: H, label: spec.label, eyebrow: spec.eyebrow, shapes, nodes, edges: [], stepMode: 'nodes', theme: spec.theme }
 }

@@ -112,7 +112,7 @@
     "./schema.json": "./schema/diagram.schema.json"
   },
   "scripts": {
-    "test": "node --test test/visual.test.mjs test/gaps.test.mjs",
+    "test": "node --test test/visual.test.mjs test/gaps.test.mjs test/xychart.test.mjs",
     "serve": "python3 -m http.server 4173"
   }
 }
