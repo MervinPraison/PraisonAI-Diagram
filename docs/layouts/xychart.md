@@ -51,10 +51,12 @@ xychart-beta
 | Field | Required | Description |
 |---|---|---|
 | `type` | Yes | Must be `xychart` |
-| `series` | Yes | List of `{ kind: bar | line, title?, values: [...] }` |
-| `xCategories` | No | Category labels along the X axis |
-| `horizontal` | No | `true` rotates bars horizontally |
-| `yRange` | No | Optional `[min, max]` axis bounds |
+| `series` | Yes | List of `{ kind: bar | line, title?, values: [...] }`; with two or more titled series a legend is drawn above the plot |
+| `title` | No | Chart title |
+| `xCategories` | No | Category labels along the X axis (`xLabels` also works) |
+| `yRange` | No | `[min, max]` axis bounds (`yMin` / `yMax` also work) |
+| `xLabel` / `yLabel` | No | Axis titles (`xTitle` / `yTitle` also work) |
+| `horizontal` | No | Accepted from Mermaid `xychart-beta horizontal`, but bars are still drawn vertically |
 
 ## Interactivity
 

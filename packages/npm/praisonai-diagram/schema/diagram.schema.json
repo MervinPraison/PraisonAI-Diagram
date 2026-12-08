@@ -506,6 +506,10 @@
           "xLabels": { "type": "array", "items": { "type": "string" } },
           "yMin": { "type": "number" },
           "yMax": { "type": "number" },
+          "xCategories": { "type": "array", "items": { "type": "string" } },
+          "yRange": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+          "xLabel": { "type": "string" },
+          "yLabel": { "type": "string" },
           "series": { "type": "array", "minItems": 1, "items": { "type": "object" } }
         }
       }
