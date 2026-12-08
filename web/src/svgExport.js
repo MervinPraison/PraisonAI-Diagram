@@ -34,16 +34,35 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     `.wire{fill:none;stroke:${t.line};stroke-width:1.5}`,
     `.wireBack{fill:none;stroke:${t.back};stroke-width:1.7;stroke-dasharray:5 4}`,
     `.wireHi{fill:none;stroke:${t.acc};stroke-width:2.2}`,
+    `.wireOk{fill:none;stroke:${t.ok};stroke-width:2}`,
+    `.wireIdle{fill:none;stroke:${t.line};stroke-width:1.4;stroke-dasharray:3 4;opacity:.72}`,
     `.life{fill:none;stroke:${t.line};stroke-width:1.2;stroke-dasharray:4 4}`,
     `.flow{fill:none;stroke:${t.acc};stroke-width:1.9;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}`,
     `.flowR{fill:none;stroke:${t.acc};stroke-width:1.9;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}`,
     `.flowBi{fill:none;stroke:${t.acc};stroke-width:1.9;stroke-dasharray:4 6;opacity:.75}`,
+    `.flowOk{fill:none;stroke:${t.ok};stroke-width:1.9;stroke-dasharray:4 10;animation:flow 1.6s linear infinite}`,
+    `.flowOkR{fill:none;stroke:${t.ok};stroke-width:1.9;stroke-dasharray:4 10;animation:flowR 1.6s linear infinite}`,
+    `.flowOkBi{fill:none;stroke:${t.ok};stroke-width:1.9;stroke-dasharray:4 6;opacity:.78}`,
     `.back{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:6 6;animation:flow 1.6s linear infinite}`,
     `.backR{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:6 6;animation:flowR 1.6s linear infinite}`,
     `.backBi{fill:none;stroke:${t.back};stroke-width:1.9;stroke-dasharray:5 5;opacity:.78}`,
     `.box{fill:${t.card};stroke:${t.ink};stroke-width:1.5}`,
     `.boxHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.7}`,
     `.boxBack{fill:${t.card};stroke:${t.back};stroke-width:1.7;stroke-dasharray:4 3}`,
+    `.boxOk{fill:${t.okbg};stroke:${t.ok};stroke-width:1.7}`,
+    `.boxWarn{fill:${t.accbg};stroke:${t.acc};stroke-width:1.7}`,
+    `.boxDanger{fill:${mode === 'dark' ? '#2c1618' : '#fdf0ee'};stroke:${t.back};stroke-width:1.8}`,
+    `.boxIdle{fill:${t.soft};stroke:${t.line};stroke-width:1.4;opacity:.85}`,
+    `.badgeOk{fill:${t.okbg};stroke:${t.ok};stroke-width:1.1}`,
+    `.badgeOkT{font:650 10.5px ${mono};fill:${t.ok};letter-spacing:.04em}`,
+    `.badgeWarn{fill:${t.accbg};stroke:${t.acc};stroke-width:1.1}`,
+    `.badgeWarnT{font:650 10.5px ${mono};fill:${t.acc};letter-spacing:.04em}`,
+    `.badgeDanger{fill:${mode === 'dark' ? '#2c1618' : '#fdf0ee'};stroke:${t.back};stroke-width:1.1}`,
+    `.badgeDangerT{font:650 10.5px ${mono};fill:${t.back};letter-spacing:.04em}`,
+    `.badgeIdle{fill:${t.soft};stroke:${t.line};stroke-width:1.1}`,
+    `.badgeIdleT{font:650 10.5px ${mono};fill:${t.muted};letter-spacing:.04em}`,
+    `.badgeAcc{fill:${t.accbg};stroke:${t.acc};stroke-width:1.1}`,
+    `.badgeAccT{font:650 10.5px ${mono};fill:${t.acc};letter-spacing:.04em}`,
     `.node{fill:${t.card};stroke:${t.ink};stroke-width:1.5}`,
     `.nodeHi{fill:${t.hi};stroke:${t.acc};stroke-width:1.7}`,
     `.nodeBack{fill:${t.card};stroke:${t.back};stroke-width:1.7;stroke-dasharray:4 3}`,
@@ -61,10 +80,13 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     `.noteTx{font:500 13.5px ${sans};fill:${t.ink}}`,
     `.arr{fill:${t.acc}}`,
     `.arrBack{fill:${t.back}}`,
+    `.arrOk{fill:${t.ok}}`,
+    `.arrIdle{fill:${t.muted}}`,
     `.okb{fill:${t.okbg}}.okt{font:600 12px ${sans};fill:${t.ok}}`,
     `.dot{fill:${t.acc}}`,
     `.pkt{fill:${t.acc};opacity:.9}`,
     `.pktB{fill:${t.back};opacity:.9}`,
+    `.pktOk{fill:${t.ok};opacity:.9}`,
     `.bt{font:600 12px ${mono};fill:${t.back};letter-spacing:.08em}`,
     `.num{font:650 13.5px ${mono};fill:${t.acc}}`,
     `.grid{fill:none;stroke:${t.line};stroke-opacity:.5;stroke-width:1;stroke-dasharray:3 4}`,
@@ -78,7 +100,7 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     `.s0v{fill:${t.acc};fill-opacity:.22;stroke:${t.acc};stroke-width:1.8}.s1v{fill:#4f7cff;fill-opacity:.22;stroke:#4f7cff;stroke-width:1.8}.s2v{fill:#10b981;fill-opacity:.22;stroke:#10b981;stroke-width:1.8}`,
     `@keyframes flow{to{stroke-dashoffset:-28}}`,
     `@keyframes flowR{to{stroke-dashoffset:28}}`,
-    `@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}}`,
+    `@media (prefers-reduced-motion:reduce){*{animation:none!important}.pkt,.pktB{display:none}.pktOk{display:none}}`,
   ].join('\n')
 
   if (scene.glowCount > 0) {
@@ -104,11 +126,12 @@ export function sceneToSvg(scene, mode = 'dark', themeOverride = undefined) {
     } else if (sh.kind === 'path') {
       body.push(`<path class="${sh.cls}" d="${sh.d}"/>`)
       const isBackPkt = sh.cls === 'back' || sh.cls === 'backR' || sh.cls === 'backBi'
-      const isBi = sh.cls === 'flowBi' || sh.cls === 'backBi' || Boolean(sh.bidirectional)
-      if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'flowBi' || sh.cls === 'back' || sh.cls === 'backR' || sh.cls === 'backBi') {
-        const pktCls = isBackPkt ? 'pktB' : 'pkt'
+      const isOkPkt = sh.cls === 'flowOk' || sh.cls === 'flowOkR' || sh.cls === 'flowOkBi'
+      const isBi = sh.cls === 'flowBi' || sh.cls === 'flowOkBi' || sh.cls === 'backBi' || Boolean(sh.bidirectional)
+      if (sh.cls === 'flow' || sh.cls === 'flowR' || sh.cls === 'flowBi' || sh.cls === 'flowOk' || sh.cls === 'flowOkR' || sh.cls === 'flowOkBi' || sh.cls === 'back' || sh.cls === 'backR' || sh.cls === 'backBi') {
+        const pktCls = isBackPkt ? 'pktB' : isOkPkt ? 'pktOk' : 'pkt'
         const dur = isBackPkt ? '2.2s' : '1.7s'
-        const isRev = sh.cls === 'flowR' || sh.cls === 'backR'
+        const isRev = sh.cls === 'flowR' || sh.cls === 'flowOkR' || sh.cls === 'backR'
         const kp = isRev ? '1;0' : '0;1'
         body.push(`<circle r="3.4" class="${pktCls}"><animateMotion dur="${dur}" repeatCount="indefinite" path="${sh.d}" keyPoints="${kp}" keyTimes="0;1" calcMode="linear"/></circle>`)
         if (isBi) {

@@ -1,4 +1,4 @@
-import { addEyebrow, clampWidth, finalizeConnections, normItem, shrink, tw } from '../geometry.js'
+import { addEyebrow, boxCls, clampWidth, emitNodeBadge, finalizeConnections, normItem, shrink, tw } from '../geometry.js'
 
 /** Stack layout: nested concentric layers with an inside-out highlight sweep. */
 export function compileStack(spec) {
@@ -30,9 +30,10 @@ export function compileStack(spec) {
     const w = w0 - i * 48
     const h = i === n - 1 ? innerH : top + (n - 1) * step + innerH + (n - 1 - i) * 22 - y
     const rx = Math.max(12 - i, 4)
-    const cls = i === n - 1 ? 'inner' : i === 0 && spec.outer_dashed ? 'ring m' : 'ring'
+    const cls = it.status ? boxCls(it) : i === n - 1 ? 'inner' : i === 0 && spec.outer_dashed ? 'ring m' : 'ring'
     shapes.push({ kind: 'rect', x, y, w, h, rx, cls, nodeId: id })
     shapes.push({ kind: 'rect', x, y, w, h, rx, cls: 'hl', delayIndex: i, nodeId: id })
+    emitNodeBadge(shapes, it, { x, y, w, h })
 
     const tpx = shrink(it.title.toUpperCase(), (w - 32) * 0.94, 13.5, true)
     shapes.push({ kind: 'text', x: x + 16, y: y + 22, text: it.title.toUpperCase(), cls: 'lab', fontSize: tpx !== 13.5 ? tpx : undefined, nodeId: id })

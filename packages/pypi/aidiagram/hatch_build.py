@@ -43,6 +43,7 @@ RUNTIME_FILES = (
     "src/layouts/index.js",
     "src/styles.js",
     "src/element.js",
+    "src/integrations/remark.js",
     "src/index.js",
 )
 

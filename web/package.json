@@ -1,8 +1,8 @@
 {
   "name": "aidiagram-js",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "type": "module",
-  "description": "Turn Mermaid flowcharts and sequence diagrams into interactive, offline-ready animated walkthroughs (zero-dependency Web Component + ESM engine).",
+  "description": "Turn YAML specs or Mermaid diagrams into interactive, strict-CSP, offline-ready animated walkthroughs (zero-dependency Web Component, React, Remark & Node.js engine).",
   "author": "PraisonAI",
   "license": "Apache-2.0",
   "homepage": "https://diagram.praison.ai",
@@ -22,6 +22,10 @@
     "svg",
     "web-component",
     "interactive",
+    "react",
+    "remark",
+    "astro",
+    "csp",
     "praisonai"
   ],
   "main": "./src/index.js",
@@ -31,15 +35,25 @@
   },
   "files": [
     "bin/**",
+    "schema/**",
     "src/**",
     "types/**",
     "README.md",
     "LICENSE",
     "NOTICE"
   ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
+      "node": "./src/node.js",
       "default": "./src/index.js"
     },
     "./element": {
@@ -62,6 +76,14 @@
       "types": "./types/index.d.ts",
       "default": "./src/svgExport.js"
     },
+    "./html": {
+      "types": "./types/index.d.ts",
+      "default": "./src/htmlExport.js"
+    },
+    "./validate": {
+      "types": "./types/index.d.ts",
+      "default": "./src/validate.js"
+    },
     "./layouts": {
       "types": "./types/index.d.ts",
       "default": "./src/layouts/index.js"
@@ -73,10 +95,24 @@
     "./styles": {
       "types": "./types/index.d.ts",
       "default": "./src/styles.js"
-    }
+    },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./src/integrations/react.js"
+    },
+    "./remark": {
+      "types": "./types/remark.d.ts",
+      "default": "./src/integrations/remark.js"
+    },
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
+    },
+    "./cli": "./bin/cli.mjs",
+    "./schema": "./schema/diagram.schema.json",
+    "./schema.json": "./schema/diagram.schema.json"
   },
   "scripts": {
-    "test": "node --test test/visual.test.mjs",
+    "test": "node --test test/visual.test.mjs test/gaps.test.mjs",
     "serve": "python3 -m http.server 4173"
   }
 }

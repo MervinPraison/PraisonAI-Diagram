@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, addLines, boxCls, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, tw } from '../geometry.js'
+import { PAD, addEyebrow, addLines, boxCls, clampWidth, emitNodeBadge, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, tw } from '../geometry.js'
 
 /** Flow layout: ordered steps (LR, RL, TB, TD, BT) with directional arrowheads, animated connectors, and optional return arc. */
 export function compileFlow(spec) {
@@ -103,6 +103,7 @@ export function compileFlow(spec) {
       fallback: s.fallback,
       dashed: s.dashed,
       highlight: s.highlight,
+      status: s.status,
       animate: s.animate ?? defaultAnimate,
     }
     const st = resolveEdgeStyle(edgeCfg, defaultArrow)
@@ -113,6 +114,7 @@ export function compileFlow(spec) {
       to: s.id,
       ...(s.linkLabel ? { label: s.linkLabel } : {}),
       ...(st.isBack ? { fallback: true } : {}),
+      ...(st.status ? { status: st.status } : {}),
       ...(st.arrow === 'both' ? { bidirectional: true } : {}),
       ...(st.arrow === 'reverse' ? { reverse: true } : {}),
       ...(st.arrow === 'none' ? { undirected: true } : {}),
@@ -188,6 +190,7 @@ export function compileFlow(spec) {
     if (notes[i].lines.length) {
       addLines(shapes, p.x + p.w / 2, y0 + TITLE_LH * titles[i].lines.length + 3, notes[i].lines, 'sm', 'middle', NOTE_LH, notes[i].px, NOTE_PX, id)
     }
+    emitNodeBadge(shapes, s, p)
     nodes.push({ ...s, index: i, x: r1(p.x), y: r1(p.y), w: r1(p.w), h: r1(p.h), connectedNodeIds: [], connectedEdgeIndices: [] })
   })
 

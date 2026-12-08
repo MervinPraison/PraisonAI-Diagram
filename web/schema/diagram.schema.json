@@ -1,0 +1,608 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diagram.praison.ai/schemas/diagram-v0.3.0.schema.json",
+  "title": "PraisonAI Diagram Specification",
+  "description": "Schema for PraisonAI Diagram YAML/JSON specifications across all 24 built-in interactive layouts.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "Built-in layout type (24 supported).",
+      "enum": [
+        "block",
+        "class",
+        "er",
+        "fan",
+        "flow",
+        "gantt",
+        "gitgraph",
+        "graph",
+        "journey",
+        "kanban",
+        "loop",
+        "map",
+        "mindmap",
+        "packet",
+        "pie",
+        "quadrant",
+        "radar",
+        "sankey",
+        "sequence",
+        "stack",
+        "timeline",
+        "treemap",
+        "venn",
+        "xychart"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "description": "Accessible diagram description (used for aria-label and SVG alt text)."
+    },
+    "eyebrow": {
+      "type": "string",
+      "description": "Optional short uppercase header displayed above the diagram."
+    },
+    "accent_eyebrow": {
+      "type": "boolean",
+      "description": "Render the eyebrow in the accent token color."
+    },
+    "width": {
+      "type": "number",
+      "minimum": 420,
+      "maximum": 1600,
+      "description": "Optional target SVG canvas width in pixels (420-1600)."
+    },
+    "frame": {
+      "oneOf": [
+        { "type": "string", "enum": ["card", "minimal", "none"] },
+        { "type": "boolean" }
+      ],
+      "description": "Outer chrome mode: card (default), minimal (floating hover bar), or none (frameless)."
+    },
+    "attribution": {
+      "type": "boolean",
+      "description": "Show or hide the subtle PraisonAI Diagram footer/corner attribution link."
+    },
+    "theme": {
+      "$ref": "#/$defs/themeOverride"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "flow" } }, "required": ["type"] },
+      "then": {
+        "required": ["steps"],
+        "properties": {
+          "steps": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                { "type": "number" },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/nodeItem" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "arrow": { "$ref": "#/$defs/arrowKind" },
+                        "reverse": { "type": "boolean" },
+                        "bidirectional": { "type": "boolean" },
+                        "undirected": { "type": "boolean" },
+                        "dashed": { "type": "boolean" },
+                        "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
+                        "linkLabel": { "type": "string" },
+                        "edgeLabel": { "type": "string" }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "direction": { "$ref": "#/$defs/direction" },
+          "numbered": { "type": "boolean" },
+          "arrow": { "$ref": "#/$defs/arrowKind" },
+          "bidirectional": { "type": "boolean" },
+          "reverse": { "type": "boolean" },
+          "undirected": { "type": "boolean" },
+          "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
+          "back": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "integer", "minimum": 1 },
+              "to": { "type": "integer", "minimum": 1 },
+              "label": { "type": "string" },
+              "arrow": { "$ref": "#/$defs/arrowKind" },
+              "status": { "$ref": "#/$defs/status" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "graph" } }, "required": ["type"] },
+      "then": {
+        "required": ["nodes"],
+        "properties": {
+          "direction": { "$ref": "#/$defs/direction" },
+          "arrow": { "$ref": "#/$defs/arrowKind" },
+          "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
+          "nodes": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/itemOrString" }
+          },
+          "edges": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/edgeItem" }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id"],
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "parent": { "type": ["string", "null"] },
+                "direction": { "$ref": "#/$defs/direction" },
+                "transparent": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "sequence" } }, "required": ["type"] },
+      "then": {
+        "required": ["actors", "messages"],
+        "properties": {
+          "numbered": { "type": "boolean" },
+          "arrow": { "$ref": "#/$defs/arrowKind" },
+          "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
+          "actors": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 10,
+            "items": { "$ref": "#/$defs/itemOrString" }
+          },
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "enum": ["edge", "note"] },
+                "position": { "type": "string", "enum": ["over", "left", "right"] },
+                "actors": { "type": "array", "items": { "type": "string" } },
+                "from": { "type": "string" },
+                "to": { "type": "string" },
+                "label": { "type": "string" },
+                "fallback": { "type": "boolean" },
+                "dashed": { "type": "boolean" },
+                "highlight": { "type": "boolean" },
+                "status": { "$ref": "#/$defs/status" },
+                "arrow": { "$ref": "#/$defs/arrowKind" },
+                "bidirectional": { "type": "boolean" },
+                "undirected": { "type": "boolean" },
+                "description": { "type": "string" },
+                "code": { "type": "string" }
+              }
+            }
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "label": { "type": "string" },
+                "start": { "type": "integer", "minimum": 0 },
+                "end": { "type": "integer", "minimum": 0 },
+                "dividers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "at": { "type": "integer", "minimum": 0 },
+                      "label": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "loop" } }, "required": ["type"] },
+      "then": {
+        "required": ["nodes"],
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 8,
+            "items": { "$ref": "#/$defs/itemOrString" }
+          },
+          "center": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" } }
+            ]
+          },
+          "center_eyebrow": { "type": "string" },
+          "radius": { "type": "number" },
+          "direction": { "type": "string", "enum": ["cw", "ccw", "clockwise", "counterclockwise", "lr", "rl"] },
+          "reverse": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "stack" } }, "required": ["type"] },
+      "then": {
+        "required": ["layers"],
+        "properties": {
+          "layers": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/itemOrString" }
+          },
+          "outer_dashed": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "timeline" } }, "required": ["type"] },
+      "then": {
+        "required": ["events"],
+        "properties": {
+          "events": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "$ref": "#/$defs/itemOrString" }
+          },
+          "direction": { "type": "string", "enum": ["LR", "RL"] },
+          "arrow": { "$ref": "#/$defs/arrowKind" },
+          "reverse": { "type": "boolean" },
+          "bidirectional": { "type": "boolean" },
+          "undirected": { "type": "boolean" },
+          "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "fan" } }, "required": ["type"] },
+      "then": {
+        "required": ["source", "targets"],
+        "properties": {
+          "source": { "$ref": "#/$defs/itemOrString" },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/itemOrString" }
+          },
+          "targets_eyebrow": { "type": "string" },
+          "direction": { "type": "string", "enum": ["out", "in", "both", "bidirectional", "none"] },
+          "arrow": { "$ref": "#/$defs/arrowKind" },
+          "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "map" } }, "required": ["type"] },
+      "then": {
+        "required": ["center"],
+        "properties": {
+          "center": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string" },
+              "note": { "type": "string" },
+              "badge": { "type": "string" },
+              "chips": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "left": { "type": "array", "items": { "type": "object" } },
+          "right": { "type": "array", "items": { "type": "object" } },
+          "left_eyebrow": { "type": "string" },
+          "center_eyebrow": { "type": "string" },
+          "right_eyebrow": { "type": "string" },
+          "footer": { "type": "string" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "block" } }, "required": ["type"] },
+      "then": {
+        "required": ["blocks"],
+        "properties": {
+          "columns": { "type": "integer", "minimum": 1 },
+          "blocks": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+          "edges": { "type": "array", "items": { "$ref": "#/$defs/edgeItem" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "class" } }, "required": ["type"] },
+      "then": {
+        "required": ["classes"],
+        "properties": {
+          "classes": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+          "relations": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "er" } }, "required": ["type"] },
+      "then": {
+        "required": ["entities"],
+        "properties": {
+          "entities": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+          "relations": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "gantt" } }, "required": ["type"] },
+      "then": {
+        "required": ["tasks"],
+        "properties": {
+          "title": { "type": "string" },
+          "startDateLabel": { "type": "string" },
+          "tasks": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "gitgraph" } }, "required": ["type"] },
+      "then": {
+        "required": ["commits"],
+        "properties": {
+          "branches": { "type": "array", "items": { "type": "string" } },
+          "commits": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "journey" } }, "required": ["type"] },
+      "then": {
+        "required": ["steps"],
+        "properties": {
+          "title": { "type": "string" },
+          "steps": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "kanban" } }, "required": ["type"] },
+      "then": {
+        "required": ["columns"],
+        "properties": {
+          "columns": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "mindmap" } }, "required": ["type"] },
+      "then": {
+        "required": ["root"],
+        "properties": {
+          "root": { "type": "object" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "packet" } }, "required": ["type"] },
+      "then": {
+        "required": ["fields"],
+        "properties": {
+          "title": { "type": "string" },
+          "fields": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "pie" } }, "required": ["type"] },
+      "then": {
+        "required": ["slices"],
+        "properties": {
+          "title": { "type": "string" },
+          "showData": { "type": "boolean" },
+          "slices": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "quadrant" } }, "required": ["type"] },
+      "then": {
+        "required": ["points"],
+        "properties": {
+          "title": { "type": "string" },
+          "q1": { "type": "string" },
+          "q2": { "type": "string" },
+          "q3": { "type": "string" },
+          "q4": { "type": "string" },
+          "xLow": { "type": "string" },
+          "xHigh": { "type": "string" },
+          "yLow": { "type": "string" },
+          "yHigh": { "type": "string" },
+          "points": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "radar" } }, "required": ["type"] },
+      "then": {
+        "required": ["axes", "curves"],
+        "properties": {
+          "title": { "type": "string" },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "axes": { "type": "array", "minItems": 3, "items": { "oneOf": [{ "type": "string" }, { "type": "object" }] } },
+          "curves": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "sankey" } }, "required": ["type"] },
+      "then": {
+        "required": ["links"],
+        "properties": {
+          "links": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["source", "target", "value"],
+              "properties": {
+                "source": { "type": "string" },
+                "target": { "type": "string" },
+                "value": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "treemap" } }, "required": ["type"] },
+      "then": {
+        "anyOf": [{ "required": ["groups"] }, { "required": ["items"] }],
+        "properties": {
+          "title": { "type": "string" },
+          "groups": { "type": "array", "items": { "type": "object" } },
+          "items": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "venn" } }, "required": ["type"] },
+      "then": {
+        "required": ["sets"],
+        "properties": {
+          "title": { "type": "string" },
+          "sets": { "type": "array", "minItems": 2, "items": { "type": "object" } },
+          "unions": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "xychart" } }, "required": ["type"] },
+      "then": {
+        "required": ["series"],
+        "properties": {
+          "title": { "type": "string" },
+          "xTitle": { "type": "string" },
+          "yTitle": { "type": "string" },
+          "xLabels": { "type": "array", "items": { "type": "string" } },
+          "yMin": { "type": "number" },
+          "yMax": { "type": "number" },
+          "series": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+    },
+    "themeTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ink": { "$ref": "#/$defs/hexColor" },
+        "body": { "$ref": "#/$defs/hexColor" },
+        "muted": { "$ref": "#/$defs/hexColor" },
+        "line": { "$ref": "#/$defs/hexColor" },
+        "card": { "$ref": "#/$defs/hexColor" },
+        "soft": { "$ref": "#/$defs/hexColor" },
+        "acc": { "$ref": "#/$defs/hexColor" },
+        "accbg": { "$ref": "#/$defs/hexColor" },
+        "ok": { "$ref": "#/$defs/hexColor" },
+        "okbg": { "$ref": "#/$defs/hexColor" },
+        "back": { "$ref": "#/$defs/hexColor" },
+        "hi": { "$ref": "#/$defs/hexColor" },
+        "bg": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "themeOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": { "$ref": "#/$defs/themeTokens" },
+        "dark": { "$ref": "#/$defs/themeTokens" }
+      }
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["LR", "RL", "TB", "TD", "BT"]
+    },
+    "arrowKind": {
+      "type": "string",
+      "enum": ["forward", "reverse", "both", "none"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pass", "warn", "danger", "active", "idle"],
+      "description": "Semantic visual status mapped to theme tokens."
+    },
+    "nodeItem": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "note": { "type": "string" },
+        "detail": { "type": "string" },
+        "description": { "type": "string" },
+        "code": { "type": "string" },
+        "href": { "type": "string" },
+        "highlight": { "type": "boolean" },
+        "fallback": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/status" },
+        "badge": { "type": "string", "description": "Compact status/label chip displayed on the node (e.g. OK, LOOPING, BLOCKED)." },
+        "shape": { "type": "string", "enum": ["rect", "box", "pill", "circle", "diamond", "cylinder"] },
+        "group": { "type": "string" },
+        "link": { "type": "boolean" }
+      }
+    },
+    "itemOrString": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "$ref": "#/$defs/nodeItem" }
+      ]
+    },
+    "edgeItem": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "label": { "type": "string" },
+        "arrow": { "$ref": "#/$defs/arrowKind" },
+        "highlight": { "type": "boolean" },
+        "thick": { "type": "boolean" },
+        "fallback": { "type": "boolean" },
+        "dashed": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/status" },
+        "bidirectional": { "type": "boolean" },
+        "reverse": { "type": "boolean" },
+        "undirected": { "type": "boolean" },
+        "animate": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
+        "invisible": { "type": "boolean" },
+        "description": { "type": "string" },
+        "code": { "type": "string" }
+      }
+    }
+  }
+}

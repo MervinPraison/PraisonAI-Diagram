@@ -1,0 +1,116 @@
+{
+  "name": "praisonai-diagram",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "PraisonAI Diagram — YAML-first & Mermaid interactive animated diagrams for Node.js, React, Astro, Next.js, and browsers (canonical brand package wrapping aidiagram-js).",
+  "author": "PraisonAI",
+  "license": "Apache-2.0",
+  "homepage": "https://diagram.praison.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MervinPraison/praisonai-diagram.git",
+    "directory": "packages/npm/praisonai-diagram"
+  },
+  "bugs": {
+    "url": "https://github.com/MervinPraison/praisonai-diagram/issues"
+  },
+  "keywords": [
+    "praisonai-diagram",
+    "praisonai",
+    "mermaid",
+    "diagram",
+    "flowchart",
+    "sequence-diagram",
+    "svg",
+    "web-component",
+    "react",
+    "remark",
+    "astro",
+    "csp"
+  ],
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "bin": {
+    "praisonai-diagram": "bin/cli.mjs"
+  },
+  "files": [
+    "bin/**",
+    "schema/**",
+    "src/**",
+    "types/**",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "aidiagram-js": "^0.3.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "node": "./src/node.js",
+      "default": "./src/index.js"
+    },
+    "./element": {
+      "types": "./types/index.d.ts",
+      "default": "./src/element.js"
+    },
+    "./parser": {
+      "types": "./types/index.d.ts",
+      "default": "./src/parser.js"
+    },
+    "./mermaid": {
+      "types": "./types/index.d.ts",
+      "default": "./src/mermaid.js"
+    },
+    "./registry": {
+      "types": "./types/index.d.ts",
+      "default": "./src/registry.js"
+    },
+    "./svg": {
+      "types": "./types/index.d.ts",
+      "default": "./src/svg.js"
+    },
+    "./html": {
+      "types": "./types/index.d.ts",
+      "default": "./src/html.js"
+    },
+    "./validate": {
+      "types": "./types/index.d.ts",
+      "default": "./src/validate.js"
+    },
+    "./layouts": {
+      "types": "./types/index.d.ts",
+      "default": "./src/layouts.js"
+    },
+    "./themes": {
+      "types": "./types/index.d.ts",
+      "default": "./src/themes.js"
+    },
+    "./styles": {
+      "types": "./types/index.d.ts",
+      "default": "./src/styles.js"
+    },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./src/react.js"
+    },
+    "./remark": {
+      "types": "./types/remark.d.ts",
+      "default": "./src/remark.js"
+    },
+    "./jsx": {
+      "types": "./types/jsx.d.ts"
+    },
+    "./schema": "./schema/diagram.schema.json",
+    "./schema.json": "./schema/diagram.schema.json"
+  }
+}

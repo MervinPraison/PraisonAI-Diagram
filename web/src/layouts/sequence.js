@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, boxCls, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
+import { PAD, addEyebrow, boxCls, clampWidth, emitNodeBadge, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
 
 /** Sequence layout: 2-10 actors with lifelines, shaded control frames, animated message arrows, self-calls, and participant notes. */
 export function compileSequence(spec) {
@@ -104,6 +104,7 @@ export function compileSequence(spec) {
       const npx = shrink(a.note, bw - 16, 13)
       shapes.push({ kind: 'text', x: r1(xs[i]), y: top + 45, text: a.note, cls: 'sm', anchor: 'middle', fontSize: npx !== 13.5 ? npx : undefined, nodeId: a.id })
     }
+    emitNodeBadge(shapes, a, { x, y: top, w: bw, h: bh })
     return { ...a, index: i, x: r1(x), y: top, w: r1(bw), h: bh, connectedNodeIds: [], connectedEdgeIndices: [] }
   })
 
