@@ -44,12 +44,25 @@ export function fitLines(s, maxPx, px, mono = false) {
   return { lines, px: size }
 }
 
+export function normalizeStatus(raw) {
+  if (raw == null) return undefined
+  const v = String(raw).trim().toLowerCase()
+  if (v === 'pass' || v === 'ok' || v === 'success') return 'pass'
+  if (v === 'warn' || v === 'warning' || v === 'caution') return 'warn'
+  if (v === 'danger' || v === 'error' || v === 'fail' || v === 'blocked' || v === 'critical') return 'danger'
+  if (v === 'active' || v === 'running' || v === 'info') return 'active'
+  if (v === 'idle' || v === 'muted' || v === 'disabled' || v === 'pending') return 'idle'
+  return undefined
+}
+
 export function normItem(raw, fallbackId) {
   if (typeof raw === 'string' || typeof raw === 'number') {
     return { id: fallbackId, title: String(raw), link: true }
   }
   if (raw && typeof raw === 'object') {
     const title = raw.title != null ? String(raw.title) : fallbackId
+    const status = normalizeStatus(raw.status)
+    const badge = raw.badge != null && String(raw.badge).trim() ? String(raw.badge).trim() : undefined
     return {
       id: raw.id != null && String(raw.id).trim() ? String(raw.id).trim() : fallbackId,
       title,
@@ -60,6 +73,8 @@ export function normItem(raw, fallbackId) {
       href: safeHref(raw.href),
       highlight: Boolean(raw.highlight),
       fallback: Boolean(raw.fallback),
+      ...(status ? { status } : {}),
+      ...(badge ? { badge } : {}),
       shape: raw.shape != null ? String(raw.shape).trim().toLowerCase() : undefined,
       link: raw.link !== false,
     }
@@ -68,7 +83,33 @@ export function normItem(raw, fallbackId) {
 }
 
 export function boxCls(it) {
+  if (it.status === 'pass') return 'boxOk'
+  if (it.status === 'warn') return 'boxWarn'
+  if (it.status === 'danger') return 'boxDanger'
+  if (it.status === 'active') return 'boxHi'
+  if (it.status === 'idle') return 'boxIdle'
   return it.highlight ? 'boxHi' : it.fallback ? 'boxBack' : 'box'
+}
+
+export function badgeClsPair(status) {
+  if (status === 'pass') return ['badgeOk', 'badgeOkT']
+  if (status === 'danger') return ['badgeDanger', 'badgeDangerT']
+  if (status === 'warn' || status === 'active') return ['badgeWarn', 'badgeWarnT']
+  if (status === 'idle') return ['badgeIdle', 'badgeIdleT']
+  return ['badgeAcc', 'badgeAccT']
+}
+
+/** Emit a compact top-right status/badge chip anchored to a node's bounding box. */
+export function emitNodeBadge(shapes, it, box) {
+  if (!it?.badge || !box) return
+  const txt = String(it.badge).toUpperCase()
+  const [rectCls, textCls] = badgeClsPair(it.status)
+  const bw = Math.max(28, Math.round(tw(txt, 10.5, true) + 14))
+  const bh = 18
+  const bx = r1(box.x + box.w - bw - 6)
+  const by = r1(Math.max(2, box.y - 9))
+  shapes.push({ kind: 'rect', x: bx, y: by, w: bw, h: bh, rx: 9, cls: rectCls, nodeId: it.id })
+  shapes.push({ kind: 'text', x: r1(bx + bw / 2), y: r1(by + 12.5), text: txt, cls: textCls, anchor: 'middle', nodeId: it.id })
 }
 
 export function clampWidth(raw, fallback = 880) {
@@ -139,10 +180,13 @@ export function resolveEdgeStyle(edge = {}, defaultArrow = 'forward', forceBack 
     else if (e.reverse) arrow = 'reverse'
     else arrow = normalizeArrowKind(defaultArrow, 'forward')
   }
-  const isBack = Boolean(forceBack || e.fallback || e.dashed)
-  const isHi = Boolean(e.highlight || e.thick)
+  const status = normalizeStatus(e.status)
+  const isBack = Boolean(forceBack || e.fallback || e.dashed || status === 'danger')
+  const isOk = !isBack && status === 'pass'
+  const isIdle = !isBack && status === 'idle'
+  const isHi = Boolean(e.highlight || e.thick || status === 'active' || status === 'warn')
   let animate
-  if (e.animate === false) {
+  if (e.animate === false || (isIdle && e.animate == null)) {
     animate = 'none'
   } else if (e.animate === true || e.animate == null || String(e.animate).trim().toLowerCase() === 'auto') {
     animate = arrow
@@ -151,17 +195,20 @@ export function resolveEdgeStyle(edge = {}, defaultArrow = 'forward', forceBack 
   }
 
   let pathCls
-  if (animate === 'forward') pathCls = isBack ? 'back' : 'flow'
-  else if (animate === 'reverse') pathCls = isBack ? 'backR' : 'flowR'
-  else if (animate === 'both') pathCls = isBack ? 'backBi' : 'flowBi'
-  else pathCls = isBack ? 'wireBack' : isHi ? 'wireHi' : 'wire'
+  if (animate === 'forward') pathCls = isBack ? 'back' : isOk ? 'flowOk' : 'flow'
+  else if (animate === 'reverse') pathCls = isBack ? 'backR' : isOk ? 'flowOkR' : 'flowR'
+  else if (animate === 'both') pathCls = isBack ? 'backBi' : isOk ? 'flowOkBi' : 'flowBi'
+  else pathCls = isBack ? 'wireBack' : isOk ? 'wireOk' : isIdle ? 'wireIdle' : isHi ? 'wireHi' : 'wire'
+
+  const arrCls = isBack ? 'arrBack' : isOk ? 'arrOk' : isIdle ? 'arrIdle' : 'arr'
 
   return {
     arrow,
     hasEndArrow: arrow === 'forward' || arrow === 'both',
     hasStartArrow: arrow === 'reverse' || arrow === 'both',
     isBack,
-    arrCls: isBack ? 'arrBack' : 'arr',
+    status,
+    arrCls,
     animate,
     pathCls,
     bidirectional: animate === 'both',

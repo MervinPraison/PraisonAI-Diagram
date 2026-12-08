@@ -2,16 +2,21 @@
 /**
  * Zero-dependency CLI for `aidiagram-js`:
  *
- *   aidiagram-js svg <file.mmd|file.yaml> [--out-dir docs/images] [--name slug] [--link-url URL] [--readme-snippet]
+ *   aidiagram-js svg <file.mmd|file.yaml> [--out-dir docs/images] [--name slug] [--link-url URL] [--no-link]
  *   aidiagram-js readme <README.md> [--out-dir docs/images] [--play-base https://diagram.praison.ai/play/]
+ *   aidiagram-js html <file.mmd|file.yaml> [--out file.html] [--title "..."] [--theme dark|light|auto] [--accent amber] [--frame card|minimal|none] [--attribution true|false]
+ *   aidiagram-js validate <dir-or-file> [more...] [--include-mermaid] [--strict-mermaid] [--json]
  *
- * Generates GitHub-README-compatible light + dark animated SVGs (CSS + SMIL,
- * reduced-motion safe) and `<picture>` markup with optional clickable links to
- * the interactive walkthrough viewer.
+ * Generates GitHub-README-compatible light + dark animated SVGs, self-contained
+ * offline interactive HTML pages, and validates diagram specs across repos in CI.
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { compileDiagram, parseDiagramSpec, sceneToSvg } from '../src/index.js'
+import { renderInteractiveHtml, writeInteractiveHtml } from '../src/htmlExport.js'
+import { validatePaths } from '../src/validate.js'
+
+export { renderInteractiveHtml, writeInteractiveHtml, validatePaths }
 
 function encodeShareSpec(source) {
   return Buffer.from(source, 'utf8').toString('base64url')
@@ -111,10 +116,15 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a.startsWith('--')) {
-      const key = a.slice(2)
-      const nxt = argv[i + 1]
-      if (!nxt || nxt.startsWith('--')) flags[key] = true
-      else { flags[key] = nxt; i++ }
+      const eq = a.indexOf('=')
+      if (eq > 2) {
+        flags[a.slice(2, eq)] = a.slice(eq + 1)
+      } else {
+        const key = a.slice(2)
+        const nxt = argv[i + 1]
+        if (!nxt || nxt.startsWith('--')) flags[key] = true
+        else { flags[key] = nxt; i++ }
+      }
     } else {
       pos.push(a)
     }
@@ -122,16 +132,18 @@ function parseArgs(argv) {
   return { pos, flags }
 }
 
-function main() {
-  const { pos, flags } = parseArgs(process.argv.slice(2))
+export function runCli(argv = process.argv.slice(2)) {
+  const { pos, flags } = parseArgs(argv)
   const cmd = pos[0]
   if (!cmd || cmd === '-h' || cmd === '--help' || flags.help) {
     console.log([
       'Usage:',
       '  aidiagram-js svg <spec.mmd|spec.yaml> [--out-dir docs/images] [--name slug] [--link-url URL] [--no-link]',
       '  aidiagram-js readme <README.md> [--out-dir docs/images] [--play-base https://diagram.praison.ai/play/]',
+      '  aidiagram-js html <spec.mmd|spec.yaml> [--out out.html] [--title "..."] [--theme dark|light|auto] [--accent amber] [--frame card|minimal|none] [--attribution true|false]',
+      '  aidiagram-js validate <dir-or-file> [more...] [--include-mermaid] [--strict-mermaid] [--json]',
     ].join('\n'))
-    return
+    return 0
   }
 
   if (cmd === 'svg') {
@@ -152,7 +164,7 @@ function main() {
       width: scene.width,
       linkUrl,
     }))
-    return
+    return 0
   }
 
   if (cmd === 'readme') {
@@ -162,7 +174,48 @@ function main() {
       playBase: flags['play-base'] || 'https://diagram.praison.ai/play/',
     })
     console.log(`Synced ${res.updatedCount} diagram block(s) in ${file}${res.changed ? ' (updated)' : ' (unchanged)'}`)
-    return
+    return 0
+  }
+
+  if (cmd === 'html') {
+    const file = pos[1]
+    if (!file) throw new Error('html: missing input file')
+    const attribution = flags.attribution !== undefined
+      ? String(flags.attribution).toLowerCase() !== 'false'
+      : undefined
+    const outFile = writeInteractiveHtml(file, flags.out, {
+      ...(flags.title ? { title: String(flags.title) } : {}),
+      theme: flags.theme || 'dark',
+      accent: flags.accent || 'amber',
+      frame: flags.frame || 'card',
+      attribution,
+    })
+    const bytes = fs.statSync(outFile).size
+    console.log(`Wrote ${outFile} (${(bytes / 1024).toFixed(1)} KB, offline-ready)`)
+    return 0
+  }
+
+  if (cmd === 'validate') {
+    const targets = pos.slice(1)
+    if (targets.length === 0) throw new Error('validate: missing file or directory path')
+    const res = validatePaths(targets, {
+      includeMermaid: Boolean(flags['include-mermaid']),
+      strictMermaid: Boolean(flags['strict-mermaid']),
+    })
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2))
+    } else {
+      for (const w of res.warnings) {
+        console.warn(`WARN  ${w.file}:${w.line} [${w.lang}] ${w.message}`)
+      }
+      for (const e of res.errors) {
+        console.error(`ERROR ${e.file}:${e.line} [${e.lang}] ${e.message}`)
+      }
+      console.log(
+        `Validated ${res.diagramsChecked} diagram(s) across ${res.filesChecked} file(s): ${res.errors.length} error(s), ${res.warnings.length} warning(s)`,
+      )
+    }
+    return res.ok ? 0 : 1
   }
 
   throw new Error(`Unknown command '${cmd}'. Run 'aidiagram-js --help'.`)
@@ -170,7 +223,8 @@ function main() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   try {
-    main()
+    const code = runCli(process.argv.slice(2))
+    if (code) process.exit(code)
   } catch (err) {
     console.error(`aidiagram-js: ${err.message}`)
     process.exit(1)

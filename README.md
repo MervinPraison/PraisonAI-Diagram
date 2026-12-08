@@ -26,7 +26,53 @@ Write clean, readable **PraisonAI YAML** across **24 built-in interactive layout
 
 ## Step-by-Step Quick Start
 
-### Option 1 — Python CLI & Offline HTML (`aidiagram`)
+### Option 1 — Node.js / npm / React / Astro / Next.js (`praisonai-diagram` / `aidiagram-js`)
+
+1. **Install from npm (zero runtime dependencies, pure ESM):**
+   ```bash
+   npm install praisonai-diagram
+   # or directly: npm install aidiagram-js
+   ```
+2. **Drop `<praisonai-diagram>` onto any page** *(strict-CSP `adoptedStyleSheets`, live `theme="auto"` sync, `data:` URI 2x PNG export)*:
+   ```html
+   <script type="module">
+     import 'praisonai-diagram'
+   </script>
+
+   <praisonai-diagram theme="auto" accent="amber">
+   type: flow
+   eyebrow: Pipeline
+   steps:
+     - title: Author YAML
+       note: "24 native layouts"
+       status: pass
+       badge: OK
+     - title: Interactive Render
+       note: "Play · Pan · Export"
+       highlight: true
+   </praisonai-diagram>
+   ```
+   *(Paste Mermaid inside `<praisonai-diagram>` whenever you need Mermaid compatibility.)*
+3. **React / Next.js / Astro Island:**
+   ```tsx
+   import { PraisonDiagram } from 'praisonai-diagram/react'
+
+   export function Demo({ spec }: { spec: string }) {
+     return <PraisonDiagram spec={spec} theme="auto" accent="amber" />
+   }
+   ```
+4. **Astro / MDX / Markdown Remark plugin (` ```diagram ` & ` ```mermaid ` fences):**
+   ```ts
+   import remarkPraisonaiDiagram from 'praisonai-diagram/remark'
+   ```
+5. **Node.js CLI (`html`, `validate`, `svg`, `readme`):**
+   ```bash
+   npx praisonai-diagram html workflow.yaml --out workflow.html
+   npx praisonai-diagram validate docs/
+   ```
+   *(JSON Schema for VS Code YAML autocomplete exported at `aidiagram-js/schema`.)*
+
+### Option 2 — Python CLI & Offline HTML (`aidiagram`)
 
 1. **Install from PyPI:**
    ```bash
@@ -63,41 +109,19 @@ write_interactive_html("workflow.yaml", "workflow.html", theme="dark", accent="a
 spec = mermaid_to_diagram("flowchart LR\n  A <--> B\n")  # Mermaid compatibility
 ```
 
-### Option 2 — HTML Web Component / JavaScript (`aidiagram-js`)
+### Option 3 — Programmatic JS Engine (`aidiagram-js`)
 
-1. **Install from npm:**
-   ```bash
-   npm install aidiagram-js
-   ```
-2. **Drop `<praisonai-diagram>` onto any page:**
-   ```html
-   <script type="module">
-     import 'aidiagram-js'
-   </script>
+```js
+import { parseDiagramSpec, compileDiagram, sceneToSvg, renderInteractiveHtml } from 'aidiagram-js'
 
-   <praisonai-diagram theme="auto" accent="amber">
-   type: flow
-   eyebrow: Pipeline
-   steps:
-     - title: Author YAML
-       note: "24 native layouts"
-     - title: Interactive Render
-       note: "Play · Pan · Export"
-       highlight: true
-   </praisonai-diagram>
-   ```
-   *(Paste Mermaid inside `<praisonai-diagram>` whenever you need Mermaid compatibility.)*
-3. **Or compile programmatically in React / Vue / Node:**
-   ```js
-   import { parseDiagramSpec, compileDiagram, sceneToSvg } from 'aidiagram-js'
+const parsed = parseDiagramSpec('type: flow\nsteps:\n  - title: Client\n  - title: Server\n')
+if (parsed.ok) {
+  const svg = sceneToSvg(compileDiagram(parsed.spec), 'dark')
+}
+const html = renderInteractiveHtml('type: flow\nsteps: [Client, Server]', { theme: 'dark' })
+```
 
-   const parsed = parseDiagramSpec('type: flow\nsteps:\n  - title: Client\n  - title: Server\n')
-   if (parsed.ok) {
-     const svg = sceneToSvg(compileDiagram(parsed.spec), 'dark')
-   }
-   ```
-
-### Option 3 — Docs Sites (`PraisonAIUI`)
+### Option 4 — Docs Sites (`PraisonAIUI`)
 
 1. **Use ```` ```diagram ```` YAML fences** for all **24 native layouts** with rich click-to-inspect `description`, copyable `code` snippets, and clickable `href` links.
 2. **Existing ```` ```mermaid ```` fences still work automatically** — all 24 official Mermaid diagram types upgrade with a 1-click **Classic** toggle.

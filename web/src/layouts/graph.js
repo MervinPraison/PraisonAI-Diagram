@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, addLines, boxCls, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, tw } from '../geometry.js'
+import { PAD, addEyebrow, addLines, boxCls, clampWidth, emitNodeBadge, finalizeConnections, fitLines, makeArrowPoints, normItem, normalizeStatus, r1, resolveEdgeStyle, tw } from '../geometry.js'
 
 function assignRanks(nodeIds, edges) {
   // Prefer solid edges first, then allow non-cycling dashed/fallback edges so
@@ -82,6 +82,7 @@ function emitNodeShape(shapes, nd, p, m, TITLE_PX, TITLE_LH, NOTE_PX, NOTE_LH) {
   const y0 = p.y + cyOffset + (p.h - cyOffset - m.textH) / 2 + 15.5
   addLines(shapes, cx, y0, m.tl, 'h2', 'middle', TITLE_LH, m.tpx, TITLE_PX, nd.id)
   if (m.nl.length) addLines(shapes, cx, y0 + TITLE_LH * m.tl.length + 3, m.nl, 'sm', 'middle', NOTE_LH, m.npx, NOTE_PX, nd.id)
+  emitNodeBadge(shapes, nd, p)
 }
 
 /** Graph layout: arbitrary directed/bidirectional/undirected graph (LR/RL/TB/BT) with compound subgraphs, per-subgraph direction, cycle handling, and animated Bezier flows. */
@@ -159,6 +160,7 @@ export function compileGraph(spec) {
       thick: Boolean(e.thick),
       fallback: Boolean(e.fallback),
       dashed: Boolean(e.dashed),
+      status: normalizeStatus(e.status),
       bidirectional: Boolean(e.bidirectional),
       reverse: Boolean(e.reverse),
       undirected: Boolean(e.undirected),

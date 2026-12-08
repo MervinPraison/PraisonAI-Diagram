@@ -11,6 +11,8 @@ Write clean PraisonAI YAML with click-to-inspect `description`, copyable `code`,
 
 ```bash
 npm install aidiagram-js
+# or canonical brand alias:
+npm install praisonai-diagram
 ```
 
 ## Quick start (HTML / Web Component)
@@ -48,10 +50,63 @@ Control the outer chrome and subtle link via HTML attributes, YAML fields, or Me
 
 The Web Component registers `<praisonai-diagram>` (primary), `<ai-diagram>`, and `<praisonai-visual>` (legacy alias) using distinct constructors so multiple tags can coexist in the same document.
 
-## Programmatic API
+## Programmatic API & Framework Integrations
+
+### React (`aidiagram-js/react`)
+
+```tsx
+import { useRef } from 'react'
+import { PraisonDiagram } from 'aidiagram-js/react'
+import type { PraisonaiDiagramElement } from 'aidiagram-js'
+
+export function Walkthrough({ spec }: { spec: string }) {
+  const ref = useRef<PraisonaiDiagramElement>(null)
+  return (
+    <PraisonDiagram
+      ref={ref}
+      spec={spec}
+      theme="auto"
+      accent="amber"
+      onSelect={(detail) => console.log(detail.node?.id)}
+    />
+  )
+}
+```
+
+### Remark / Astro / MDX (`aidiagram-js/remark`)
+
+```ts
+import remarkPraisonaiDiagram from 'aidiagram-js/remark'
+
+export default {
+  markdown: {
+    remarkPlugins: [[remarkPraisonaiDiagram, { theme: 'auto', accent: 'amber' }]],
+  },
+}
+```
+
+### Strict CSP & Live Theme Sync
+
+- `<praisonai-diagram>` attaches a cached module-level `CSSStyleSheet` via `shadowRoot.adoptedStyleSheets` (no inline `<style>` tag under strict `style-src-elem 'self'`). For legacy fallback hash allowlisting, import `ELEMENT_CSS_SHA256` from `aidiagram-js/styles`.
+- `theme="auto"` automatically observes `document.documentElement` (`class`, `data-theme`) and `prefers-color-scheme` changes.
+- 2x PNG export uses `data:image/svg+xml;charset=utf-8,...` URIs so strict `img-src 'self' data:` CSP passes without `blob:`.
+- Programmatic element methods: `play()`, `pause()`, `step(delta)`, `select(idOrIndex)`, `clearSelection()`, `highlightPath(from, to)`, `getNodeRect(nodeId)`, plus `::part(root|toolbar|stage|svg|inspector|hint|error)` hooks.
+
+### Node.js CLI & JSON Schema
+
+```bash
+npx aidiagram-js html diagram.yaml --out diagram.html
+npx aidiagram-js validate docs/
+npx aidiagram-js svg diagram.yaml --out-dir docs/images
+npx aidiagram-js readme README.md
+```
+
+JSON Schema for all 24 layouts is exported at `aidiagram-js/schema` (`schema/diagram.schema.json`).
+
+### Core Engine
 
 ```js
-import { parseDiagramSpec, compileDiagram, mermaidToDiagram, sceneToSvg } from 'aidiagram-js'
+import { parseDiagramSpec, compileDiagram, mermaidToDiagram, sceneToSvg, renderInteractiveHtml } from 'aidiagram-js'
 
 const spec = mermaidToDiagram(`
 flowchart LR
@@ -61,6 +116,7 @@ if (spec) {
   const scene = compileDiagram(spec)
   const svg = sceneToSvg(scene, 'dark')
 }
+const html = renderInteractiveHtml('type: flow\nsteps: [Client, Server]', { theme: 'dark' })
 ```
 
 ### Supported Mermaid coverage (strict semantic fidelity)

@@ -1,5 +1,5 @@
 /**
- * Scoped Shadow DOM styles for <praisonai-visual>.
+ * Scoped Shadow DOM styles for <praisonai-diagram> (and aliases).
  * Uses semantic --v-* CSS tokens driven by light/dark + accent preset, with
  * reduced-motion support and responsive layout down to 390px phone width.
  */
@@ -9,6 +9,10 @@ export const ELEMENT_CSS = `
   display: block;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   color-scheme: light dark;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .pv-root {
@@ -197,6 +201,9 @@ export const ELEMENT_CSS = `
 .pv-svg .pv-packet.back {
   fill: var(--v-back);
 }
+.pv-svg .pv-packet.ok {
+  fill: var(--v-ok);
+}
 .pv-svg [data-state='active'] .pv-packet,
 .pv-root[data-playing='true'] .pv-svg [data-state='active'] .pv-packet,
 .pv-svg:not([data-has-focus='true']) .pv-packet {
@@ -247,6 +254,20 @@ export const ELEMENT_CSS = `
 .pv-svg .box { fill: var(--v-card); stroke: color-mix(in srgb, var(--v-ink) 26%, var(--v-line)); stroke-width: 1.5; }
 .pv-svg .boxHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.7; }
 .pv-svg .boxBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.7; stroke-dasharray: 4 3; }
+.pv-svg .boxOk { fill: var(--v-okbg); stroke: var(--v-ok); stroke-width: 1.7; }
+.pv-svg .boxWarn { fill: var(--v-accbg); stroke: var(--v-acc); stroke-width: 1.7; }
+.pv-svg .boxDanger { fill: color-mix(in srgb, var(--v-back) 14%, var(--v-card)); stroke: var(--v-back); stroke-width: 1.8; }
+.pv-svg .boxIdle { fill: var(--v-soft); stroke: var(--v-line); stroke-width: 1.4; opacity: 0.85; }
+.pv-svg .badgeOk { fill: var(--v-okbg); stroke: var(--v-ok); stroke-width: 1.1; }
+.pv-svg .badgeOkT { font: 650 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-ok); letter-spacing: 0.04em; }
+.pv-svg .badgeWarn { fill: var(--v-accbg); stroke: var(--v-acc); stroke-width: 1.1; }
+.pv-svg .badgeWarnT { font: 650 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); letter-spacing: 0.04em; }
+.pv-svg .badgeDanger { fill: color-mix(in srgb, var(--v-back) 16%, var(--v-card)); stroke: var(--v-back); stroke-width: 1.1; }
+.pv-svg .badgeDangerT { font: 650 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-back); letter-spacing: 0.04em; }
+.pv-svg .badgeIdle { fill: var(--v-soft); stroke: var(--v-line); stroke-width: 1.1; }
+.pv-svg .badgeIdleT { font: 650 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-muted); letter-spacing: 0.04em; }
+.pv-svg .badgeAcc { fill: var(--v-accbg); stroke: var(--v-acc); stroke-width: 1.1; }
+.pv-svg .badgeAccT { font: 650 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--v-acc); letter-spacing: 0.04em; }
 .pv-svg .node { fill: var(--v-card); stroke: var(--v-ink); stroke-width: 1.5; }
 .pv-svg .nodeHi { fill: var(--v-hi); stroke: var(--v-acc); stroke-width: 1.7; }
 .pv-svg .nodeBack { fill: var(--v-card); stroke: var(--v-back); stroke-width: 1.7; stroke-dasharray: 4 3; }
@@ -261,6 +282,8 @@ export const ELEMENT_CSS = `
 .pv-svg .dot { fill: var(--v-acc); }
 .pv-svg .arr { fill: var(--v-acc); }
 .pv-svg .arrBack { fill: var(--v-back); }
+.pv-svg .arrOk { fill: var(--v-ok); }
+.pv-svg .arrIdle { fill: var(--v-muted); }
 .pv-svg .grid { fill: none; stroke: color-mix(in srgb, var(--v-line) 55%, transparent); stroke-width: 1; stroke-dasharray: 3 4; }
 .pv-svg .axis { fill: none; stroke: var(--v-line); stroke-width: 1.4; }
 .pv-svg .divider { fill: none; stroke: var(--v-line); stroke-width: 1.1; }
@@ -291,6 +314,8 @@ export const ELEMENT_CSS = `
 .pv-svg .wire { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
 .pv-svg .wireBack { fill: none; stroke: var(--v-back); stroke-width: 1.7; stroke-dasharray: 5 4; }
 .pv-svg .wireHi { fill: none; stroke: var(--v-acc); stroke-width: 2.2; }
+.pv-svg .wireOk { fill: none; stroke: var(--v-ok); stroke-width: 2; }
+.pv-svg .wireIdle { fill: none; stroke: var(--v-line); stroke-width: 1.4; stroke-dasharray: 3 4; opacity: 0.72; }
 .pv-svg .life { fill: none; stroke: var(--v-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
 .pv-svg .orbit { fill: none; stroke: var(--v-line); stroke-width: 1.5; }
 .pv-svg .orbitF { fill: none; stroke: var(--v-acc); stroke-width: 2.1; stroke-dasharray: 3 12; animation: pv-flow 1.8s linear infinite; }
@@ -298,6 +323,9 @@ export const ELEMENT_CSS = `
 .pv-svg .flow { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
 .pv-svg .flowR { fill: none; stroke: var(--v-acc); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
 .pv-svg .flowBi { fill: none; stroke: var(--v-acc); stroke-width: 1.9; stroke-dasharray: 4 6; opacity: 0.72; }
+.pv-svg .flowOk { fill: none; stroke: var(--v-ok); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flow 1.6s linear infinite; }
+.pv-svg .flowOkR { fill: none; stroke: var(--v-ok); stroke-width: 2; stroke-dasharray: 4 10; animation: pv-flowR 1.6s linear infinite; }
+.pv-svg .flowOkBi { fill: none; stroke: var(--v-ok); stroke-width: 1.9; stroke-dasharray: 4 6; opacity: 0.78; }
 .pv-svg .back { fill: none; stroke: var(--v-back); stroke-width: 2; stroke-dasharray: 6 6; animation: pv-flow 1.6s linear infinite; }
 .pv-svg .backR { fill: none; stroke: var(--v-back); stroke-width: 2; stroke-dasharray: 6 6; animation: pv-flowR 1.6s linear infinite; }
 .pv-svg .backBi { fill: none; stroke: var(--v-back); stroke-width: 1.9; stroke-dasharray: 5 5; opacity: 0.78; }
@@ -320,6 +348,10 @@ export const ELEMENT_CSS = `
 .pv-svg [data-state='active'] .box,
 .pv-svg [data-state='active'] .boxHi,
 .pv-svg [data-state='active'] .boxBack,
+.pv-svg [data-state='active'] .boxOk,
+.pv-svg [data-state='active'] .boxWarn,
+.pv-svg [data-state='active'] .boxDanger,
+.pv-svg [data-state='active'] .boxIdle,
 .pv-svg [data-state='active'] .card,
 .pv-svg [data-state='active'] .pill,
 .pv-svg [data-state='active'] .pillHi,
@@ -346,6 +378,9 @@ export const ELEMENT_CSS = `
 .pv-svg [data-state='active'] .flow,
 .pv-svg [data-state='active'] .flowR,
 .pv-svg [data-state='active'] .flowBi,
+.pv-svg [data-state='active'] .flowOk,
+.pv-svg [data-state='active'] .flowOkR,
+.pv-svg [data-state='active'] .flowOkBi,
 .pv-svg [data-state='active'] .back,
 .pv-svg [data-state='active'] .backR,
 .pv-svg [data-state='active'] .backBi {
@@ -499,8 +534,42 @@ export const ELEMENT_CSS = `
   white-space: pre;
 }
 
+.pv-inspector-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--v-accbg);
+  color: var(--v-acc);
+  border: 1px solid color-mix(in srgb, var(--v-acc) 40%, transparent);
+}
+.pv-inspector-badge[data-status='pass'] {
+  background: var(--v-okbg);
+  color: var(--v-ok);
+  border-color: color-mix(in srgb, var(--v-ok) 45%, transparent);
+}
+.pv-inspector-badge[data-status='danger'] {
+  background: color-mix(in srgb, var(--v-back) 16%, var(--v-card));
+  color: var(--v-back);
+  border-color: color-mix(in srgb, var(--v-back) 45%, transparent);
+}
+.pv-inspector-badge[data-status='idle'] {
+  background: var(--v-soft);
+  color: var(--v-muted);
+  border-color: var(--v-line);
+}
+
 @media (max-width: 639.98px) {
   .pv-label { display: none; }
   .pv-bar { padding: 7px 8px; }
 }
 `
+
+/**
+ * Static SHA-256 CSP hash of `ELEMENT_CSS` (`sha256-<base64>`) for hosts that
+ * allowlist fallback `<style>` tags in strict CSP headers.
+ */
+export const ELEMENT_CSS_SHA256 = 'sha256-MZA8j1dcL0CRJjqaDnFPLyiKpbHW8tCS9ZwuuPouPxk='

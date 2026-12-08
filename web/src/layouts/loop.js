@@ -1,4 +1,4 @@
-import { addEyebrow, addLines, clampWidth, finalizeConnections, fitLines, normItem, polar, r1, shrink } from '../geometry.js'
+import { addEyebrow, addLines, boxCls, clampWidth, finalizeConnections, fitLines, normItem, polar, r1, shrink } from '../geometry.js'
 
 /** Loop layout: 3-8 numbered nodes on a circle with an orbiting dot. */
 export function compileLoop(spec) {
@@ -53,7 +53,7 @@ export function compileLoop(spec) {
 
     const angle = isCCW ? -90 - (i * 360) / items.length : -90 + (i * 360) / items.length
     const [x, y] = polar(cx, cy, r, angle)
-    const nodeCls = it.highlight ? 'nodeHi' : it.fallback ? 'nodeBack' : 'node'
+    const nodeCls = it.status ? boxCls(it) : it.highlight ? 'nodeHi' : it.fallback ? 'nodeBack' : 'node'
     shapes.push({ kind: 'circle', cx: r1(x), cy: r1(y), r: 20, cls: nodeCls, nodeId: id })
     shapes.push({ kind: 'text', x: r1(x), y: r1(y + 4), text: String(i + 1).padStart(2, '0'), cls: 'num', anchor: 'middle', nodeId: id })
 

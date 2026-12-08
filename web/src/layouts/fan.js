@@ -1,4 +1,4 @@
-import { PAD, addEyebrow, addLines, clampWidth, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
+import { PAD, addEyebrow, addLines, boxCls, clampWidth, emitNodeBadge, finalizeConnections, fitLines, makeArrowPoints, normItem, r1, resolveEdgeStyle, shrink, tw } from '../geometry.js'
 
 /** Fan layout: one source connected to many targets (1 or 2 columns, direction out | in). */
 export function compileFan(spec) {
@@ -53,9 +53,10 @@ export function compileFan(spec) {
   const nodes = []
   const edges = []
 
-  shapes.push({ kind: 'rect', x: PAD, y: r1(sy), w: sw, h: sh, rx: 12, cls: src.highlight ? 'boxHi' : 'card', nodeId: src.id })
+  shapes.push({ kind: 'rect', x: PAD, y: r1(sy), w: sw, h: sh, rx: 12, cls: src.status ? boxCls(src) : src.highlight ? 'boxHi' : 'card', nodeId: src.id })
   addLines(shapes, PAD + 18, sy + 32, stitle.lines, big ? 'h1' : 'h2', 'start', 22, stitle.px, big ? 22 : 16, src.id)
   addLines(shapes, PAD + 18, sy + 32 + 22 * stitle.lines.length + 4, snote.lines, 'sm', 'start', 18, snote.px, 13.5, src.id)
+  emitNodeBadge(shapes, src, { x: PAD, y: sy, w: sw, h: sh })
   nodes.push({ ...src, index: 0, x: PAD, y: r1(sy), w: sw, h: sh, connectedNodeIds: [], connectedEdgeIndices: [] })
 
   const tsx = PAD + sw + (fanStyle.hasStartArrow ? 7 : 0)
@@ -82,8 +83,9 @@ export function compileFan(spec) {
     edges.push({ index: edges.length, from: reverse ? id : src.id, to: reverse ? src.id : id })
     if (c === 0) centers.push(y + 17)
     const tpx = shrink(it.title, pw - 18, 14.5)
-    shapes.push({ kind: 'rect', x: r1(x), y, w: r1(pw), h: 34, rx: 17, cls: it.highlight ? 'pillHi' : 'pill', nodeId: id })
+    shapes.push({ kind: 'rect', x: r1(x), y, w: r1(pw), h: 34, rx: 17, cls: it.status ? boxCls(it) : it.highlight ? 'pillHi' : 'pill', nodeId: id })
     shapes.push({ kind: 'text', x: r1(x + pw / 2), y: r1(y + 22), text: it.title, cls: 'tx', anchor: 'middle', fontSize: tpx !== 14.5 ? tpx : undefined, nodeId: id })
+    emitNodeBadge(shapes, it, { x, y, w: pw, h: 34 })
     nodes.push({ ...it, index: i + 1, x: r1(x), y, w: r1(pw), h: 34, connectedNodeIds: [], connectedEdgeIndices: [] })
   })
 
